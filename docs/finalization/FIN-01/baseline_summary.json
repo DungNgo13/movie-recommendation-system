@@ -1,0 +1,125 @@
+{
+  "audit_phase": "FIN-01",
+  "audit_date": "2026-12-01",
+  "audit_timestamp_utc": "2026-12-01T13:01:28.851124+00:00",
+  "reference_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
+  "branch": "main",
+  "working_tree_clean_at_audit_start": true,
+  "tec_run_id": "tec-20261201-130128-ee6b7f7",
+  "overall_verdict": "PARTIAL",
+  "git_metrics": {
+    "total_commits_all_time": 246,
+    "earliest_commit_date": "2026-03-19T17:59:12+07:00",
+    "latest_commit_date": "2026-11-28T11:40:58+07:00",
+    "commits_since_2026_10_05": 71,
+    "active_iso_weeks_all_time": 23,
+    "active_iso_weeks_since_2026_10_05": 6,
+    "authors_since_2026_10_05": {
+      "DungNgo13": 64,
+      "Đình Dũng": 7
+    },
+    "unique_author_emails": [
+      "lekimhanu8@gmail.com"
+    ],
+    "pull_requests_merged": 1
+  },
+  "automated_tests": {
+    "backend_pytest": {
+      "status": "PASS",
+      "total": 583,
+      "passed": 583,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "duration_seconds": 42.84,
+      "statement_coverage_pct": 75.0,
+      "statements_total": 8949,
+      "statements_missed": 2197,
+      "junit_artifact": "test_center/artifacts/pytest-results.xml"
+    },
+    "frontend_vitest": {
+      "status": "PASS",
+      "total": 418,
+      "passed": 418,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "duration_seconds": 10.01,
+      "test_files": 23,
+      "coverage_status": "NOT_CONFIGURED",
+      "junit_artifact": "test_center/artifacts/vitest-results.xml"
+    },
+    "tec_self_tests": {
+      "status": "PASS",
+      "total": 51,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 0.61
+    },
+    "combined_passed": 1052,
+    "combined_total": 1052
+  },
+  "quality_and_security_tools": {
+    "eslint": {
+      "status": "EXECUTED_PASS",
+      "files_checked": 100,
+      "errors": 0,
+      "warnings": 0
+    },
+    "typescript_tsc": {
+      "status": "EXECUTED_PASS",
+      "errors": 0
+    },
+    "ruff": "NOT_CONFIGURED",
+    "flake8": "NOT_CONFIGURED",
+    "mypy": "NOT_CONFIGURED",
+    "bandit": "NOT_CONFIGURED",
+    "pip_audit": "NOT_CONFIGURED",
+    "gitleaks": "NOT_CONFIGURED",
+    "detect_secrets": "NOT_CONFIGURED",
+    "vitest_coverage_v8": "NOT_CONFIGURED",
+    "playwright_e2e": "NOT_CONFIGURED",
+    "github_actions_ci": "NOT_CONFIGURED",
+    "dockerfile": "NOT_CONFIGURED"
+  },
+  "recommendation_research": {
+    "dataset": "MovieLens ml-latest-small",
+    "catalog_size": 9742,
+    "total_users": 610,
+    "evaluated_test_users": 587,
+    "raw_dataset_sha256": "d830d1e560efffd547d0360da5042a5d97884e5cd99dfd145ec9ecc0efbbaa86",
+    "split_sha256": "48cc8f10cce949d0add60ad6320bf75668370d1753e5456d6fbd69479f931d67",
+    "key_ndcg_at_10": {
+      "tfidf_v1_0_baseline": 0.003738,
+      "tfidf_v1_1_r1_r2_r3": 0.007153,
+      "mmr_lambda_0_5_pool_100": 0.009091,
+      "mmr_lambda_0_3_pool_100": 0.009401,
+      "semantic_en_original": 0.00493,
+      "semantic_multi_original": 0.002921
+    },
+    "phase8d_run_001": {
+      "status": "FAILED",
+      "live_verified": 0,
+      "pilot_size": 40,
+      "http_attempts": "74/74"
+    },
+    "phase8d_run_002": {
+      "status": "PARTIALLY_VERIFIED",
+      "live_verified": 36,
+      "ambiguous_review_required": 1,
+      "missing_tmdb_id": 3,
+      "http_attempts": "74/100",
+      "authentic_vi_titles": 18,
+      "english_fallback_vi_titles": 19,
+      "authentic_vi_overviews": 12
+    },
+    "real_user_study": "MISSING"
+  },
+  "rubric_summary_estimated": {
+    "official_rubric_file_present": false,
+    "quantifiable_points_estimated": 31.5,
+    "quantifiable_points_max": 75,
+    "quantifiable_points_target": 51.5
+  }
+}
