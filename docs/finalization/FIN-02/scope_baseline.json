@@ -1,0 +1,105 @@
+{
+  "phase": "FIN-02",
+  "phase_name": "Product Scope Freeze",
+  "status": "READY_FOR_OWNER_REVIEW",
+  "approved_by_owner": false,
+  "approved_by_supervisor": false,
+  "audit_date": "2026-12-01",
+  "reference_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
+  "reference_tec_run": "tec-20261201-130128-ee6b7f7",
+  "fin01_product_readiness": "PARTIAL",
+  "fin01_audit_owner_acceptance": "ACCEPTED",
+  "official_roadmap": [
+    "FIN-01: Repository Audit & Baseline",
+    "FIN-02: Product Scope Freeze",
+    "FIN-03: Metrics & Acceptance Criteria",
+    "FIN-04: Product Stabilization",
+    "FIN-05: Research & User Experiment",
+    "FIN-06: QA, Security & CI/CD",
+    "FIN-07: Evidence & Documentation",
+    "FIN-08: Reviewer Presentation",
+    "FIN-09: Final Submission",
+    "FIN-10: Final Defense"
+  ],
+  "missing_official_documents": [
+    "Rubric_Do_An_Mon_Hoc_CNPM_v2.docx",
+    "MovSug_Ban_cam_ket_san_pham_va_metric_DU_THAO.docx",
+    "Mục tiêu của đề tài.docx",
+    "Existing graduation thesis document",
+    "Weekly progress reports",
+    "Existing architecture and use-case diagrams"
+  ],
+  "fin01_rubric_recalculation": {
+    "rubric_source_status": "UNVERIFIED_HEURISTIC_ESTIMATE",
+    "fin01_printed_subtotal": 31.5,
+    "recalculated_subtotal": 36.5,
+    "quantifiable_max": 75.0,
+    "fin01_printed_target": 51.5,
+    "recalculated_target": 55.5,
+    "unassessed_presentation_defense_max": 25.0,
+    "total_scale": 100.0
+  },
+  "scope": {
+    "mandatory_must": [
+      "F01: Authentication and authorization",
+      "F02: Movie discovery, search and filtering",
+      "F03: Movie administration",
+      "F04: Movie ratings",
+      "F05: Favorites",
+      "F06: Watch history and continue watching",
+      "F07: TF-IDF v1.1 + Cosine personalized recommendations",
+      "F08: Deterministic cold-start and grounded explanations",
+      "F09: Local video upload and FFmpeg processing",
+      "F10: Multi-quality HLS browser playback"
+    ],
+    "supporting_should": [
+      "Admin Recsys Explainer",
+      "Existing Human-in-the-Loop TMDB metadata enrichment & provenance",
+      "Test & Evaluation Center (TEC)",
+      "Bilingual display metadata (*_vi)"
+    ],
+    "optional_could": [
+      "MMR diversity re-ranking (MMR_ENABLED)",
+      "Semantic Embeddings strategy (semantic_en / semantic_multi)",
+      "Existing Cloudflare R2 direct upload infrastructure",
+      "Additional small-scale TMDB enrichment experiments",
+      "Docker / docker-compose reproducibility packaging (unless mandated by official rubric)"
+    ],
+    "out_of_scope_wont": [
+      "New hybrid recommendation engine",
+      "Large-scale TMDB enrichment of entire 9,742-movie MovieLens catalog",
+      "Commercial-scale streaming infrastructure",
+      "Native mobile applications",
+      "Payments and subscriptions",
+      "Commercial DRM"
+    ]
+  },
+  "critical_remediation_ids": [
+    "P0-01",
+    "P0-02",
+    "P0-03",
+    "P0-04",
+    "P0-05",
+    "P0-06",
+    "P0-07",
+    "P0-08",
+    "P0-09",
+    "P0-10",
+    "P0-11"
+  ],
+  "metric_handoff": {
+    "total_candidate_metrics": 20,
+    "threshold_status": "PENDING_FIN03"
+  },
+  "open_decisions": [
+    "DEC-01",
+    "DEC-02",
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-08",
+    "DEC-09"
+  ]
+}
