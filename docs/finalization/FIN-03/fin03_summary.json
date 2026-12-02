@@ -1,0 +1,65 @@
+{
+  "phase": "FIN-03",
+  "title": "Metrics, Acceptance Criteria and Graduation Commitment Alignment",
+  "planning_date": "2026-12-02",
+  "repository": "DungNgo13/movie-recommendation-system",
+  "baseline_reference_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
+  "head_commit_at_authoring": "6bba7d0687e0a6c814f0a55e3c0ee6d05577561f",
+  "reference_tec_run": "tec-20261201-130128-ee6b7f7",
+  "states": {
+    "fin02_closure": "OWNER_APPROVED",
+    "official_source_verification": "BLOCKED_SOURCE_ACCESS",
+    "fin03_verdict": "PARTIAL_BLOCKED_SOURCE_ACCESS",
+    "fin03_approval": "PENDING",
+    "supervisor_approval": "PENDING",
+    "product_readiness": "PARTIAL",
+    "fin04_authorization": "PENDING"
+  },
+  "team": {
+    "student_1": {
+      "name": "Ngô Đình Dũng",
+      "id": "24810080",
+      "planned_forward_wbs_weight": 55
+    },
+    "student_2": {
+      "name": "Nguyễn Thanh Hoàng",
+      "id": "24810082",
+      "planned_forward_wbs_weight": 45
+    },
+    "supervisor": "TS. PHAN THỊ THỂ"
+  },
+  "counts": {
+    "official_sources_expected": 13,
+    "official_sources_accessible": 0,
+    "rubric_total_points": 100,
+    "rubric_tc2_points": 50,
+    "acceptance_criteria_total": 22,
+    "acceptance_criteria_must": 20,
+    "canonical_metric_families": 14,
+    "metric_registry_entries": 44,
+    "fin02_crosswalk_entries": 20,
+    "business_kpis": 7,
+    "risks": 14,
+    "work_packages": 22,
+    "wbs_total_weight": 100,
+    "p0_handoff_tasks": 12,
+    "post_baseline_addition_tasks": 1
+  },
+  "frozen_decisions_reconciled": [
+    "DEC-01",
+    "DEC-02",
+    "DEC-03",
+    "DEC-04",
+    "DEC-05",
+    "DEC-06",
+    "DEC-07",
+    "DEC-08",
+    "DEC-09"
+  ],
+  "pending_supervisor_gates": [
+    "SUP-01",
+    "SUP-02",
+    "SUP-03",
+    "SUP-04"
+  ]
+}

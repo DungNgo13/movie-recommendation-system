@@ -1,14 +1,35 @@
 {
   "phase": "FIN-02",
   "phase_name": "Product Scope Freeze",
-  "status": "READY_FOR_OWNER_REVIEW",
-  "approved_by_owner": false,
+  "version": "1.1",
+  "closure_date": "2026-12-02",
+  "fin02_closure_verdict": "OWNER_APPROVED",
+  "owner_decisions_status": "APPROVED",
+  "owner_scope_status": "APPROVED",
+  "official_source_verification": "BLOCKED_SOURCE_ACCESS",
+  "supervisor_approval": "PENDING",
+  "approved_by_owner": true,
   "approved_by_supervisor": false,
-  "audit_date": "2026-12-01",
-  "reference_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
-  "reference_tec_run": "tec-20261201-130128-ee6b7f7",
-  "fin01_product_readiness": "PARTIAL",
+  "product_readiness": "PARTIAL",
   "fin01_audit_owner_acceptance": "ACCEPTED",
+  "actual_head_commit": "6bba7d0687e0a6c814f0a55e3c0ee6d05577561f",
+  "reference_audit_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
+  "reference_tec_run": "tec-20261201-130128-ee6b7f7",
+  "project_title": "Xây dựng website gợi ý phim",
+  "product_name": "MovSug – Movie Recommendation System",
+  "supervisor": "TS. PHAN THỊ THỂ",
+  "registered_students": [
+    {
+      "name": "Ngô Đình Dũng",
+      "student_id": "24810080",
+      "role": "Architecture, backend, frontend tech, RecSys, research, DB/migrations, auth/security, FFmpeg/HLS, R2, CI/CD, VPS, technical docs & technical review"
+    },
+    {
+      "name": "Nguyễn Thanh Hoàng",
+      "student_id": "24810082",
+      "role": "Manual functional QA, business test cases, UI/responsive & EN/VI verification, licensed sample media/metadata, user-study recruitment & SUS execution, user manuals, business use-cases, weekly reports & functional demo prep"
+    }
+  ],
   "official_roadmap": [
     "FIN-01: Repository Audit & Baseline",
     "FIN-02: Product Scope Freeze",
@@ -21,49 +42,66 @@
     "FIN-09: Final Submission",
     "FIN-10: Final Defense"
   ],
-  "missing_official_documents": [
+  "unavailable_official_sources": [
     "Rubric_Do_An_Mon_Hoc_CNPM_v2.docx",
     "MovSug_Ban_cam_ket_san_pham_va_metric_DU_THAO.docx",
     "Mục tiêu của đề tài.docx",
-    "Existing graduation thesis document",
-    "Weekly progress reports",
-    "Existing architecture and use-case diagrams"
+    "Báo cáo tuần 1.docx",
+    "Báo cáo tuần 2.docx",
+    "Báo cáo tuần 3.docx",
+    "báo cáo tuần 4.docx",
+    "báo cáo tuần 5.docx",
+    "báo cáo tuần 6.docx",
+    "báo cáo tuần 7.docx",
+    "Bao cao KLTN Xay dung website goi y phim.docx",
+    "Architecture Diagram.drawio",
+    "Use Case UML.drawio"
   ],
-  "fin01_rubric_recalculation": {
-    "rubric_source_status": "UNVERIFIED_HEURISTIC_ESTIMATE",
-    "fin01_printed_subtotal": 31.5,
-    "recalculated_subtotal": 36.5,
-    "quantifiable_max": 75.0,
-    "fin01_printed_target": 51.5,
-    "recalculated_target": 55.5,
-    "unassessed_presentation_defense_max": 25.0,
-    "total_scale": 100.0
+  "private_input_directory": ".local/graduation-inputs/",
+  "official_rubric_structure": {
+    "total_scale": 100,
+    "tc2_subtotal": 50,
+    "criteria_max": {
+      "TC1": 10,
+      "TC2.1": 10,
+      "TC2.2": 10,
+      "TC2.3": 5,
+      "TC2.4": 10,
+      "TC2.5": 5,
+      "TC2.6": 5,
+      "TC2.7": 5,
+      "TC3": 10,
+      "TC4": 10,
+      "TC5": 15,
+      "TC6": 5
+    }
   },
   "scope": {
     "mandatory_must": [
-      "F01: Authentication and authorization",
-      "F02: Movie discovery, search and filtering",
+      "F01: Authentication and authorization (with DEC-05 suspect/JWT/atomic/rate-limit hardening)",
+      "F02: Movie discovery, search and filtering (with seed.py & Option A DB bootstrap)",
       "F03: Movie administration",
-      "F04: Movie ratings",
-      "F05: Favorites",
+      "F04: Movie ratings (with 404 check & tests)",
+      "F05: Favorites (with deduplicated i18n keys)",
       "F06: Watch history and continue watching",
       "F07: TF-IDF v1.1 + Cosine personalized recommendations",
-      "F08: Deterministic cold-start and grounded explanations",
-      "F09: Local video upload and FFmpeg processing",
-      "F10: Multi-quality HLS browser playback"
+      "F08: Deterministic cold-start (R3) and grounded user-facing explanations",
+      "F09A: Local MP4 upload and FFmpeg multi-quality HLS processing (>=2 real samples)",
+      "F09B: Cloudflare R2 direct upload and FFmpeg multi-quality HLS processing (>=2 real live samples, P0-12 gate)",
+      "F10: Multi-quality HLS browser playback across F09A and F09B",
+      "VPS Deployment (https://tltn.laetus.io.vn) and automated CI/CD (DEC-03) + local fallback"
     ],
     "supporting_should": [
-      "Admin Recsys Explainer",
+      "Admin Recsys Explainer (grounded overlap fixed)",
       "Existing Human-in-the-Loop TMDB metadata enrichment & provenance",
-      "Test & Evaluation Center (TEC)",
-      "Bilingual display metadata (*_vi)"
+      "Bilingual display metadata (*_vi) with vector invariance",
+      "Test & Evaluation Center (TEC) with Phase8DCollector fix"
     ],
     "optional_could": [
       "MMR diversity re-ranking (MMR_ENABLED)",
       "Semantic Embeddings strategy (semantic_en / semantic_multi)",
-      "Existing Cloudflare R2 direct upload infrastructure",
-      "Additional small-scale TMDB enrichment experiments",
-      "Docker / docker-compose reproducibility packaging (unless mandated by official rubric)"
+      "Docker packaging (DEC-09 — optional for product acceptance; TC2.6 Level 5 limitation documented)",
+      "Additional small-scale TMDB enrichment experiments (not initiated)"
     ],
     "out_of_scope_wont": [
       "New hybrid recommendation engine",
@@ -85,13 +123,10 @@
     "P0-08",
     "P0-09",
     "P0-10",
-    "P0-11"
+    "P0-11",
+    "P0-12"
   ],
-  "metric_handoff": {
-    "total_candidate_metrics": 20,
-    "threshold_status": "PENDING_FIN03"
-  },
-  "open_decisions": [
+  "approved_owner_decisions": [
     "DEC-01",
     "DEC-02",
     "DEC-03",
@@ -101,5 +136,22 @@
     "DEC-07",
     "DEC-08",
     "DEC-09"
-  ]
+  ],
+  "pending_supervisor_gates": [
+    "SUP-01 (G1 50% rule confirmation)",
+    "SUP-02 (Non-Docker TC2.6 Level 5 equivalence)",
+    "SUP-03 (FIN-03 metric thresholds approval)",
+    "SUP-04 (Official DOCX/Drawio source reconciliation)"
+  ],
+  "user_study_target": {
+    "participants": 15,
+    "task_completion_pct_target": 90,
+    "sus_score_target": 80,
+    "execution_phase": "FIN-05"
+  },
+  "fin03_handoff": {
+    "candidate_metrics_count": 20,
+    "canonical_metric_ids": "M01..M14",
+    "fin03_directory": "docs/finalization/FIN-03/"
+  }
 }

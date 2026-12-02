@@ -1,53 +1,46 @@
-# Finalization Master Backlog (FIN-01 → FIN-10) — MovSug (FIN-02)
+# Finalization Master Backlog (FIN-01 → FIN-10) — MovSug (FIN-02 v1.1)
 
 | Field | Value |
 |---|---|
-| **Document Status** | `READY_FOR_OWNER_REVIEW` |
-| **Date** | 2026-12-01 (UTC+7) |
-| **Roadmap Standard** | Strictly follows official `FIN-01` through `FIN-10` numbering |
+| **Document Status** | **`OWNER_APPROVED`** (`DEC-01`–`DEC-09` integrated `2026-12-02`) |
+| **Roadmap Standard** | Official `FIN-01` through `FIN-10` with parallel CI/CD, R2 live verification & user-study streams |
 
 ---
 
-## Official Milestone Mapping
+## 1. University Milestones (`2026-12-12` → `2027-01-21`)
 
-| Phase | Official Phase Name | Target Window | Gate / Key Output |
-|---|---|---|---|
-| **FIN-01** | Repository Audit & Baseline | Completed (`2026-12-01`) | `ee6b7f7` audited, TEC `1,052/1,052` pass (`ACCEPTED`) |
-| **FIN-02** | Product Scope Freeze | `2026-12-01` → `2026-12-10` | `READY_FOR_OWNER_REVIEW`; reconciled scope & P0 plans |
-| **FIN-03** | Metrics & Acceptance Criteria | Before `2026-12-12` | Locked numeric thresholds & final commitment doc (`2026-12-12` milestone) |
-| **FIN-04** | Product Stabilization | `2026-12-12` → `2026-12-16` | Implement `P0-01`..`P0-11` fixes & verify FFmpeg/HLS locally |
-| **FIN-05** | Research & User Experiment | `2026-12-14` → `2026-12-19` | Execute controlled user study (`TC2.7`), SUS & recommendation feedback |
-| **FIN-06** | QA, Security & CI/CD | `2026-12-15` → `2026-12-20` | Missing tests (`ratings`, `admin_users`, `HlsPlayer`), `@vitest/coverage-v8`, `ruff`, secret scan, `/health`, GitHub Actions CI, TEC `Phase8DCollector` fix |
-| **FIN-07** | Evidence & Documentation | `2026-12-18` → `2026-12-28` | `AI_USAGE_LOG.md`, UML diagrams, synced core docs, unified thesis draft |
-| **FIN-08** | Reviewer Presentation | Target `2026-12-21` | Slides, rehearsed demo with seeded DB & HLS stream, reviewer feedback capture |
-| **FIN-09** | Final Submission | Target `2026-12-31` | Final thesis PDF/docx, clean repo tag, signed commitment & contribution forms |
-| **FIN-10** | Final Defense | Target `2027-01-21` | Defense deck, live/backup demo, Q&A defense sheet |
+| Date | Official University / Project Milestone | Primary Phases Feeding Milestone |
+|---|---|---|
+| `2026-12-12` | Project objectives, project scope, and final product/metric commitment | **FIN-02**, **FIN-03** (`G1` supervisor check) |
+| `2026-12-14` | Required Week 10 progress report | **FIN-04** (`Hoàng` draft, `Dũng` review) |
+| `2026-12-21` | Reviewer Presentation (`Bảo vệ thử / Phản biện`) | **FIN-04**, **FIN-05** (initial cycle), **FIN-06**, **FIN-08** |
+| `2026-12-28` | Required Week 12 progress report | **FIN-05**, **FIN-06**, **FIN-07** |
+| `2026-12-30` | Student contribution and work allocation submission | **FIN-07** (`M02` WBS weights + verified evidence) |
+| `2026-12-31` | Final thesis and supporting evidence submission | **FIN-07**, **FIN-09** |
+| `2027-01-11` | Required Week 14 progress report | **FIN-09** / **FIN-10** |
+| `2027-01-21` | Final Defense (`Bảo vệ khóa luận`) | **FIN-10** |
 
 ---
 
-## Consolidated Prioritized Backlog
+## 2. Prioritized Master Backlog (`FIN-02` → `FIN-10`)
 
-| Backlog ID | Priority | Official Phase | Linked Defect / Deliverable | Work Item | Exit Criteria |
-|---|---|---|---|---|---|
-| **FIN2-01** | **P0** | **FIN-02** *(Owner Gate)* | Official Docs | Collect missing `.docx` docs (`Rubric_Do_An_Mon_Hoc_CNPM_v2.docx`, draft commitment, topic objective, weekly reports, thesis draft) & resolve open decisions (`DEC-01`..`DEC-08`) | Owner provides docs & signs off FIN-02 scope |
-| **FIN3-01** | **P0** | **FIN-03** | `DEL-01`, `M-01..M-20` | Lock numeric acceptance thresholds for all candidate metrics & produce final product commitment for `2026-12-12` deadline | Final commitment approved before `2026-12-12` |
-| **FIN4-01** | **P0** | **FIN-04** | `P0-01` (`DEF-01`) | Fix `backend/app/seed.py` (`poster_path`/`backdrop_path`) + add `test_seed.py` | `python -m app.seed` succeeds cleanly |
-| **FIN4-02** | **P0** | **FIN-04** | `P0-02` (`DEF-02`) | Fix blank-DB Alembic bootstrap per owner-approved strategy + add fresh-DB migration test | Empty SQLite/Postgres DB migrates to `head` with 12 tables |
-| **FIN4-03** | **P0** | **FIN-04** | `P0-03` (`DEF-03`) | Merge duplicate `"favorites"` keys in `en/movies.json` & `vi/movies.json` + add JSON duplicate/parity test | Zero duplicate i18n keys; 100% EN/VI parity |
-| **FIN4-04** | **P0** | **FIN-04** | `P0-04` (`DEF-04`/`SEC-01`) | Enforce `user.status == "suspect"` lockout/recovery in `auth_service.py` & `auth.py` | Suspect account blocked from login & JWT access until reset |
-| **FIN4-05** | **P0** | **FIN-04** | `P0-05`, `P0-06` (`DEF-05`/`SEC-03`) | Enforce JWT `purpose` separation on `get_current_user()` + single-use password-change confirmation | Token confusion and replay prevented by tests |
-| **FIN4-06** | **P0** | **FIN-04** | `P0-07` (`DEF-06`/`SEC-02`) | Add auth rate limiting on `/login`, `/register`, `/forgot-password`, `/reset-password` | Burst attempts return `429`; test suite isolated |
-| **FIN4-07** | **P0** | **FIN-04** | `P0-08` (`DEF-07`) | Add `404` movie existence validation in `rating_service`, `favorite_service`, `history_service` | Invalid `movie_id` returns `404` (guest merges remain tolerant) |
-| **FIN4-08** | **P0** | **FIN-04** | `P0-09` (`DEF-14`) | Pin `backend/requirements.txt` & split optional ML/dev deps cleanly | Reproducible clean venv install verified |
-| **FIN4-09** | **P0** | **FIN-04** | `P0-10` (`DEF-08`) | Verify real local FFmpeg multi-quality HLS transcoding + browser playback end-to-end | Verified HLS encode & browser playback logs/screenshots |
-| **FIN4-10** | **P0** | **FIN-04** | `P0-11` (`DEF-11`) | Ground `explainer.py` & `explainer_admin.py` explanations in true positive-profile overlap (preserving i18n) | Explanation accuracy unit tests pass |
-| **FIN4-11** | **P2** | **FIN-04** | `DEF-13` | Remove duplicate `backend/tests/verify_live_*.py` (keep `backend/scripts/verify_live_*.py`) | Single canonical copy in `backend/scripts/` |
-| **FIN5-01** | **P1** | **FIN-05** | `DEL-12`, `M-18`, `M-19` | Design, execute, and analyze controlled real-user study (`8–15` users: tasks + SUS + recommendation relevance) | Anonymized CSV + statistical summary report |
-| **FIN6-01** | **P1** | **FIN-06** | `DEF-07`, `DEF-08`, `DEF-16` | Add `test_ratings.py`, `test_admin_users.py`, `HlsPlayer.test.tsx`, `FavoritesPage.test.tsx`; fix 4 `ResourceWarning`s in `test_watch_progress.py` | Backend coverage raised, `HlsPlayer` tested, 0 warnings |
-| **FIN6-02** | **P1** | **FIN-06** | `DEL-06`, `DEL-07`, `DEF-12` | Configure `@vitest/coverage-v8`, `ruff`, secret scanner (`gitleaks`/`detect-secrets`), fix TEC `Phase8DCollector` (`run_002`), implement `GET /api/v1/health` | Full quality/security baseline + accurate TEC run |
-| **FIN6-03** | **P1** | **FIN-06** | `DEL-10` (`DEF-09`) | Add `.github/workflows/ci.yml` running backend + frontend + lint + tsc + secret checks *(Docker/CD optional)* | Green GitHub Actions CI run archived |
-| **FIN7-01** | **P1** | **FIN-07** | `DEL-09` (`TC2.3`) | Author factual `docs/finalization/AI_USAGE_LOG.md` | Verifiable prompt/audit/verification log complete |
-| **FIN7-02** | **P1** | **FIN-07** | `DEL-02..04`, `DEL-13`, `DEL-14`, `DEF-15` | Update `README.md`, `REPORT_FACTS_SNAPSHOT.md`, UML diagrams, contribution evidence, and unified thesis draft | Zero doc drift; complete thesis ready for `2026-12-31` |
-| **FIN8-01** | **P1** | **FIN-08** | `DEL-15`, `DEL-16` | Build Reviewer Presentation deck + live/backup demo script (`2026-12-21`) | Presentation delivered & feedback logged |
-| **FIN9-01** | **P1** | **FIN-09** | `DEL-13..15` | Finalize submission package, supervisor confirmations, clean commit/tag (`2026-12-31`) | Submission checklist 100% complete |
-| **FIN10-01** | **P1** | **FIN-10** | `DEL-16` | Final Defense slides, live demo rehearsal, grounded Q&A sheet (`2027-01-21`) | Defense readiness confirmed |
+| ID | Priority | Official Phase | Owner | Linked Ref | Work Item | Exit Criteria |
+|---|---|---|---|---|---|---|
+| **FIN2-01** | **P0** | **FIN-02/03** | Owner / Both | `DEC-01` | Supply official `.docx`/`.drawio` files into `.local/graduation-inputs/` & resolve `official_source_verification = BLOCKED_SOURCE_ACCESS` | All primary sources hashed & reconciled |
+| **FIN3-01** | **P0** | **FIN-03** | `Dũng` (+ `Hoàng` KPIs/TMs) | `M01`–`M14`, `G1` | Owner & Supervisor (`TS. PHAN THỊ THỂ`) sign off commitment draft + `G1` 50% milestone confirmation before `2026-12-12` | `fin03_approval = APPROVED` |
+| **FIN4-01** | **P0** | **FIN-04** | `Dũng` | `P0-01` (`DEF-01`) | Fix `seed.py` (`poster_path`/`backdrop_path`) + `test_seed.py` | Clean idempotent seeding verified |
+| **FIN4-02** | **P0** | **FIN-04** | `Dũng` | `P0-02` (`DEF-02`, `DEC-04`) | Implement Option A baseline reconstruction + empty-DB Alembic upgrade verification | Fresh empty SQLite/PG migrates to head cleanly |
+| **FIN4-03** | **P0** | **FIN-04** | `Dũng` / `Hoàng` | `P0-03` (`DEF-03`) | Merge duplicate `"favorites"` keys in EN/VI `movies.json` + Vitest parity check | Zero duplicate locale keys |
+| **FIN4-04** | **P0** | **FIN-04** | `Dũng` | `P0-04..07` (`DEC-05`) | Enforce `suspect` lockout/recovery, JWT `purpose` separation, atomic single-use confirm, rate limits + trusted proxy | Security regression & concurrency tests pass |
+| **FIN4-05** | **P0** | **FIN-04** | `Dũng` | `P0-08`, `P0-09` | Add `404` movie existence checks (`ratings`, `favorites`, `watch_progress`) + pin `requirements.txt` | `test_ratings.py` + clean venv build pass |
+| **FIN4-06** | **P0** | **FIN-04** | `Dũng` | `P0-11` (`DEF-11`, `DEC-07`) | Implement grounded user & admin explanations (intersection with positive history + i18n) | 100% grounded explanation assertions pass |
+| **FIN4-07** | **P0** | **FIN-04** | `Dũng` & `Hoàng` | `P0-10` (`F09A`+`F10`) | Add `HlsPlayer.test.tsx`; execute `>=2` real local MP4 → FFmpeg HLS → browser playback samples | 2/2 real local videos verified end-to-end |
+| **FIN4-08** | **P0** | **FIN-04** | `Dũng` & `Hoàng` | `P0-12` (`F09B`, `DEC-06`) | Execute **`>=2` real Cloudflare R2 direct upload → HeadObject → resolver → FFmpeg HLS → browser playback samples** + negative/cleanup checks | 2/2 real R2 live samples verified end-to-end |
+| **FIN4-09** | **P1** | **FIN-04** | `Dũng` | `POST_BASELINE_ADDITION` | Add `GET /api/v1/health` (DB check), fix `test_watch_progress.py` `ResourceWarning`s, remove duplicate `backend/tests/verify_live_*.py` | Health route tested; 0 warnings; clean test dir |
+| **FIN6-01** | **P0** | **FIN-06** *(Early Start w/ FIN-04)* | `Dũng` | `DEC-03`, `M12`, `G6` | Build GitHub Actions CI/CD pipeline (lint, static, tests, CVE/secret scan, artifact tag, auto-deploy to `https://tltn.laetus.io.vn` + health/rollback) | Pipeline running early so legitimate deploys accumulate cleanly before `12-21` |
+| **FIN6-02** | **P1** | **FIN-06** | `Dũng` & `Hoàng` | `M07`, `M10`, `M11`, `G5` | Add `test_ratings.py`, `test_admin_users.py`, `@vitest/coverage-v8`, `ruff`, secret/dep scans, `Phase8DCollector` (`run_002`), API perf tests (`M10`), `Hoàng` manual business TCs | Target coverage/automation/security gates met |
+| **FIN5-01** | **P0** | **FIN-05** *(Early Prep)* | `Hoàng` (coord) / `Dũng` (analysis & fix cycle) | `DEC-08`, `M08`, `TC1`, `G7` | Recruit **15 real target users** (non-classmates included), run scripted tasks + `SUS` + relevance/explanation survey, implement >=1 UI/RecSys improvement cycle & re-measure; consult >=3 stakeholders (`TC1`) | `N >= 15` (target), `SUS >= 80`, before/after metrics |
+| **FIN7-01** | **P1** | **FIN-07** | `Dũng` & `Hoàng` | `M13`, `M14`, `TC2.1`, `TC2.3`, `TC4` | Complete `AI_USAGE_LOG.md` (>=5 real error catches), sync UML/`.drawio`/README/Snapshot docs, compile user manuals (`Hoàng`), finalize thesis draft (`Bao cao KLTN`) & Week 10/12/14 reports | Complete thesis & contribution evidence (`12-30`, `12-31`) |
+| **FIN8-01** | **P0** | **FIN-08** | `Dũng` & `Hoàng` | `TC3`, `DEL-16` | Reviewer presentation slides, rehearsed live VPS demo (`F09A`+`F09B`+RecSys), offline backup (`2026-12-21`) | Presentation delivered; reviewer defects logged |
+| **FIN9-01** | **P0** | **FIN-09** | `Dũng` & `Hoàng` | `DEL-13..15` | Contribution submission (`12-30`) + final thesis, plagiarism/reference check, & repository package (`12-31`) | Complete final submission package |
+| **FIN10-01** | **P1** | **FIN-10** | `Dũng` & `Hoàng` | `TC5`, `DEL-16` | Week 14 report (`01-11`), committee access verification, defense rehearsal & Q&A sheet (`2027-01-21`) | Defense readiness confirmed |

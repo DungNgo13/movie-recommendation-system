@@ -1,0 +1,8 @@
+kpi_id,dimension,kpi_name,baseline_status,target_value,formula,target_phase,owner_student
+KPI-01,Discovery Effectiveness,Recommendation-to-Click / Play Intent Rate,NOT_MEASURED,>=60% of N>=15 users select >=1 reco item,(Users opening >=1 reco / N) * 100,FIN-05,Nguyễn Thanh Hoàng
+KPI-02,Time-to-Decision,Median Time to First Video Playback,NOT_MEASURED,<=90s median (Cohort B <= Cohort A),Median elapsed task seconds,FIN-05,Nguyễn Thanh Hoàng
+KPI-03,Explanation Trust,Perceived Transparency & Grounding Score,DEF-11 ungrounded,>=3.6/5.0 min (>=4.1 target) + 100% P0-11 pass,Mean Q-EXP Likert + P0-11 unit pass,FIN-04;FIN-05,Ngô Đình Dũng;Nguyễn Thanh Hoàng
+KPI-04,Bilingual Accessibility,EN/VI UI & Fallback Labeling Parity,DEF-03 dup keys,100% unique UI keys + honest EN fallback tag,i18n key parity pass %,FIN-04,Nguyễn Thanh Hoàng;Ngô Đình Dũng
+KPI-05,Streaming Experience,HLS Startup Success & Resume Accuracy,NOT_VERIFIED live,100% play on F09A+F09B; resume <=5s delta,(Successful play+ABR+resume / attempts)*100,FIN-04;FIN-05,Ngô Đình Dũng;Nguyễn Thanh Hoàng
+KPI-06,Curator Efficiency,Admin Publish Cycle Time (TMDB HITL + R2/Local HLS),PARTIAL (425ms TMDB),<3 min short sample end-to-end publish,Admin flow wall-clock timing,FIN-04,Ngô Đình Dũng;Nguyễn Thanh Hoàng
+KPI-07,Product Usability,System Usability Scale (SUS),NOT_MEASURED,>=70.0 floor / >=80.0 DEC-08 target,Brooke 10-item SUS formula,FIN-05,Nguyễn Thanh Hoàng;Ngô Đình Dũng

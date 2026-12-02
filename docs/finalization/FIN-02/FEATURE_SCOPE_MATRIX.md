@@ -1,148 +1,162 @@
-# Feature Scope Matrix (F01–F10) — MovSug Finalization (FIN-02)
+# Feature Scope Matrix (F01–F10, F09A & F09B) — MovSug Finalization (FIN-02 v1.1)
 
 | Field | Value |
 |---|---|
-| **Document Status** | `READY_FOR_OWNER_REVIEW` |
-| **Date** | 2026-12-01 (UTC+7) |
-| **Reference Commit** | `ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0` |
-| **MoSCoW Scope** | F01–F10 are all **MUST HAVE** core features for graduation completion |
+| **Document Status** | `OWNER_APPROVED` (`supervisor_approval: PENDING`, `official_source_verification: BLOCKED_SOURCE_ACCESS`) |
+| **Date** | `2026-12-02` (UTC+7) |
+| **Reference Audit Commit** | `ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0` |
+| **MoSCoW Scope** | `F01`–`F10` (splitting `F09` into mandatory `F09A` + `F09B`) are all **MUST HAVE** |
 
 ---
 
 ## F01 — Authentication & Authorization (`MUST`)
-- **Business Objective**: Provide secure account registration, JWT authentication, role-based access (`user` vs `admin`), self-service password recovery/change, and basic profile management.
-- **User Roles**: Anonymous guest (register/login/forgot/reset), Authenticated `user` (`/me`, `/refresh`, `/change-password-*`, avatar), `admin` (user list, security audit, role change, force password reset).
-- **In-Scope Behavior**: Register with complexity check; bcrypt hashing; JWT access token (`HS256`) + sliding refresh hook; forgot/reset password via email (SMTP or console fallback); email-confirmed password change; admin role update (last-admin protection) & security audit table; enforce `suspect` account policy (`P0-04`), JWT purpose separation (`P0-05`), single-use confirmation (`P0-06`), and auth rate limiting (`P0-07`).
-- **Out-of-Scope Behavior**: OAuth2/SSO (Google/GitHub login), 2FA/MFA, enterprise RBAC, distributed Redis token revocation cluster.
-- **Existing Implementation**: [backend/app/routers/auth.py](../../../backend/app/routers/auth.py), [backend/app/routers/admin_users.py](../../../backend/app/routers/admin_users.py), [backend/app/routers/users.py](../../../backend/app/routers/users.py), [backend/app/services/auth_service.py](../../../backend/app/services/auth_service.py), [backend/app/core/security.py](../../../backend/app/core/security.py), [frontend/src/pages/LoginPage.tsx](../../../frontend/src/pages/LoginPage.tsx), [frontend/src/pages/AdminUsersPage.tsx](../../../frontend/src/pages/AdminUsersPage.tsx), [frontend/src/components/ProtectedAdminRoute.tsx](../../../frontend/src/components/ProtectedAdminRoute.tsx).
-- **Known Defects**: `SEC-01` (`suspect` status never enforced), `SEC-02` (no rate limiting), `SEC-03` (`change_password` JWT reusable & accepted by `get_current_user`), `admin_users.py` 39% test coverage, `mail_service.py` pathless `load_dotenv()`.
-- **Functional Acceptance Criteria**: Invalid credentials increment `failed_login_attempts` and trigger enforced `suspect` lockout policy at 5 failures; protected routes return 401 without valid session JWT and 403 for non-admin on admin routes; `change_password` token cannot access general API endpoints and fails on replay; admin cannot demote last admin.
-- **Dependencies**: Database (`users`), `SECRET_KEY` env var, SMTP config (or safe console fallback).
-- **Required Verification**: Backend pytest (`test_auth.py` + new `test_admin_users.py` + security regression tests for `P0-04..07`), frontend auth UI smoke/E2E verification.
-- **Required Graduation Evidence**: Passing test artifacts, security audit matrix, API walkthrough screenshots/logs.
+- **Business Objective**: Secure registration, JWT authentication, role-based access (`user`/`admin`), password recovery/change, and profile/avatar management.
+- **User Roles**: Anonymous guest, Authenticated `user`, `admin`.
+- **In-Scope Behavior**: Register with password complexity; bcrypt hashing; `HS256` JWT + sliding refresh; forgot/reset password; email-confirmed change password; admin security audit & role update; **DEC-05 mandatory controls**: `suspect` lockout after 5 failures blocking login/refresh/protected routes; recovery via reset/admin; JWT `purpose` separation across all paths; **atomic** single-use password-change confirmation; rate limiting with trusted-proxy consideration; account-enumeration protection & audit logging.
+- **Out-of-Scope Behavior**: OAuth2/SSO, MFA/2FA, enterprise distributed session store.
+- **Existing Implementation**: [backend/app/routers/auth.py](../../../backend/app/routers/auth.py), [backend/app/routers/admin_users.py](../../../backend/app/routers/admin_users.py), [backend/app/routers/users.py](../../../backend/app/routers/users.py), [backend/app/services/auth_service.py](../../../backend/app/services/auth_service.py), [backend/app/core/security.py](../../../backend/app/core/security.py), [frontend/src/pages/LoginPage.tsx](../../../frontend/src/pages/LoginPage.tsx), [frontend/src/pages/AdminUsersPage.tsx](../../../frontend/src/pages/AdminUsersPage.tsx).
+- **Known Defects**: `SEC-01` (`suspect` status unenforced), `SEC-02` (no rate limiting), `SEC-03` (`change_password` JWT reusable non-atomically & accepted by `get_current_user`), `admin_users.py` 39% cov, `mail_service.py` pathless `load_dotenv()`.
+- **Functional Acceptance Criteria**: See `AC-F01-001`..`AC-F01-006` in [FIN-03 PRODUCT_ACCEPTANCE_CRITERIA.md](../FIN-03/PRODUCT_ACCEPTANCE_CRITERIA.md).
+- **Dependencies**: `users` table, `SECRET_KEY`, SMTP/console fallback, Nginx `X-Forwarded-For` trust config.
+- **Required Verification**: Unit, API, concurrency, and security regression tests (`P0-04`..`P0-07`) + manual/E2E auth check on VPS/local.
+- **Required Graduation Evidence**: Passing pytest/security logs, audit log records, auth workflow evidence.
 
 ---
 
 ## F02 — Movie Discovery, Search & Filtering (`MUST`)
-- **Business Objective**: Enable users to browse the catalog, search titles, filter by genre/year/director/cast/keyword, sort results, and view bilingual movie details & license attributions.
+- **Business Objective**: Browse paginated catalog, search titles, filter (`genre`, `year`, `director`, `cast`, `keyword`), sort, and view bilingual movie details & license attributions.
 - **User Roles**: Anonymous guest, Authenticated `user`, `admin`.
-- **In-Scope Behavior**: Paginated `GET /api/v1/movies` with `search`, `genre`, `year`, `director`, `cast`, `keyword`, `exclude`; detail endpoint `GET /api/v1/movies/{movie_id}`; metadata discovery links on `MovieDetailPage`; EN/VI display switching via `localizedMovie.ts`; clean working database seed (`seed.py` fixed via `P0-01`).
-- **Out-of-Scope Behavior**: Elasticsearch/full-text typo tolerance, multi-region CDN catalog replication, user reviews/comments.
-- **Existing Implementation**: [backend/app/routers/movies.py](../../../backend/app/routers/movies.py), [backend/app/services/movie_service.py](../../../backend/app/services/movie_service.py), [backend/app/seed.py](../../../backend/app/seed.py), [frontend/src/pages/HomePage.tsx](../../../frontend/src/pages/HomePage.tsx), [frontend/src/pages/MovieDetailPage.tsx](../../../frontend/src/pages/MovieDetailPage.tsx), [frontend/src/utils/movieFilters.ts](../../../frontend/src/utils/movieFilters.ts).
-- **Known Defects**: `DEF-01` (`seed.py` crashes with `TypeError` due to `poster_url`/`backdrop_url`); `DEF-02` (Alembic `1780d0eefc59` cannot initialize blank DB).
-- **Functional Acceptance Criteria**: Fresh DB bootstraps and seeds cleanly; search/filter/sort queries return accurate paginated subsets; clicking director/cast/keyword triggers in-place metadata discovery excluding the current movie; source/license attribution renders properly.
-- **Dependencies**: Database (`movies`, `movie_assets`), fixed `seed.py` & DB init.
-- **Required Verification**: `test_movies.py`, `HomePage.test.tsx`, `MovieDetailPage.test.tsx`, `movieFilters.test.ts`, plus new `test_seed.py` and blank-DB migration check.
-- **Required Graduation Evidence**: Passing test suite + verified seeded demo screenshots in EN/VI and Light/Dark modes.
+- **In-Scope Behavior**: `GET /api/v1/movies`, `GET /api/v1/movies/{id}`, metadata discovery links, EN/VI localization, clean working `seed.py` (`P0-01`) and Option A Alembic bootstrap (`P0-02`).
+- **Out-of-Scope Behavior**: Full-text search engine (Elasticsearch), user comments/reviews.
+- **Existing Implementation**: [backend/app/routers/movies.py](../../../backend/app/routers/movies.py), [backend/app/services/movie_service.py](../../../backend/app/services/movie_service.py), [backend/app/seed.py](../../../backend/app/seed.py), [frontend/src/pages/HomePage.tsx](../../../frontend/src/pages/HomePage.tsx), [frontend/src/pages/MovieDetailPage.tsx](../../../frontend/src/pages/MovieDetailPage.tsx).
+- **Known Defects**: `DEF-01` (`seed.py` `poster_url` `TypeError`), `DEF-02` (Alembic empty-DB bootstrap `1780d0eefc59`).
+- **Functional Acceptance Criteria**: See `AC-F02-001`..`AC-F02-004` in FIN-03.
+- **Dependencies**: `movies` & `movie_assets` tables, fixed `seed.py` & Option A migration baseline.
+- **Required Verification**: `test_movies.py`, `test_seed.py`, Option A fresh-DB test, Vitest page/filter tests, responsive UI verification (`Hoàng`).
+- **Required Graduation Evidence**: Automated test logs + UI/responsive/bilingual verification report.
 
 ---
 
 ## F03 — Movie Administration (`MUST`)
-- **Business Objective**: Provide administrators with catalog CRUD, media/source metadata management, license tracking, system dashboard metrics, audit logging, and human-in-the-loop TMDB enrichment.
-- **User Roles**: `admin` only (enforced by `get_current_admin_user` + `ProtectedAdminRoute`).
-- **In-Scope Behavior**: Create/update/delete movies; upload poster/backdrop; manage movie assets & rights; view admin dashboard & audit logs; run optional human-in-the-loop TMDB metadata enrichment (staging -> review -> explicit approve -> apply with provenance & `metadata_version` increment).
-- **Out-of-Scope Behavior**: Automated unreviewed bulk TMDB overwriting, multi-approver editorial workflow.
-- **Existing Implementation**: [backend/app/routers/movies.py](../../../backend/app/routers/movies.py), [backend/app/routers/admin_dashboard.py](../../../backend/app/routers/admin_dashboard.py), [backend/app/routers/admin_logs.py](../../../backend/app/routers/admin_logs.py), [backend/app/routers/movie_assets.py](../../../backend/app/routers/movie_assets.py), [backend/app/routers/admin_metadata_enrichment.py](../../../backend/app/routers/admin_metadata_enrichment.py), [frontend/src/pages/AdminMoviesPage.tsx](../../../frontend/src/pages/AdminMoviesPage.tsx), [frontend/src/components/admin/MetadataEnrichmentPanel.tsx](../../../frontend/src/components/admin/MetadataEnrichmentPanel.tsx).
-- **Known Defects**: `Admin*Page.tsx` pages have 0 FE unit tests; `admin_dashboard.py` & `admin_logs.py` lack dedicated router test files; duplicate `verify_live_*.py` in `backend/tests/`.
-- **Functional Acceptance Criteria**: Non-admins receive 403 on all admin endpoints; CRUD updates write to `admin_audit_logs` and invalidate recommendation cache; TMDB enrichment never writes directly to `movies` before explicit admin approval.
+- **Business Objective**: Admin CRUD, license/source attribution, dashboard stats, audit logs, and preserved Human-in-the-Loop TMDB enrichment (`SHOULD` supporting workflow).
+- **User Roles**: `admin`.
+- **In-Scope Behavior**: `POST/PUT/DELETE /api/v1/movies`, poster/backdrop uploads, `movie_assets`, `admin_dashboard`, `admin_logs`, cache invalidation on mutation, preserved HITL TMDB enrichment + provenance (`d7af693`).
+- **Out-of-Scope Behavior**: Automated unreviewed bulk TMDB imports.
+- **Existing Implementation**: [backend/app/routers/movies.py](../../../backend/app/routers/movies.py), [backend/app/routers/admin_dashboard.py](../../../backend/app/routers/admin_dashboard.py), [backend/app/routers/admin_logs.py](../../../backend/app/routers/admin_logs.py), [backend/app/routers/movie_assets.py](../../../backend/app/routers/movie_assets.py), [backend/app/routers/admin_metadata_enrichment.py](../../../backend/app/routers/admin_metadata_enrichment.py), [frontend/src/pages/AdminMoviesPage.tsx](../../../frontend/src/pages/AdminMoviesPage.tsx).
+- **Known Defects**: 0 FE tests for 5 `Admin*Page.tsx` pages; missing dedicated router tests for `admin_dashboard`/`admin_logs`; duplicate `verify_live_*.py` in `backend/tests/`.
+- **Functional Acceptance Criteria**: See `AC-F03-001`..`AC-F03-004` in FIN-03.
 - **Dependencies**: F01 admin auth, F07 cache invalidation, `backend/.env` for optional live TMDB.
-- **Required Verification**: Backend & frontend admin component tests + new router tests for `admin_dashboard`/`admin_logs` + clean removal of duplicate scripts in `backend/tests/`.
-- **Required Graduation Evidence**: Admin CRUD + audit log walkthrough + existing TMDB verification report (`TMDB_ENRICHMENT_FIX_VERIFICATION.md`).
+- **Required Verification**: Backend & frontend admin tests, manual CRUD/audit QA, preserved `TMDB_ENRICHMENT_FIX_VERIFICATION.md`.
+- **Required Graduation Evidence**: Passing test suite + admin audit trail screenshots.
 
 ---
 
 ## F04 — Movie Ratings (`MUST`)
-- **Business Objective**: Allow authenticated users to rate movies from 1 to 5 stars to feed explicit preference signals into the recommendation engine.
-- **User Roles**: Authenticated `user` / `admin`.
-- **In-Scope Behavior**: `POST /api/v1/ratings` (upsert 1–5), `GET /api/v1/ratings/me`, `GET /api/v1/ratings/{movie_id}/me`; validate `movie_id` exists (`P0-08`); update UI `StarRating`.
-- **Out-of-Scope Behavior**: Half-star ratings, public aggregate user reviews, rating moderation.
+- **Business Objective**: Authenticated 1–5 star rating upsert and history retrieval feeding recommendation signals.
+- **User Roles**: Authenticated `user`, `admin`.
+- **In-Scope Behavior**: `POST /api/v1/ratings`, `GET /api/v1/ratings/me`, `GET /api/v1/ratings/{movie_id}/me`, `404` check for missing `movie_id` (`P0-08`), `StarRating` UI.
+- **Out-of-Scope Behavior**: Half-star ratings, text reviews.
 - **Existing Implementation**: [backend/app/routers/ratings.py](../../../backend/app/routers/ratings.py), [backend/app/services/rating_service.py](../../../backend/app/services/rating_service.py), [frontend/src/components/StarRating.tsx](../../../frontend/src/components/StarRating.tsx).
-- **Known Defects**: `DEF-07` (`rating_service.py` 38% coverage, 0 dedicated backend rating tests; missing 404 movie existence check in `upsert_rating` causing FK 500 on Postgres for invalid `movie_id`).
-- **Functional Acceptance Criteria**: Unauthenticated requests return 401; values `<1` or `>5` return 422; non-existent `movie_id` returns 404; re-rating updates existing row without duplicate (`UNIQUE(user_id, movie_id)`).
+- **Known Defects**: `DEF-07` (`rating_service.py` 38% cov, 0 dedicated backend tests, missing `404` movie existence check).
+- **Functional Acceptance Criteria**: See `AC-F04-001`..`AC-F04-003` in FIN-03.
 - **Dependencies**: F01 auth, `movies` table.
-- **Required Verification**: New `backend/tests/test_ratings.py` + existing `StarRating.test.tsx`.
-- **Required Graduation Evidence**: Passing rating API & UI test results.
+- **Required Verification**: New `test_ratings.py` + `StarRating.test.tsx`.
+- **Required Graduation Evidence**: Passing rating API/UI tests + manual test execution log.
 
 ---
 
 ## F05 — Favorites (`MUST`)
-- **Business Objective**: Allow users (and guests via `localStorage` with login merge) to bookmark favorite movies.
-- **User Roles**: Anonymous guest (local storage), Authenticated `user` / `admin`.
-- **In-Scope Behavior**: `GET /api/v1/favorites/me`, `GET /api/v1/favorites/me/ids`, `POST /api/v1/favorites/me/merge`, `POST/DELETE /api/v1/favorites/{movie_id}`; validate `movie_id` exists on `add_favorite` (`P0-08`); fix duplicate `"favorites"` JSON keys (`P0-03`); render `FavoritesPage` & `FavoriteHeart`.
-- **Out-of-Scope Behavior**: Custom user playlists/collections, public shareable lists.
-- **Existing Implementation**: [backend/app/routers/favorites.py](../../../backend/app/routers/favorites.py), [backend/app/services/favorite_service.py](../../../backend/app/services/favorite_service.py), [frontend/src/pages/FavoritesPage.tsx](../../../frontend/src/pages/FavoritesPage.tsx), [frontend/src/components/FavoriteHeart.tsx](../../../frontend/src/components/FavoriteHeart.tsx), [frontend/src/i18n/locales/en/movies.json](../../../frontend/src/i18n/locales/en/movies.json).
-- **Known Defects**: `DEF-03` (duplicate `"favorites"` keys 3x in `en/movies.json` & `vi/movies.json` dropping `empty`, `guestSync`, `noFavorites`); missing 404 check on `add_favorite`; no `FavoritesPage.test.tsx` or `POST/DELETE /favorites/{id}` router tests.
-- **Functional Acceptance Criteria**: All i18n keys under `favorites` resolve without missing-key fallback; guest favorites persist locally and merge idempotently upon login; `POST /favorites/{missing_id}` returns 404.
-- **Dependencies**: F01 auth, `movies` table, fixed i18n locale JSONs.
-- **Required Verification**: Expand `test_favorites.py`, add i18n duplicate-key test, add `FavoritesPage.test.tsx`.
+- **Business Objective**: User favorite toggling, dedicated Favorites view, and guest `localStorage` merge at login.
+- **User Roles**: Anonymous guest (`localStorage`), Authenticated `user`, `admin`.
+- **In-Scope Behavior**: `GET /favorites/me`, `GET /favorites/me/ids`, `POST /favorites/me/merge`, `POST/DELETE /favorites/{movie_id}`, `404` check (`P0-08`), fixed `movies.json` keys (`P0-03`).
+- **Out-of-Scope Behavior**: Custom playlists, public sharing.
+- **Existing Implementation**: [backend/app/routers/favorites.py](../../../backend/app/routers/favorites.py), [backend/app/services/favorite_service.py](../../../backend/app/services/favorite_service.py), [frontend/src/pages/FavoritesPage.tsx](../../../frontend/src/pages/FavoritesPage.tsx), [frontend/src/hooks/useFavorites.ts](../../../frontend/src/hooks/useFavorites.ts), [frontend/src/components/FavoriteHeart.test.tsx](../../../frontend/src/components/FavoriteHeart.test.tsx).
+- **Known Defects**: `DEF-03` (duplicate `"favorites"` JSON keys in `en/movies.json` & `vi/movies.json`), missing `404` check, missing `FavoritesPage.test.tsx`.
+- **Functional Acceptance Criteria**: See `AC-F05-001` in FIN-03.
+- **Dependencies**: F01 auth, `movies` table, deduplicated i18n files.
+- **Required Verification**: Expanded `test_favorites.py`, i18n parity test, `FavoritesPage.test.tsx`.
 - **Required Graduation Evidence**: Passing tests + EN/VI Favorites UI verification.
 
 ---
 
 ## F06 — Watch History & Continue Watching (`MUST`)
-- **Business Objective**: Track playback position and completion so users can resume watching seamlessly and provide implicit viewing signals to recommendations.
-- **User Roles**: Anonymous guest (local storage merged at login via `guest_history`), Authenticated `user` / `admin`.
-- **In-Scope Behavior**: `POST /api/v1/watch-progress`, `GET /api/v1/watch-progress/{movie_id}`, `GET /api/v1/history/me`, `GET/POST /api/v1/history/{movie_id}`; mark `is_completed = True` at `>= 95%`; resume from `0` once completed; validate `movie_id` exists (`P0-08`).
-- **Out-of-Scope Behavior**: Multi-event granular watch telemetry stream (one row per `(user, movie)` last-state is retained).
+- **Business Objective**: Save/resume playback positions, detect `>= 95%` completion, and feed implicit watch signals.
+- **User Roles**: Anonymous guest (merged at login), Authenticated `user`, `admin`.
+- **In-Scope Behavior**: `POST/GET /api/v1/watch-progress*`, `GET/POST /api/v1/history*`, `404` validation (`P0-08`), `ContinueWatchingCard` resume UI.
+- **Out-of-Scope Behavior**: Multi-event watch telemetry log.
 - **Existing Implementation**: [backend/app/routers/watch_progress.py](../../../backend/app/routers/watch_progress.py), [backend/app/routers/history.py](../../../backend/app/routers/history.py), [backend/app/services/history_service.py](../../../backend/app/services/history_service.py), [frontend/src/components/ContinueWatchingCard.tsx](../../../frontend/src/components/ContinueWatchingCard.tsx).
-- **Known Defects**: Dual routers (`history` + `watch-progress`) sharing `watch_history`; missing 404 check in `save_watch_progress`; 4 SQLite `ResourceWarning`s in `test_watch_progress.py`.
-- **Functional Acceptance Criteria**: Progress saves deterministically, resumes unfinished movies at saved timestamp, resets finished (`>= 95%`) movies to start, returns 404 on invalid movie ID, and cleans up test DB connections with 0 warnings.
-- **Dependencies**: F01 auth, F10 player callbacks (`onTimeUpdate`, `onPause`, `onEnded`).
-- **Required Verification**: `test_watch_progress.py` (warnings fixed), `continueWatchingService.test.ts`, `ContinueWatchingCard.test.tsx`.
-- **Required Graduation Evidence**: Passing tests + local resume playback check.
+- **Known Defects**: Dual routers; missing `404` movie check; 4 SQLite `ResourceWarning`s in `test_watch_progress.py`.
+- **Functional Acceptance Criteria**: See `AC-F06-001`..`AC-F06-003` in FIN-03.
+- **Dependencies**: F01 auth, F10 player callbacks.
+- **Required Verification**: `test_watch_progress.py` (0 warnings), `continueWatchingService.test.ts`, `ContinueWatchingCard.test.tsx`.
+- **Required Graduation Evidence**: Passing tests + real playback resume check.
 
 ---
 
 ## F07 — TF-IDF & Cosine Personalized Recommendations (`MUST`)
-- **Business Objective**: Deliver fast, reproducible, content-based personalized movie recommendations from explicit and implicit user interactions.
-- **User Roles**: Authenticated `user` / `admin` (`GET /api/v1/recommendations/me`).
-- **In-Scope Behavior**: Fit `TfidfVectorizer` on candidate movie pool (`title×2, keywords×2, overview, genres, cast, director`, English-only invariant to `*_vi`); build weighted user preference vector (ratings `5★=5, 4★=3, 3★=1`, favorite `3.0`, watch `1.0–3.0` with time decay); **R1** exclude favorited/rated/substantially watched (`>=80%`); **R2** suppress positive weights on `1–2★` disliked films; rank by cosine similarity; invalidate cache on catalog/metadata/HLS mutations.
-- **Out-of-Scope Behavior**: New collaborative filtering / matrix factorization / deep neural hybrid engine; mandatory Semantic Embeddings or MMR in default production path (both remain `COULD` optional flags).
-- **Existing Implementation**: [backend/app/services/recommendation/engine.py](../../../backend/app/services/recommendation/engine.py), [backend/app/services/recommendation/vectorizer.py](../../../backend/app/services/recommendation/vectorizer.py), [backend/app/services/recommendation/user_profile.py](../../../backend/app/services/recommendation/user_profile.py), [backend/app/services/recommendation/movie_profile.py](../../../backend/app/services/recommendation/movie_profile.py).
-- **Known Defects**: Cache validity check relies on `movie_count` + `filter_flag` plus explicit `invalidate_cache()` calls; zero real-user evaluation yet.
-- **Functional Acceptance Criteria**: R1 excludes seen/rated/≥80%-watched items; R2 prevents 1–2★ favorites/watches from steering profile; Vietnamese display edits never alter TF-IDF vectors; candidate filter respects `RECOMMEND_ONLY_UPLOADED_MOVIES`.
-- **Dependencies**: F02 catalog, F04 ratings, F05 favorites, F06 watch progress.
-- **Required Verification**: `test_recommendation_*.py`, `test_candidate_filter.py`, offline MovieLens evaluation artifacts, and FIN-05 user study.
-- **Required Graduation Evidence**: Verified test runs, MovieLens ablation reports, and real-user study metrics.
+- **Business Objective**: Generate fast, reproducible content-based recommendations (`TF-IDF v1.1 + Cosine Similarity` production default).
+- **User Roles**: Authenticated `user`, `admin`.
+- **In-Scope Behavior**: Weighted user profile (`5★=5, 4★=3, 3★=1`, favorite `3.0`, watch `1.0–3.0` with time decay); R1 seen-item exclusion; R2 negative-feedback precedence; playable candidate pool filter; vector invariance to `*_vi` fields; sparse/empty history safety. *(MMR & Semantic remain `COULD` research extensions.)*
+- **Out-of-Scope Behavior**: New hybrid CF/DL recommender.
+- **Existing Implementation**: [backend/app/services/recommendation/engine.py](../../../backend/app/services/recommendation/engine.py), [backend/app/services/recommendation/vectorizer.py](../../../backend/app/services/recommendation/vectorizer.py), [backend/app/services/recommendation/user_profile.py](../../../backend/app/services/recommendation/user_profile.py).
+- **Known Defects**: Count-only cache check relies on caller invalidation; 0 real-user evaluation yet.
+- **Functional Acceptance Criteria**: See `AC-F07-001`..`AC-F07-005` in FIN-03.
+- **Dependencies**: F02, F04, F05, F06.
+- **Required Verification**: `test_recommendation_*.py`, offline MovieLens evaluation, FIN-05 15-user study.
+- **Required Graduation Evidence**: Passing algorithm tests, MovieLens reports, FIN-05 user-study dataset.
 
 ---
 
 ## F08 — Cold-Start & Grounded Recommendation Explanations (`MUST`)
-- **Business Objective**: Provide deterministic recommendations for cold-start users and accurate, verifiable explanations for both end-users and thesis/admin inspection.
-- **User Roles**: Authenticated `user` (cold-start & `/recommendations/me` reason), `admin` (`/admin/recommendations/explain/{user_id}` & `RecsysMonitorPage`).
-- **In-Scope Behavior**: **R3** deterministic cold-start fallback (`release_date DESC NULLS LAST, id ASC`) with accurate reason label; grounded user-facing & admin explanations showing **true intersecting** genres/director/cast/keywords and top contributing profile interactions (`P0-11`).
-- **Out-of-Scope Behavior**: LLM-generated natural-language rationales at inference time.
-- **Existing Implementation**: [backend/app/services/recommendation/explainer.py](../../../backend/app/services/recommendation/explainer.py), [backend/app/services/recommendation/explainer_admin.py](../../../backend/app/services/recommendation/explainer_admin.py), [backend/app/routers/admin_recommendations.py](../../../backend/app/routers/admin_recommendations.py), [frontend/src/pages/RecsysMonitorPage.tsx](../../../frontend/src/pages/RecsysMonitorPage.tsx), [frontend/src/utils/recommendationReason.ts](../../../frontend/src/utils/recommendationReason.ts).
-- **Known Defects**: `DEF-11` (`explainer.py` is generic user-level only; `explainer_admin.py` L112–123 claims all candidate movie genres/cast are `"Matched"` without checking overlap with user's liked history); `admin_recommendations.py` 59% cov; 0 FE tests for `RecommendationCard` & `RecsysMonitorPage`.
-- **Functional Acceptance Criteria**: Cold-start returns deterministic order across SQLite/Postgres; explanation factors only claim a matched genre/director/cast/keyword when it actually intersects the user's positive preference profile; frontend safely displays/localizes reasons.
+- **Business Objective**: Provide deterministic cold-start recommendations (R3) and **grounded user-facing explanations** (`MUST`), supported by Admin Recsys Explainer (`SHOULD`).
+- **User Roles**: Authenticated `user`, `admin`.
+- **In-Scope Behavior**: R3 deterministic fallback (`release_date DESC NULLS LAST, id ASC`); grounded user-facing explanation showing verified reasons/attribute intersections (`P0-11`, `MUST`); Admin Recsys Explainer fixed to compute true positive-profile overlap (`SHOULD`).
+- **Out-of-Scope Behavior**: Inference-time LLM generated text.
+- **Existing Implementation**: [backend/app/services/recommendation/explainer.py](../../../backend/app/services/recommendation/explainer.py), [backend/app/services/recommendation/explainer_admin.py](../../../backend/app/services/recommendation/explainer_admin.py), [backend/app/routers/admin_recommendations.py](../../../backend/app/routers/admin_recommendations.py), [frontend/src/utils/recommendationReason.ts](../../../frontend/src/utils/recommendationReason.ts), [frontend/src/pages/RecsysMonitorPage.tsx](../../../frontend/src/pages/RecsysMonitorPage.tsx).
+- **Known Defects**: `DEF-11` (`explainer.py` generic profile summary; `explainer_admin.py` L112–123 claims all genres/cast as `"Matched"` without checking user overlap); 0 FE tests for `RecommendationCard` & `RecsysMonitorPage`.
+- **Functional Acceptance Criteria**: See `AC-F08-001`..`AC-F08-004` in FIN-03.
 - **Dependencies**: F07 engine & user profile.
-- **Required Verification**: Grounded explanation unit tests (`P0-11`), `RecsysMonitorPage`/`RecommendationCard` UI check.
-- **Required Graduation Evidence**: Passing tests + admin explainer demo screenshots for defense.
+- **Required Verification**: Grounded explanation unit tests (`P0-11`) + UI/localization verification.
+- **Required Graduation Evidence**: Passing grounded explanation tests + 5 controlled user-profile scenarios + demo screenshots.
 
 ---
 
-## F09 — Local Video Upload & FFmpeg Processing (`MUST`)
-- **Business Objective**: Allow admins to upload MP4 source videos locally and encode them reliably into multi-quality HLS streams without exhausting server CPU.
+## F09A — Local Video Upload & FFmpeg HLS Processing (`MUST`)
+- **Business Objective**: Enable local MP4 source upload and serialized multi-quality FFmpeg HLS transcoding.
 - **User Roles**: `admin`.
-- **In-Scope Behavior**: Local upload (`POST /api/v1/movies/{id}/video`), serialized singleton `asyncio.Queue` + `encoding_worker`, multi-quality FFmpeg transcoding (`select_hls_qualities`) with 480p fallback, progress polling (`/status`), safe cancellation (`cancel-encode`, H2 fix), startup stuck-job recovery (`recover_stuck_encodes`, H1 fix), cache invalidation on `ready`. *(Existing R2 direct-upload code stays intact as `COULD` optional extension.)*
-- **Out-of-Scope Behavior**: Distributed transcoding workers (Celery/AWS MediaConvert), mandatory live Cloudflare R2 runtime in graduation demo.
+- **In-Scope Behavior**: `POST /api/v1/movies/{id}/video` validation & local disk persistence (`media/videos/source/`); `POST /process-hls` singleton `asyncio.Queue` + `encoding_worker`; FFprobe inspection; FFmpeg multi-quality HLS output (`media/videos/hls/movie_{id}/master.m3u8` + variant playlists/segments, no upscaling beyond source); 480p fallback; `/status` polling; H2 cancel safety; H1 startup recovery; cache invalidation on `ready`.
+- **Out-of-Scope Behavior**: Distributed external transcoding queues.
 - **Existing Implementation**: [backend/app/routers/movies.py](../../../backend/app/routers/movies.py), [backend/app/services/hls_service.py](../../../backend/app/services/hls_service.py), [backend/app/services/movie_asset_service.py](../../../backend/app/services/movie_asset_service.py), [frontend/src/components/admin/MovieForm.tsx](../../../frontend/src/components/admin/MovieForm.tsx).
-- **Known Defects**: `hls_service.py` 67% cov; **real FFmpeg binary transcoding not verified in runtime audit** (`P0-10`).
-- **Functional Acceptance Criteria**: Admin uploads real MP4 locally, triggers `process-hls` (HTTP 202), polls `/status` to `ready`, generates verified `master.m3u8` + multiple resolution variants matching source dimensions, and handles cancel/restart safely.
-- **Dependencies**: Local `ffmpeg` and `ffprobe` binaries, disk `media/` directory, F03 admin auth.
-- **Required Verification**: Existing mocked unit tests + **real local FFmpeg encode integration check (`P0-10`)** using a small public-domain sample video.
-- **Required Graduation Evidence**: Execution log + generated `master.m3u8` / variant playlists + status progression screenshots.
+- **Known Defects**: `hls_service.py` 67% cov; **real FFmpeg runtime encode not yet verified** (`P0-10`).
+- **Functional Acceptance Criteria**: See `AC-F09A-001`..`AC-F09A-004` in FIN-03 (`>= 2` real local video samples end-to-end).
+- **Dependencies**: Local `ffmpeg`/`ffprobe`, `media/` storage, F03 admin auth.
+- **Required Verification**: Mocked tests + **>=2 real licensed/public-domain MP4 uploads & FFmpeg HLS encodes**.
+- **Required Graduation Evidence**: Real FFmpeg execution logs, version/hardware record, `master.m3u8`/variants, license records.
+
+---
+
+## F09B — Cloudflare R2 Direct Upload & FFmpeg HLS Processing (`MUST` per `DEC-06`)
+- **Business Objective**: Support secure direct-to-R2 source video uploads (`UploadSession` + presigned PUT + `HeadObject` verification) and FFmpeg HLS transcoding from private R2 source objects.
+- **User Roles**: `admin`.
+- **In-Scope Behavior**: `POST /api/v1/admin/movies/{id}/uploads` (size/MIME validation, unguessable `sources/movie_<id>/<session_id>/<rand>.<ext>` key, presigned PUT); direct browser PUT to R2; `POST .../complete` (`HeadObject` size/content-type integrity check, ownership enforcement, idempotent replay, `source_storage="r2"`, `source_object_key`); `resolve_video_source()` isolated download to temp + guaranteed cleanup; FFmpeg HLS generation to local `media/videos/hls/movie_{id}/` (note: **source stored in R2; transcoded HLS delivered locally**); expired/failed cleanup script; zero permanent R2 credentials leaked to clients.
+- **Out-of-Scope Behavior**: Serving transcoded HLS `.m3u8`/`.ts` segments directly from R2 CDN unless separately specified and verified.
+- **Existing Implementation**: [backend/app/routers/admin_uploads.py](../../../backend/app/routers/admin_uploads.py), [backend/app/routers/admin_movie_source.py](../../../backend/app/routers/admin_movie_source.py), [backend/app/services/upload_session_service.py](../../../backend/app/services/upload_session_service.py), [backend/app/services/r2_storage_service.py](../../../backend/app/services/r2_storage_service.py), [backend/app/services/video_source_resolver.py](../../../backend/app/services/video_source_resolver.py), [backend/app/services/upload_cleanup_service.py](../../../backend/app/services/upload_cleanup_service.py), [frontend/src/components/admin/R2DirectUpload.tsx](../../../frontend/src/components/admin/R2DirectUpload.tsx).
+- **Known Defects**: **`P0-12` Verification Gap** — 104+ unit/integration tests pass with mocked `boto3`, **0 live Cloudflare R2 end-to-end tests executed**.
+- **Functional Acceptance Criteria**: See `AC-F09B-001`..`AC-F09B-005` in FIN-03 (`>= 2` real live R2 end-to-end video samples).
+- **Dependencies**: Live Cloudflare R2 credentials/bucket (`boto3==1.43.118`), bucket CORS for PUT, `upload_sessions` table, FFmpeg.
+- **Required Verification**: Mandatory live R2 verification gate (`P0-12` in FIN-04) with `>= 2` real video samples + error/expiration/unauthorized tests.
+- **Required Graduation Evidence**: Real R2 upload session logs (redacted), `HeadObject` verification evidence, temp-file cleanup confirmation, HLS output & usage-rights records.
 
 ---
 
 ## F10 — Multi-Quality HLS Browser Playback (`MUST`)
-- **Business Objective**: Play adaptive multi-quality HLS streams smoothly in the browser with manual quality switching, Auto ABR, and progress tracking.
-- **User Roles**: Anonymous guest, Authenticated `user` / `admin`.
-- **In-Scope Behavior**: `HlsPlayer.tsx` loading `/media/videos/hls/movie_{id}/master.m3u8`, parsing `MANIFEST_PARSED` heights into Plyr quality selector (`0 = Auto` + encoded resolutions), switching levels without infinite loop or stall, seeking to `initialTime` for resume, emitting `onTimeUpdate`/`onPause`/`onEnded`.
-- **Out-of-Scope Behavior**: DRM, picture-in-picture analytics pipeline, subtitle WebVTT editor, native mobile SDK player.
+- **Business Objective**: Adaptive browser playback across HLS quality ladders generated by both `F09A` and `F09B` with manual quality selection, Auto ABR, and watch-progress sync.
+- **User Roles**: Anonymous guest, Authenticated `user`, `admin`.
+- **In-Scope Behavior**: `HlsPlayer.tsx` loading `master.m3u8`, dynamic Plyr quality menu (`0 = Auto` + encoded heights), level switching without stall/loop, resume seek to `initialTime`, `onTimeUpdate`/`onPause`/`onEnded` progress callbacks.
+- **Out-of-Scope Behavior**: Commercial DRM, ad-insertion, multi-audio track switching UI.
 - **Existing Implementation**: [frontend/src/components/HlsPlayer.tsx](../../../frontend/src/components/HlsPlayer.tsx), [frontend/src/pages/MovieDetailPage.tsx](../../../frontend/src/pages/MovieDetailPage.tsx).
-- **Known Defects**: `DEF-08` (**0 frontend unit tests for `HlsPlayer.tsx`**; live browser multi-quality HLS playback is `NOT_VERIFIED`).
-- **Functional Acceptance Criteria**: `HlsPlayer.tsx` renders player, populates quality options from manifest, handles unmount cleanup without zombie Plyr instances, and plays real FFmpeg-encoded `master.m3u8` in a browser with working quality switch and resume seek (`P0-10`).
-- **Dependencies**: F09 generated HLS playlist, F06 resume callbacks, `hls.js` + `plyr`.
-- **Required Verification**: New `HlsPlayer.test.tsx` (Vitest) + real browser verification against local backend serving `master.m3u8`.
-- **Required Graduation Evidence**: Passing `HlsPlayer.test.tsx` + browser playback & quality-switch verification screenshots/logs.
+- **Known Defects**: `DEF-08` (`HlsPlayer.tsx` has **0 unit/integration tests**; live browser playback across `F09A` & `F09B` outputs unverified).
+- **Functional Acceptance Criteria**: See `AC-F10-001`..`AC-F10-004` in FIN-03.
+- **Dependencies**: F09A/F09B `master.m3u8`, F06 progress persistence, `hls.js` + `plyr`.
+- **Required Verification**: New `HlsPlayer.test.tsx` (Vitest) + browser E2E playback check on local & VPS for both F09A and F09B samples.
+- **Required Graduation Evidence**: Passing `HlsPlayer.test.tsx` + browser DevTools/network quality-switch & Continue Watching screenshots/logs.
