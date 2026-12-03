@@ -123,9 +123,9 @@ Every row in `acceptance_criteria.csv` and Section 2 specifies:
 ### F07 — TF-IDF & Cosine Personalized Recommendations (`DEC-07`)
 
 - **`AC-F07-001` [MUST | Functional / Algorithm | User]**:
-  - *Precondition*: Authenticated user has `>= 1` positive interaction (rating `>= 3.5`, favorite, or completed watch).
+  - *Precondition*: Authenticated user has `>= 1` positive interaction (explicit integer rating `3, 4, 5` stars, favorite, or completed watch).
   - *Given/When/Then*: **Given** user requests personalized recommendations (`GET /api/v1/recommendations`), **When** `TF-IDF v1.1 + Cosine Similarity` executes, **Then** ranked movies exclude already-watched/negatively-rated items where specified, return deterministic scores, and pass `R1`–`R3` invariants.
-  - *Negative/Edge Case*: Disliked-only profile (all ratings `<= 2.5`) does **not** reinforce disliked genres; falls back safely to popularity/cold-start.
+  - *Negative/Edge Case*: Under **`R2`**, explicit integer ratings of **`1` or `2` stars** suppress positive interaction weights (`favorite`, `watch_history`) for the same movie; disliked-only profiles (`1–2` stars) fall back safely to cold-start/popular items. Integer `1`–`5` rating scale preserved.
   - *Surface*: `backend/app/services/recommendation/`, `GET /api/v1/recommendations`
   - *Verification*: Pytest + MovieLens offline suite (`ml-latest-small`) | *Automated*: `backend/tests/test_recommendation_*.py` | *Manual*: `YES` (5 personas) | *Status*: `PARTIAL_NEGATIVE_SCENARIO_AUDIT` | *Evidence*: `test_recommendation` + FIN-05 report
 
@@ -146,8 +146,8 @@ Every row in `acceptance_criteria.csv` and Section 2 specifies:
   - *Verification*: Pytest + Vitest + Manual EN/VI | *Automated*: `backend/tests/test_recommendation_explainer.py` (new/expanded) | *Manual*: `YES` | *Status*: `REQUIRES_FIN04_REMEDIATION` | *Evidence*: 5 scenario outputs
 
 - **`AC-F08-002` [MUST | Functional / Integrity | User & Admin | `P0-11`]**:
-  - *Precondition*: User with positive rating (`>= 4`) or favorite on Movie A (e.g., Sci-Fi / Director Nolan).
-  - *Given/When/Then*: **Given** Movie B is recommended to the user (and/or inspected in admin explainer), **When** `explainer.py` and `explainer_admin.py` generate reasons, **Then** displayed matched genres, keywords, cast, and director equal the **strict computed intersection** with the user's positive history (excluding negative ratings `<= 2.5`) and localize cleanly in EN/VI.
+  - *Precondition*: User with positive interaction (`rating in {3, 4, 5}` — e.g., `4` or `5` stars — or favorite on Movie A) and/or negative `1`–`2` star ratings (`R2`).
+  - *Given/When/Then*: **Given** Movie B is recommended to the user (and/or inspected in admin explainer), **When** `explainer.py` and `explainer_admin.py` generate reasons, **Then** displayed matched genres, keywords, cast, and director equal the **strict computed intersection** with the user's positive history (excluding movies suppressed by explicit `1` or `2` star ratings per `R2`) and localize cleanly in EN/VI.
   - *Negative/Edge Case*: Movie sharing zero metadata tokens with user profile falls back to TF-IDF/score-based neutral wording; never invents fake genre/cast strings (`DEF-11`).
   - *Surface*: `explainer.py`, `explainer_admin.py`, `recommendationReason.ts`
   - *Verification*: Pytest grounded intersection assertions across 5 scenarios | *Automated*: `P0-11` unit + scenario suite | *Manual*: `YES` | *Status*: `REQUIRES_FIN04_REMEDIATION` | *Evidence*: Scenario trace report + UI capture

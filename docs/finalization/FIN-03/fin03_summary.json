@@ -2,29 +2,50 @@
   "phase": "FIN-03",
   "title": "Metrics, Acceptance Criteria and Graduation Commitment Alignment",
   "planning_date": "2026-12-02",
+  "reconciliation_date": "2026-12-03",
   "repository": "DungNgo13/movie-recommendation-system",
+  "project_first_commit_date": "2026-03-19",
+  "project_first_commit_sha": "75d3766",
   "baseline_reference_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
-  "head_commit_at_authoring": "6bba7d0687e0a6c814f0a55e3c0ee6d05577561f",
+  "head_commit_at_reconciliation": "3e1e05271f5fb024b1d3e3ef7481a82719e915f9",
   "reference_tec_run": "tec-20261201-130128-ee6b7f7",
   "states": {
     "fin02_closure": "OWNER_APPROVED",
     "official_source_verification": "BLOCKED_SOURCE_ACCESS",
-    "fin03_verdict": "PARTIAL_BLOCKED_SOURCE_ACCESS",
+    "fin03r_verdict": "CORRECTED_BUT_SOURCE_BLOCKED",
     "fin03_approval": "PENDING",
     "supervisor_approval": "PENDING",
     "product_readiness": "PARTIAL",
-    "fin04_authorization": "PENDING"
+    "fin04_authorization": "PENDING",
+    "fin04a_authorization": "PENDING"
+  },
+  "rubric_weights": {
+    "TC1": 10,
+    "TC2.1": 10,
+    "TC2.2": 10,
+    "TC2.3": 5,
+    "TC2.4": 10,
+    "TC2.5": 5,
+    "TC2.6": 5,
+    "TC2.7": 5,
+    "TC3": 10,
+    "TC4": 10,
+    "TC5": 15,
+    "TC6": 5,
+    "TC2_subtotal": 50,
+    "total": 100
   },
   "team": {
+    "allocation_classification": "PROPOSED_REMAINING_WORK_ALLOCATION",
     "student_1": {
       "name": "Ngô Đình Dũng",
       "id": "24810080",
-      "planned_forward_wbs_weight": 55
+      "proposed_remaining_wbs_weight": 55
     },
     "student_2": {
       "name": "Nguyễn Thanh Hoàng",
       "id": "24810082",
-      "planned_forward_wbs_weight": 45
+      "proposed_remaining_wbs_weight": 45
     },
     "supervisor": "TS. PHAN THỊ THỂ"
   },

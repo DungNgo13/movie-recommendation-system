@@ -29,7 +29,7 @@ Thiết kế, hiện thực, kiểm chứng định lượng và triển khai v�
 
 ### 2.3 Mục tiêu khoa học gợi ý & đánh giá người dùng thực (`TC2.7`, `TC6`)
 - Bảo toàn bộ dữ liệu thực nghiệm tái lập được trên MovieLens `ml-latest-small` (`9,742` phim, `587` người dùng kiểm thử), bổ sung đường cơ sở `Popularity`, 5 kịch bản kiểm soát và phân tích sai số trung thực.
-- Tổ chức nghiên cứu thực nghiệm có đối chứng trên tối thiểu **`15` người dùng mục tiêu thực tế** (không chỉ sinh viên cùng lớp), thực hiện tối thiểu `1` chu trình cải tiến dựa trên phản hồi người dùng, đo tỷ lệ hoàn thành tác vụ (`>= 90%`), điểm khả dụng `SUS` (`>= 70.0` ngưỡng đạt; `>= 80.0` mục tiêu `DEC-08`) và độ hài lòng giải thích.
+- Tổ chức nghiên cứu thực nghiệm đo lặp lại (`repeated-measures`) trên cùng **`15` người dùng mục tiêu thực tế** (đạt chuẩn `TC2.7 Mức 5 >= 10` người dùng thực ngoài bạn cùng lớp), thực hiện tối thiểu `1` chu trình cải tiến dựa trên phản hồi người dùng, đo tỷ lệ hoàn thành tác vụ (`>= 90%`), điểm khả dụng `SUS` (`>= 80.0` theo `TC2.7 Mức 5 & DEC-08`; Mức 4 `>= 68`) và độ hài lòng giải thích.
 
 ### 2.4 Mục tiêu quản trị dự án, đóng góp & sở hữu trí tuệ (`TC2.3`, `TC3`–`TC5`)
 - Minh bạch hóa phân công công việc theo năng lực và khối lượng WBS (`WP-D01`–`D12`, `WP-H01`–`H10`), tách bạch lịch sử Git trước `ee6b7f7` với đóng góp xác thực giai đoạn hoàn thiện (`2026-12-30`).

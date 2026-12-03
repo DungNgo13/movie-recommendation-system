@@ -1,0 +1,66 @@
+{
+  "reconciliation_phase": "FIN-03R",
+  "reconciliation_date": "2026-12-03",
+  "repository": "DungNgo13/movie-recommendation-system",
+  "project_first_commit_date": "2026-03-19",
+  "project_first_commit_sha": "75d3766",
+  "baseline_reference_commit": "ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0",
+  "pre_reconciliation_head": "3e1e05271f5fb024b1d3e3ef7481a82719e915f9",
+  "reference_tec_run": "tec-20261201-130128-ee6b7f7",
+  "verdicts": {
+    "fin02_closure": "OWNER_APPROVED",
+    "official_source_verification": "BLOCKED_SOURCE_ACCESS",
+    "fin03r_verdict": "CORRECTED_BUT_SOURCE_BLOCKED",
+    "product_readiness": "PARTIAL",
+    "supervisor_approval": "PENDING",
+    "fin04_authorization": "PENDING",
+    "fin04a_authorization": "PENDING"
+  },
+  "source_audit": {
+    "local_graduation_inputs_exists": false,
+    "local_dir_gitignored": false,
+    "security_note": "Add .local/ to .gitignore before placing private docx/drawio files inside .local/graduation-inputs/."
+  },
+  "canonical_rubric_weights": {
+    "TC1": 10,
+    "TC2.1": 10,
+    "TC2.2": 10,
+    "TC2.3": 5,
+    "TC2.4": 10,
+    "TC2.5": 5,
+    "TC2.6": 5,
+    "TC2.7": 5,
+    "TC2_subtotal": 50,
+    "TC3": 10,
+    "TC4": 10,
+    "TC5": 15,
+    "TC6": 5,
+    "total": 100
+  },
+  "corrections_applied": {
+    "P0-DOC-01": "Corrected rubric weights everywhere: TC2.4=10 and TC2.5=5 (previously swapped). Extended validator to check every criterion weight.",
+    "P0-DOC-02": "Restored official TC2.7 tiers (L3: 3-4 users >=60% SUS>=55; L4: 5-9 real >=80% SUS>=68; L5: >=10 real non-classmate target >=90% SUS>=80 + >=1 cycle w/ quantitative remeasurement) & DEC-08 target (15 users, SUS>=80). Removed SUS>=70 floor claims.",
+    "P0-DOC-03": "Restored commitment performance acceptance (Catalog p95<=2000ms, RecSys p95<=3000ms, success>=99%), target (<=1000ms / <=1000ms), and stretch (<=300ms / <=500ms, non-blocking). Separated warm vs cold (N=5 reports raw values, median, max) and HTTP vs offline scoring (39.66ms).",
+    "P0-DOC-04": "Classified 55/45 WBS weights strictly as PROPOSED_REMAINING_WORK_ALLOCATION for future packages; separated remaining-work weights, completed weights, historical git evidence, and 12-30 final evaluation.",
+    "P0-DOC-05": "Aligned R2 rule everywhere to MovSug integer 1-5 star scale: explicit 1 or 2 stars suppress positive weights (favorite, watch_history) for the same movie; positive ratings are 3, 4, 5.",
+    "P0-DOC-06": "Replaced split Cohort A/B study with repeated-measures paired study on the SAME 15 target participants (Round 1 Baseline vs Round 2 Post-Improvement), preserving all 15 protocol requirements and zero double-counting."
+  },
+  "fin04a_inspected_baseline": {
+    "alembic_revisions_count": 8,
+    "alembic_actual_head": "b8a4e2c1d905",
+    "alembic_linear_chain": [
+      "1780d0eefc59",
+      "87079e588ea0",
+      "c3a1f7e9d042",
+      "d4b2e8f1a053",
+      "e5f3a1b2c7d8",
+      "f7c3d9a1b2e4",
+      "a1e5c7b9d3f2",
+      "b8a4e2c1d905"
+    ],
+    "host_python_version": "3.14.3",
+    "host_node_version": "v24.14.0",
+    "host_npm_version": "11.9.0",
+    "seed_mismatches": "12 movies in backend/app/seed.py use poster_url/backdrop_url instead of Movie model poster_path/backdrop_path"
+  }
+}

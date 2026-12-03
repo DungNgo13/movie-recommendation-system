@@ -2,11 +2,11 @@
 
 - **Document ID**: `FIN03-DOC-01`
 - **Phase**: `FIN-03` — Metrics, Acceptance Criteria & Graduation Commitment Alignment
-- **Planning Date**: `2026-12-02`
+- **Planning Date**: `2026-12-02` *(FIN-03R Reconciled: `2026-12-03`)*
 - **Repository Commit (Baseline Reference)**: `ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0`
-- **Repository HEAD at Authoring**: `6bba7d0687e0a6c814f0a55e3c0ee6d05577561f` (docs-only delta on `docs/finalization/FIN-01/` and `docs/finalization/FIN-02/`)
+- **Repository HEAD at Reconciliation**: `3e1e05271f5fb024b1d3e3ef7481a82719e915f9` (docs-only chain `623e66c` → `6bba7d0` → `3e1e052`; zero application code changes since `ee6b7f7`)
 - **Overall Source Verification Status**: `BLOCKED_SOURCE_ACCESS`
-- **FIN-03 Verdict**: `PARTIAL_BLOCKED_SOURCE_ACCESS`
+- **FIN-03R Verdict**: `CORRECTED_BUT_SOURCE_BLOCKED`
 
 ---
 
@@ -25,33 +25,37 @@ In resolving conflicts during FIN-03 specification and downstream FIN-04..FIN-10
 
 ---
 
-## 2. Official Source Inventory (13 Primary Files Expected, 0 Accessible)
+## 2. Official Source & Deliverable Classification (5 Distinct Categories)
 
-Workspace scan confirmed that `.local/graduation-inputs/` does not exist (`False`) and zero `.docx`, `.doc`, `.drawio`, or `.pdf` files are present anywhere in the repository working tree. Consequently, primary source byte-level inspection is **blocked** (`BLOCKED_SOURCE_ACCESS`).
+Workspace scan (`2026-12-03`) confirmed `.local/graduation-inputs/` does not exist (`False`) and zero `.docx`, `.doc`, `.drawio`, or `.pdf` files are present in the repository working tree. Consequently, primary source inspection remains **`BLOCKED_SOURCE_ACCESS`**.
 
-| Source ID | Expected Official / Academic File | Category | Workspace Status | Blocking Impact |
-|---|---|---|---|---|
-| `SRC-01` | Official HCMUTE SE Graduation Rubric (`Rubric chấm điểm ĐATN`) | Official Rubric (Level 1) | `MISSING_FROM_WORKSPACE` | Primary wording of Level 1–5 sub-clauses relies on verified summary extracts; exact formatting/notes cannot be re-verified yet. |
-| `SRC-02` | Official Blocking Rules & Academic Integrity Notice (`G1`–`G10`) | Official Governance (Level 1) | `MISSING_FROM_WORKSPACE` | `G1` 50% threshold edge case for 2-student team requires explicit written confirmation from `TS. PHAN THỊ THỂ`. |
-| `SRC-03` | Graduation Commitment Form (`Phiếu cam kết ĐATN` template `.docx`) | Academic Template (Level 1) | `MISSING_FROM_WORKSPACE` | Draft text prepared in [`GRADUATION_COMMITMENT_FINAL_DRAFT_VI.md`](./GRADUATION_COMMITMENT_FINAL_DRAFT_VI.md); DOCX transfer blocked until template supplied. |
-| `SRC-04` | Project Objectives Form (`Mục tiêu đề tài` template `.docx`) | Academic Template (Level 1) | `MISSING_FROM_WORKSPACE` | Draft text prepared in [`PROJECT_OBJECTIVES_FINAL_DRAFT_VI.md`](./PROJECT_OBJECTIVES_FINAL_DRAFT_VI.md); DOCX transfer blocked. |
-| `SRC-05` | Project Scope Form (`Phạm vi đề tài` template `.docx`) | Academic Template (Level 1) | `MISSING_FROM_WORKSPACE` | Draft text prepared in [`PROJECT_SCOPE_FINAL_DRAFT_VI.md`](./PROJECT_SCOPE_FINAL_DRAFT_VI.md); DOCX transfer blocked. |
-| `SRC-06` | Weekly Progress Report Templates (W10 `12-14`, W12 `12-28`, W14 `01-11`) | Academic Schedule (Level 1) | `MISSING_FROM_WORKSPACE` | Exact section headings in weekly `.docx` forms unverified; schedule & deliverables tracked in [`FINALIZATION_SCHEDULE_REVISED.md`](./FINALIZATION_SCHEDULE_REVISED.md). |
-| `SRC-07` | Student Contribution Allocation Form (`Bảng phân công đóng góp` `12-30` `.docx`) | Academic Governance (Level 1) | `MISSING_FROM_WORKSPACE` | Formal `.docx` layout unverified; structured weights prepared in [`STUDENT_WORK_ALLOCATION_PLAN.md`](./STUDENT_WORK_ALLOCATION_PLAN.md). |
-| `SRC-08` | Final Graduation Thesis / Report Template (`Báo cáo ĐATN` `12-31` `.docx`) | Academic Deliverable (Level 1) | `MISSING_FROM_WORKSPACE` | Exact chapter numbering / formatting stylesheet unverified until `.docx` placed in `.local/graduation-inputs/`. |
-| `SRC-09` | Reviewer Presentation Deck Template (`Slide phản biện` `12-21` `.docx`/`.pptx`) | Academic Deliverable (Level 1) | `MISSING_FROM_WORKSPACE` | Exact slide count & mandatory template slides unverified. |
-| `SRC-10` | System Architecture & Use-Case Diagrams (`.drawio` sources) | Design Artifacts (Level 3/6) | `MISSING_FROM_WORKSPACE` | Diagram sources unavailable; architecture recreated textually in [`ARCHITECTURE_SCOPE_BASELINE.md`](../FIN-02/ARCHITECTURE_SCOPE_BASELINE.md). |
-| `SRC-11` | Early Project Proposal / Registration Form (`Phiếu đăng ký đề tài`) | Historical Reference (Level 6) | `MISSING_FROM_WORKSPACE` | Original scope phrasing cannot be cross-checked directly against frozen `v1.1` scope. |
-| `SRC-12` | Supervisor Feedback Log / Meeting Notes (`Nhật ký hướng dẫn`) | Supervisor Evidence (Level 1) | `MISSING_FROM_WORKSPACE` | Prior advisor comments and approvals (`SUP-01`–`SUP-04`) not present in repo as signed records. |
-| `SRC-13` | User Study Ethics / Consent Form Template (if issued by faculty) | Research Governance (Level 1) | `MISSING_FROM_WORKSPACE` | Standard academic anonymized consent protocol designed in [`USER_STUDY_PROTOCOL.md`](./USER_STUDY_PROTOCOL.md), pending faculty check. |
+> [!NOTE]
+> Under FIN-03R source taxonomy, items are separated into **Available Source Document**, **Missing Source Document**, **Future Deliverable** (weekly reports W10/W12/W14, future slides, future thesis, future user-study dataset — which do **NOT** block FIN-04 software implementation), **Supervisor Approval Evidence**, and **Historical Evidence**.
+
+| Item ID | Expected File / Record | 5-Category Classification | Workspace Status | Blocks Software Implementation? | Notes / Impact |
+|---|---|---|---|---|---|
+| `SRC-01` | `Rubric_Do_An_Mon_Hoc_CNPM_v2.docx` | `Missing Source Document` | `MISSING_FROM_WORKSPACE` | No *(rules reconciled via FIN-03R)* | Primary `.docx` unavailable; official weights corrected via owner extract (`TC2.4=10`, `TC2.5=5`, `TC2.7` L3–5). |
+| `SRC-02` | Official Blocking Rules Notice (`G1`–`G10`) | `Missing Source Document` | `MISSING_FROM_WORKSPACE` | No (`SUP-01` pending for `12-12`) | `G1` ("written commitment before 50% of implementation time") & `G7` ("absence of real-user experimentation") reconciled. |
+| `SRC-03` | `MovSug_Ban_cam_ket_san_pham_va_metric_DU_THAO.docx` | `Missing Source Document` | `MISSING_FROM_WORKSPACE` | No *(thresholds restored)* | Draft text in [`GRADUATION_COMMITMENT_FINAL_DRAFT_VI.md`](./GRADUATION_COMMITMENT_FINAL_DRAFT_VI.md); DOCX sync pending template. |
+| `SRC-04` | `Mục tiêu của đề tài.docx` | `Missing Source Document` | `MISSING_FROM_WORKSPACE` | No | Draft text in [`PROJECT_OBJECTIVES_FINAL_DRAFT_VI.md`](./PROJECT_OBJECTIVES_FINAL_DRAFT_VI.md); DOCX sync pending template. |
+| `SRC-05` | Scope section / `Phạm vi đề tài` reference | `Missing Source Document` | `MISSING_FROM_WORKSPACE` | No | Draft text in [`PROJECT_SCOPE_FINAL_DRAFT_VI.md`](./PROJECT_SCOPE_FINAL_DRAFT_VI.md); DOCX sync pending template. |
+| `SRC-06` | `Báo cáo tuần 1–7.docx` *(Historical)* + `W10 12-14`, `W12 12-28`, `W14 01-11` *(Future)* | `Historical Evidence` (W1–7) / `Future Deliverable` (W10/12/14) | W1–7 `MISSING`; W10/12/14 `FUTURE_DELIVERABLE` | **NO** *(Future weekly reports do NOT block FIN-04)* | Separate historical weekly reconciliation from upcoming `W10`/`W12`/`W14` deliverables. |
+| `SRC-07` | Student Contribution Allocation Submission (`2026-12-30`) | `Future Deliverable` | `FUTURE_DELIVERABLE` (`12-30`) | **NO** | Proposed forward weights in [`STUDENT_WORK_ALLOCATION_PLAN.md`](./STUDENT_WORK_ALLOCATION_PLAN.md) (`PROPOSED_REMAINING_WORK_ALLOCATION`). |
+| `SRC-08` | Existing Thesis Draft / Final `Bao cao KLTN` (`12-31`) | `Missing Source Document` (draft) / `Future Deliverable` (final) | Draft `MISSING`; Final `FUTURE_DELIVERABLE` | **NO** | Existing thesis DOCX needed for FIN-07 alignment; final thesis due `2026-12-31`. |
+| `SRC-09` | Reviewer Presentation Deck (`2026-12-21`) | `Future Deliverable` | `FUTURE_DELIVERABLE` (`12-21`) | **NO** | Built during FIN-08 after FIN-04 stabilization & Round-1 user study. |
+| `SRC-10` | `Architecture Diagram.drawio`, `Use Case UML.drawio` | `Missing Source Document` | `MISSING_FROM_WORKSPACE` | No *(code & FIN-02 architecture verified)* | Import existing `.drawio` files into `.local/graduation-inputs/` to verify diagram-to-code sync in FIN-07. |
+| `SRC-11` | Early Project Proposal / Git Start History (`2026-03-19` `75d3766`) | `Historical Evidence` | Proposal `MISSING`; Git history `AVAILABLE` | **NO** | Project start date `2026-03-19` verified in repo Git log (`246` app commits to `ee6b7f7`). |
+| `SRC-12` | Supervisor Feedback Log & Sign-Offs (`SUP-01`–`SUP-04`) | `Supervisor Approval Evidence` | `PENDING` | Yes for `12-12` / `SUP-01..02` academic gates | Written approvals from `TS. PHAN THỊ THỂ` required for `SUP-01`, `SUP-02`, commitment & FIN-03 metrics. |
+| `SRC-13` | Future User-Study Dataset (`N=15` Repeated Measures) & Consent Protocol | `Future Deliverable` | `FUTURE_DELIVERABLE` (`FIN-05`) | **NO** *(execution in FIN-05)* | Designed in [`USER_STUDY_PROTOCOL.md`](./USER_STUDY_PROTOCOL.md); actual data collection occurs in FIN-05. |
 
 ---
 
 ## 3. Recommended Local Storage & Security Policy
 
-To unblock source verification without polluting public Git history or exposing personal student/advisor information:
+> [!CAUTION]
+> **Security Finding (`git check-ignore -v .local`)**: `.gitignore` does **NOT** currently exclude `.local/`! Do **NOT** copy private `.docx`/`.drawio` files into `.local/graduation-inputs/` until `.local/` is added to `.gitignore` (or store them outside the repo working tree until ignored).
 
-1. Create `.local/graduation-inputs/` (ignored via `.gitignore`, verified private local-only storage — **never** committed or pushed to GitHub).
-2. Place all 13 `.docx` / `.drawio` / official `.pdf` files into `.local/graduation-inputs/`.
-3. Record SHA-256 checksums once files arrive so FIN-07/FIN-09 submission audits can verify exact template provenance.
-4. Keep official Vietnamese drafts inside `docs/finalization/FIN-03/` clean, UTF-8 encoded, with **blank signature blocks** ready for verbatim transfer into the official `.docx` forms once `.local/graduation-inputs/` is populated.
+1. Ensure `.local/` is excluded via `.gitignore` **before** placing any private student/advisor files inside `.local/graduation-inputs/`.
+2. Place missing primary sources (`SRC-01`–`SRC-05`, existing `W1–7`, existing thesis, `SRC-10` `.drawio` files) into `.local/graduation-inputs/`.
+3. Record SHA-256 checksums once files arrive so FIN-07/FIN-09 submission audits verify template provenance without committing PII.
+4. Keep official Vietnamese drafts inside `docs/finalization/FIN-03/` clean, UTF-8 encoded, with **blank signature blocks** (`[CHỜ KÝ]`).

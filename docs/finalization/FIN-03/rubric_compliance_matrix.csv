@@ -3,8 +3,8 @@ TC1,TC1,Problem Analysis & Business Understanding,10,NOT_VERIFIED,0 stakeholder 
 TC2.1,TC2,"Requirements (SRS), Design (SDD) & Architecture/UML",10,PARTIAL,Existing .docx/.drawio BLOCKED_SOURCE_ACCESS; formal SRS/SDD & diagram sync pending,M14.02;M14.03;M14.04,G1;G8,FIN-03;FIN-07
 TC2.2,TC2,"Functional Completeness, RecSys Accuracy & Runtime Perf",10,PARTIAL,seed/Alembic DB init broken; DEF-03/07/11 open; P0-10/12 video runtime unverified; HTTP perf unmeasured,M01;M03;M05;M06.01;M06.02;M09;M10,G5;G8,FIN-04;FIN-06
 TC2.3,TC2,Effective AI Usage & Code Ownership Control,5,NOT_VERIFIED,0 structured AI log entries; >=5 error catches uncompiled; 0 dual-student walkthroughs,M13.01;M13.02,G3;G4,FIN-07;FIN-08
-TC2.4,TC2,"Code Quality, Static Analysis & Application Security",5,PARTIAL,"SEC-01..03 auth gaps open; ruff, duplication, gitleaks, pip-audit/npm audit not configured",M11.01..M11.05,G5;G6;G10,FIN-04;FIN-06
-TC2.5,TC2,"Testing Rigor, Coverage & Browser Playback QA",10,PARTIAL,"rating_service=38%, admin_users=39%, HlsPlayer=0 tests; @vitest/coverage-v8 missing; 4 ResourceWarnings",M06.03;M07.01..M07.04,G5,FIN-04;FIN-06
+TC2.4,TC2,"Code Quality, Static Analysis & Application Security",10,PARTIAL,"SEC-01..03 auth gaps open; ruff, duplication, gitleaks, pip-audit/npm audit not configured",M11.01..M11.05,G5;G6;G10,FIN-04;FIN-06
+TC2.5,TC2,"Testing Rigor, Coverage & Browser Playback QA",5,PARTIAL,"rating_service=38%, admin_users=39%, HlsPlayer=0 tests; @vitest/coverage-v8 missing; 4 ResourceWarnings",M06.03;M07.01..M07.04,G5,FIN-04;FIN-06
 TC2.6,TC2,"CI/CD Pipeline, VPS Production Deployment & Operations",5,NOT_VERIFIED,0 CI/CD workflows; VPS runtime unverified; /health missing; DEC-09 Docker L5 caveat (SUP-02),M12.01..M12.06,G6,FIN-04;FIN-06
 TC2.7,TC2,Evaluation with Real Users & Iterative Improvement,5,NOT_VERIFIED,0/15 real user sessions; 0 improvement cycles completed,M08.01..M08.08,G7,FIN-05
 TC3,TC3,Reviewer Presentation & Mid-Term Technical Review,10,NOT_STARTED,Dec 21 slide deck & rehearsed VPS + fallback demo not started,M14.01;M14.03,G8;G10,FIN-08

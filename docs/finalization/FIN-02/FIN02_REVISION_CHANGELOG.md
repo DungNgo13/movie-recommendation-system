@@ -23,3 +23,12 @@
 | **Official Rubric Structure** | Inferred heuristic structure (`36.5/75`) | Reconciled against verified 100-pt rubric extracts (`TC1`–`TC6`, `TC2=50`, `G1`–`G10`), with raw `.docx` files tracked in `.local/graduation-inputs/` as `BLOCKED_SOURCE_ACCESS` | `DEC-01` & Sec. 4 |
 | **Timeline & Deliverables** | 4 dates (`12-12`, `12-21`, `12-31`, `01-21`) | All **8 university milestones** (`12-12`, `12-14`, `12-21`, `12-28`, `12-30`, `12-31`, `2027-01-11`, `01-21`) + early parallel CI/CD & R2 verification | Sec. 11 |
 | **New Artifacts Added** | 17 files | +3 closure docs (`FIN02_OWNER_APPROVAL.md`, `FIN02_CLOSURE_REPORT.md`, `FIN02_REVISION_CHANGELOG.md`) = **20 files total** | Sec. 5 |
+
+---
+
+## FIN-03R Reconciliation Addendum (`2026-12-03`)
+
+- **Preservation Notice**: Historical v1.0 (`6bba7d0`) and v1.1 (`2026-12-02`) entries above remain unmodified.
+- **Reconciliation Updates**:
+  1. Aligned `SUP-01` wording in [`SCOPE_DECISION_REGISTER.md`](./SCOPE_DECISION_REGISTER.md) with exact `G1` definition: written commitment submitted **before 50% of implementation time**.
+  2. Synchronized `TC2.4=10` / `TC2.5=5` rubric weight correction note and current doc HEAD (`3e1e05271f5fb024b1d3e3ef7481a82719e915f9`) cleanly into FIN-03R reconciliation records.

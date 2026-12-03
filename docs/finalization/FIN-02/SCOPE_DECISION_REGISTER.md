@@ -28,7 +28,7 @@
 
 | Gate ID | Topic | Required Authority | Current Status | Blocking Impact |
 |---|---|---|---|---|
-| **SUP-01** | **Rule G1 (`>= 50%` progress before commitment / timely written commitment)** | Supervisor (`TS. PHAN THỊ THỂ`) | `PENDING` | Portal deadline `2026-12-12` alone does not certify G1; missing confirmation risks defense eligibility |
+| **SUP-01** | **Rule G1 (written commitment submitted before 50% of implementation time)** | Supervisor (`TS. PHAN THỊ THỂ`) | `PENDING` | Portal deadline `2026-12-12` alone does not certify G1; written advisor confirmation required |
 | **SUP-02** | **Non-Docker `TC2.6 Level 5` Equivalence** (`DEC-09`) | Supervisor | `PENDING` | Without Docker or supervisor sign-off, `TC2.6` caps below full Level 5 |
 | **SUP-03** | **FIN-03 Numeric Acceptance Thresholds (`M01`–`M14`, `KPI-01..07`)** | Owner + Supervisor | `PENDING` | Proposed FIN-03 thresholds remain drafts until approved |
 | **SUP-04** | **Official Source Reconciliation** (`DEC-01` raw `.docx`/`.drawio`) | Owner upload to `.local/graduation-inputs/` | `BLOCKED_SOURCE_ACCESS` | Prevents 100% verification of exact rubric wording, draft commitment & diagrams |

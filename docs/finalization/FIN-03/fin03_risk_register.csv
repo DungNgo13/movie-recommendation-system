@@ -1,12 +1,12 @@
 risk_id,title,category,probability,impact,severity,blocking_rule_metric,mitigation_summary,owner,status
 RSK-01,Blocked Primary Official Sources (SRC-01..13),Governance,High,High,CRITICAL,G1;G10;M14.04,Store .docx/.drawio in gitignored .local/graduation-inputs/ & verify SHA,Ngô Đình Dũng,OPEN
-RSK-02,G1 50% Progress & G9 Contribution Attribution (SUP-01),Compliance,High,Critical,CRITICAL,G1;G9;M02;M11.06,Obtain SUP-01 written ruling before 12-12; track authentic forward WBS/PRs,Both students,OPEN
+RSK-02,G1 Commitment Timing & G9 Contribution Attribution (SUP-01),Compliance,High,Critical,CRITICAL,G1;G9;M02;M11.06,Obtain SUP-01 confirmation for G1 before 50% implementation time; classify 55/45 WBS as PROPOSED_REMAINING_WORK_ALLOCATION without faking history,Both students,OPEN
 RSK-03,Auth Security Vulnerabilities (DEF-04..06 / DEC-05),Security,High,Critical,CRITICAL,G5;M09;M11.05,Execute P0-04..07 first in FIN-04 + concurrency & rate-limit pytest suite,Ngô Đình Dũng,OPEN
 RSK-04,Untested Live Cloudflare R2 -> HLS (P0-12),Integration,Medium,High,HIGH,G5;G8;M06.02,Execute >=2 live R2 samples + negative/cleanup checks; keep F09A isolated,Ngô Đình Dũng;Nguyễn Thanh Hoàng,OPEN
 RSK-05,Clean VPS DB Bootstrap & Seed Failures (DEF-01/02),Infrastructure,High,Critical,CRITICAL,G5;G6;M09;M12,Execute P0-01 & P0-02 Option A reconstruction & test on fresh PG in CI,Ngô Đình Dũng,OPEN
 RSK-06,"CI/CD, VPS Access & DEC-09 Docker L5 Caveat",DevOps,Medium,High,HIGH,G6;M12;SUP-02,Launch 7-stage CI/CD early in FIN-04; add /health + rollback; resolve SUP-02,Ngô Đình Dũng,OPEN
-RSK-07,15-User Study Sample & Cycle Compression (G7),Research,Medium,High,HIGH,G7;M08,Start non-classmate outreach Dec 9; Cohort A->fix->Cohort B by Dec 26,Nguyễn Thanh Hoàng;Ngô Đình Dũng,OPEN
-RSK-08,Ungrounded Explanations (DEF-11 / P0-11),Quality,High,High,HIGH,G4;M05;M09,Strict positive-history intersection EN/VI excluding <=2.5 ratings,Ngô Đình Dũng,OPEN
+RSK-07,"Repeated-Measures Same-15 Study, Attrition & Cycle Compression (G7)",Research,Medium,High,HIGH,G7;M08,Recruit 15 non-classmate users Dec 9; Round 1 -> improvement register -> Round 2 same 15 by Dec 26 w/ attrition & learning-effect notes,Nguyễn Thanh Hoàng;Ngô Đình Dũng,OPEN
+RSK-08,Ungrounded Explanations (DEF-11 / P0-11),Quality,High,High,HIGH,G4;M05;M09,Strict positive-history intersection EN/VI preserving R2 integer 1 or 2 star suppression,Ngô Đình Dũng,OPEN
 RSK-09,Weak Offline Recs Metrics & Cold-Start Scale,Research,Medium,High,HIGH,TC6;M04,Add Popularity baseline + 5 personas; report temporal mismatch honestly,Ngô Đình Dũng;Nguyễn Thanh Hoàng,OPEN
 RSK-10,Schedule Compression Dec 2 to Jan 21,Schedule,High,High,HIGH,G10;M14.01,Run parallel Track A/B execution streams; freeze scope strictly,Both students,OPEN
 RSK-11,Defense Ownership & AI Log Gap (G3/G4),Compliance,Medium,High,HIGH,G3;G4;M13,Record 14-col AI log (>=5 error catches) + run 2 mock Q&A walkthroughs,Both students,OPEN

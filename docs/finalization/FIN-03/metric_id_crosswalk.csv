@@ -5,8 +5,8 @@ M-03,Recsys Relevance,"Offline NDCG@K (K=5,10,20)",M04,M04.01,TC6;TC2.2,VERIFIED
 M-04,Recsys Relevance,Offline Precision/Recall/HitRate/MAP@K,M04,M04.02,TC6;TC2.2,VERIFIED,"P@10=0.004600, R@10=0.006896, HR@10=0.040886, MAP@10=0.002975"
 M-05,Recsys Diversity,Intra-List Diversity (ILD@K) & Coverage@K (optional MMR),M04,M04.03,TC6,VERIFIED,TF-IDF ILD@10=0.571865; MMR l0.3_p100=0.867696 (p=0.1386)
 M-06,Recsys Explanation,Algorithm Correctness & Explanation Grounding,M03;M05,M03;M05,TC2.2;TC6,PARTIAL,R1-R3 pass; DEF-11 P0-11 grounding fix required
-M-07,API Performance,"Recommendation API Latency (p50, p95, cold vs warm)",M10,M10.02,TC2.2,NOT_MEASURED,Offline scoring 39.66ms separated strictly from HTTP latency
-M-08,API Performance,Core Catalog / Auth API Latency (p95) & Success Rate,M10,M10.01;M10.03,TC2.2,NOT_MEASURED,Live VPS TLS load test protocol M10.01 & M10.03
+M-07,API Performance,"Recommendation API Latency (p50, p95, cold vs warm)",M10,M10.02,TC2.2,NOT_MEASURED,"HTTP acceptance 2000/3000ms, target 1000ms, stretch 300/500ms; offline 39.66ms separate"
+M-08,API Performance,Core Catalog / Auth API Latency (p95) & Success Rate,M10,M10.01;M10.03,TC2.2,NOT_MEASURED,"HTTP acceptance 2000/3000ms, target 1000ms, stretch 300/500ms; offline 39.66ms separate"
 M-09,Video Processing,Local (F09A) & R2 (F09B) FFmpeg HLS End-to-End Success,M06,M06.01;M06.02,TC2.2,NOT_VERIFIED,>=2 real licensed videos on F09A + >=2 live R2 on F09B
 M-10,Video Playback,"Browser HLS Playback, Quality Switch, Auto ABR & Resume (F10)",M06,M06.03,TC2.2;TC2.5,NOT_VERIFIED,New HlsPlayer.test.tsx + 4 browser streams (2 F09A + 2 F09B)
 M-11,Coverage,Backend Core-Module Statement Coverage,M07,M07.01,TC2.5,PARTIAL,75% overall at ee6b7f7; target >=80% overall & >=75% core modules
@@ -14,8 +14,8 @@ M-12,Coverage,Frontend Line/Statement Coverage,M07,M07.02,TC2.5,NOT_CONFIGURED,A
 M-13,Test Automation,Automated Test Pass Rate & Approved TC Automation Rate,M07,M07.03;M07.04,TC2.5,PARTIAL,1052/1052 pass baseline; >=70% over formal Auto+Manual denominator
 M-14,Static Analysis,"Lint (ESLint, ruff), tsc, Static Issues & Duplication",M11,M11.01;M11.02;M11.03,TC2.4,PARTIAL,"ESLint=0, tsc=0; ruff & duplication <=5% to configure"
 M-15,Security,"Secret Scan, CVE Scan & Auth Security Regression (SEC-01..03)",M11,M11.04;M11.05,TC2.4,PARTIAL,gitleaks/pip-audit/npm audit + P0-04..07 auth regression suite
-M-16,Contribution,Committed Workload Completion & Authentic Contribution,M02;M11,M02;M11.06,TC4;TC3;G9,PARTIAL,100 WBS pts (55 Dung + 45 Hoang) + forward weekly cadence
+M-16,Contribution,Committed Workload Completion & Authentic Contribution,M02;M11,M02;M11.06,TC4;TC3;G9,PARTIAL,100 remaining-work WBS pts PROPOSED_REMAINING_WORK_ALLOCATION (55+45) + forward cadence
 M-17,CI/CD,"CI/CD Pipeline Stages, Green Rate, Deploys & Rollback (DEC-03)",M12,M12.01;M12.02;M12.03;M12.04;M12.05;M12.06,TC2.6;G6,NOT_CONFIGURED,Mandatory VPS CD to tltn.laetus.io.vn + DEC-09 Docker disclosure
-M-18,User Experiment,"User Study Sample (N=15), Task Completion & Duration (DEC-08)",M08,M08.01;M08.02;M08.03,TC2.7;G7,MISSING,N>=15 real non-classmate users + >=90% completion
-M-19,User Experiment,"SUS Score (>=80 target), Relevance/Explanation & Improvement Cycle",M08,M08.04;M08.05;M08.06;M08.07;M08.08,TC2.7;G7,MISSING,SUS>=70 floor / >=80 DEC-08 target + >=1 improvement cycle
+M-18,User Experiment,"User Study Sample (N=15), Task Completion & Duration (DEC-08)",M08,M08.01;M08.02;M08.03,TC2.7;G7,MISSING,Repeated-measures same-15 target users; TC2.7 SUS 55/68/80 & DEC-08 SUS>=80 + >=1 cycle
+M-19,User Experiment,"SUS Score (>=80 target), Relevance/Explanation & Improvement Cycle",M08,M08.04;M08.05;M08.06;M08.07;M08.08,TC2.7;G7,MISSING,Repeated-measures same-15 target users; TC2.7 SUS 55/68/80 & DEC-08 SUS>=80 + >=1 cycle
 M-20,Documentation & AI,AI Ownership Control & SRS/SDD/Diagram Traceability,M13;M14,M13.01;M13.02;M14.01;M14.02;M14.03;M14.04,TC2.3;TC2.1;TC4,PARTIAL,"14-col AI log (>=5 catches), walkthrough, 16 deliverables, 13 sources"
