@@ -83,3 +83,9 @@ temp/
 
 # ===== Binary Embedding Caches =====
 *.npz
+
+# ===== Private graduation inputs & temporary test environments =====
+.local/
+.venv_*/
+venv_*/
+*.test.db

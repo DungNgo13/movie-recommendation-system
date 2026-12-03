@@ -287,3 +287,27 @@ Set `FRONTEND_URL` in `.env`:
 FRONTEND_URL=https://tltn.laetus.io.vn
 ```
 Restart backend after changing.
+
+---
+
+## 6. Backend Dependencies & Safe Database Initialization (`P0-01`, `P0-02`, `P0-09`)
+
+1. **Install Pinned Dependencies** *(verified cleanly on `Python 3.14.3`)*:
+   - Production runtime: `pip install -r backend/requirements.txt`
+   - Development & QA: `pip install -r backend/requirements-dev.txt`
+   - Optional research / semantic evaluation: `pip install -r backend/requirements-research.txt`
+   - *(Note: target Ubuntu VPS Python `3.12+` compatibility should be explicitly verified on the Linux host during CI/CD & VPS provisioning.)*
+2. **Initialize or Upgrade Database (Option A — Preserves All 8 Historical Revisions)**:
+   ```bash
+   # Inspect / dry-run first (back up any existing non-empty DB with pg_dump -Fc before migrating)
+   python backend/scripts/init_db.py --use-env-database-url --dry-run
+
+   # Bootstrap empty DB (reconstructs 6 pre-1780 baseline tables + upgrades to head b8a4e2c1d905)
+   python backend/scripts/init_db.py --use-env-database-url
+   ```
+3. **Seed Initial Catalog Movies Idempotently (`P0-01`)**:
+   ```bash
+   python -m app.seed
+   # Or against an explicit target URL:
+   python -m app.seed --database-url sqlite:///./local_dev.db
+   ```

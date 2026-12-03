@@ -10,27 +10,29 @@ Key customizations vs. the default template:
 
 import os
 from logging.config import fileConfig
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
-# ─── Load .env FIRST ─────────────────────────────────────────────────────────
-load_dotenv()
-
 # ─── Alembic Config object ───────────────────────────────────────────────────
 config = context.config
 
-# Override sqlalchemy.url from the environment (never hardcode in alembic.ini)
-config.set_main_option(
-    "sqlalchemy.url",
-    os.getenv("DATABASE_URL", "sqlite:///./test.db"),
-)
+# Load .env explicitly (CWD-independent) only when neither an injected
+# connection nor an explicit sqlalchemy.url was supplied by the caller.
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+if not config.attributes.get("connection") and not config.get_main_option("sqlalchemy.url"):
+    load_dotenv(_BACKEND_DIR / ".env")
+    config.set_main_option(
+        "sqlalchemy.url",
+        os.getenv("DATABASE_URL", "sqlite:///./test.db"),
+    )
 
 # Interpret the config file for Python logging
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # ─── Import ALL models so Alembic autogenerate can see every table ───────────
 # Each import forces SQLAlchemy to register the table with Base.metadata.
@@ -69,6 +71,18 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode (connect to the live database)."""
+    provided_connection = config.attributes.get("connection")
+    if provided_connection is not None:
+        context.configure(
+            connection=provided_connection,
+            target_metadata=target_metadata,
+            render_as_batch=True,  # Required for SQLite ALTER TABLE support
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

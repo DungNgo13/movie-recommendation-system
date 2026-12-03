@@ -1,0 +1,109 @@
+{
+  "phase": "FIN-04A",
+  "title": "Database Bootstrap, Seed Repair & Dependency Reproducibility",
+  "date": "2026-12-03",
+  "base_commit": "94d9411de3c6310f73de86fa1109e405fc37ecd2",
+  "tec_run_id": "tec-20261203-132144-94d9411",
+  "verdict": "PARTIAL",
+  "product_readiness": "PARTIAL",
+  "supervisor_approval": "PENDING",
+  "items": {
+    "P0-01": {
+      "name": "Seed Repair & Idempotency",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0
+    },
+    "P0-02": {
+      "name": "Option A Safe Database Bootstrap",
+      "status": "PARTIAL",
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "tests_skipped": 1,
+      "skip_reason": "BLOCKED_POSTGRES_TEST_ENVIRONMENT",
+      "alembic_head": "b8a4e2c1d905"
+    },
+    "P0-09": {
+      "name": "Split & Pinned Dependency Manifests",
+      "status": "PASS",
+      "runtime_pins": 16,
+      "dev_pins": 2,
+      "research_pins": 6,
+      "clean_venv_pip_check": "PASS",
+      "clean_venv_pytest": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 1
+      }
+    }
+  },
+  "regression": {
+    "backend_pytest": {
+      "collected": 600,
+      "passed": 599,
+      "failed": 0,
+      "skipped": 1,
+      "duration_seconds": 30.92
+    },
+    "frontend_vitest": {
+      "files": 23,
+      "passed": 418,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 7.92
+    },
+    "frontend_eslint_exit": 0,
+    "frontend_tsc_exit": 0,
+    "tec_doctor_exit": 0,
+    "tec_all_safe_exit": 0,
+    "tec_self_tests": {
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 0.61
+    },
+    "combined": {
+      "collected": 1069,
+      "passed": 1068,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "guards": {
+    "historical_migrations_modified": 0,
+    "fin01_files_modified": 0,
+    "git_commit_or_push_executed": false,
+    "live_external_writes": 0,
+    "migration_sha256_verified": {
+      "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab979de5917b170257cf722fe691c76904750b5dc823664648f",
+      "87079e588ea0_add_cascade_deletes_and_indexes.py": "0afb626ba48239a9fffa6a1ac70511c3d4374180aefc22e29b7b177de28d55d3",
+      "a1e5c7b9d3f2_add_upload_session_cleanup_tracking.py": "275fe57cba3d91407c7a1e335677237c90a872a88a9065d83371fb3747c1bf03",
+      "b8a4e2c1d905_add_metadata_enrichment_staging.py": "fa4fd3d02accc2ded2bdea16bdd1be79b4bfcb6c9d65b371c56aeb90dd94175c",
+      "c3a1f7e9d042_add_source_license_fields.py": "21f17bd79c8d2d134c088e9263320c6c225ff0bafa2a673f4153e01a89c97e69",
+      "d4b2e8f1a053_create_movie_assets_table.py": "daa404c8f8e0da67ddebad32d27b8e0285ccbd958ae15a39f6fd99fa4294fb1d",
+      "e5f3a1b2c7d8_add_vietnamese_display_metadata.py": "385976505838a6cae775e053657cb8d8d64d6fbcee873f54d39cf36c7403019c",
+      "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b7"
+    }
+  },
+  "files_modified": [
+    ".gitignore",
+    "backend/alembic/env.py",
+    "backend/app/seed.py",
+    "backend/requirements.txt",
+    "docs/deployment.md",
+    "docs/finalization/FIN-02/FINALIZATION_MASTER_BACKLOG.md"
+  ],
+  "files_created": [
+    "backend/requirements-dev.txt",
+    "backend/requirements-research.txt",
+    "backend/scripts/init_db.py",
+    "backend/tests/test_db_bootstrap.py",
+    "backend/tests/test_seed.py",
+    "docs/finalization/FIN-04/FIN-04A/FIN04A_EXECUTIVE_SUMMARY.md",
+    "docs/finalization/FIN-04/FIN-04A/DATABASE_BOOTSTRAP_VERIFICATION.md",
+    "docs/finalization/FIN-04/FIN-04A/DEPENDENCY_REPRODUCIBILITY_REPORT.md",
+    "docs/finalization/FIN-04/FIN-04A/REGRESSION_TEST_REPORT.md",
+    "docs/finalization/FIN-04/FIN-04A/fin04a_summary.json"
+  ]
+}

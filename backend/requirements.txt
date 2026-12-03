@@ -1,15 +1,21 @@
-fastapi
-uvicorn[standard]
-sqlalchemy
-psycopg2-binary
-pydantic[email]
-alembic
-pytest
-httpx
-bcrypt
-python-jose[cryptography]
-python-multipart
-scikit-learn
-python-dotenv
-jinja2
+# MovSug Backend Runtime Dependencies (P0-09 Core Runtime)
+# Verified on Python 3.14.3 clean venv + full backend regression.
+# Dev/test tools live in requirements-dev.txt; optional research/semantic
+# embedding deps live in requirements-research.txt.
+
+fastapi==0.139.0
+uvicorn[standard]==0.51.0
+sqlalchemy==2.0.51
+psycopg2-binary==2.9.12
+pydantic[email]==2.13.4
+alembic==1.18.5
+bcrypt==5.0.0
+python-jose[cryptography]==3.5.0
+python-multipart==0.0.32
+numpy==2.5.1
+scikit-learn==1.9.0
+scipy==1.18.0
+python-dotenv==1.2.2
+jinja2==3.1.6
 boto3==1.43.118
+httpx==0.28.1
