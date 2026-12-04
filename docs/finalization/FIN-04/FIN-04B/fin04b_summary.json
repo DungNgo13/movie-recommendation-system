@@ -1,0 +1,129 @@
+{
+  "phase": "FIN-04B",
+  "title": "Authentication, Authorization & Security Stabilization",
+  "date": "2026-12-04",
+  "preflight_commit": "84e047e9ef766a4aabd44b08213907ef81d24142",
+  "observed_head_commit": "24092f02059e485cc0e76b36ac1ecb5252c94131",
+  "tec_run_id": "tec-20261204-030720-24092f0",
+  "verdict": "PARTIAL",
+  "product_readiness": "PARTIAL",
+  "supervisor_approval": "PENDING",
+  "alembic_head": "c9f1d4e8a723",
+  "previous_alembic_head": "b8a4e2c1d905",
+  "items": {
+    "P0-04": {
+      "name": "Suspect Account Enforcement & Recovery",
+      "local_implementation": "COMPLETE",
+      "local_sqlite_verification": "PASS",
+      "postgresql_verification": "BLOCKED_POSTGRES_TEST_ENVIRONMENT",
+      "deployment_verification": "UNVERIFIED_LINUX_VPS"
+    },
+    "P0-05": {
+      "name": "JWT Purpose Separation & Session Invalidation",
+      "local_implementation": "COMPLETE",
+      "local_sqlite_verification": "PASS",
+      "postgresql_verification": "BLOCKED_POSTGRES_TEST_ENVIRONMENT",
+      "deployment_verification": "UNVERIFIED_LINUX_VPS"
+    },
+    "P0-06": {
+      "name": "Atomic Single-Use Password-Change Confirmation",
+      "local_implementation": "COMPLETE",
+      "local_sqlite_verification": "PASS",
+      "postgresql_verification": "BLOCKED_POSTGRES_TEST_ENVIRONMENT",
+      "deployment_verification": "UNVERIFIED_LINUX_VPS",
+      "new_forward_revision": "c9f1d4e8a723"
+    },
+    "P0-07": {
+      "name": "Auth Rate Limiting & Trusted Proxy Handling",
+      "local_implementation": "COMPLETE",
+      "local_sqlite_verification": "PASS",
+      "postgresql_verification": "NOT_APPLICABLE_IN_MEMORY",
+      "deployment_verification": "SINGLE_WORKER_LOCAL_ONLY"
+    }
+  },
+  "coverage": {
+    "tests_passed": 47,
+    "tests_skipped": 1,
+    "duration_seconds": 33.75,
+    "total_statements": 577,
+    "total_missed": 79,
+    "total_percent": 86,
+    "modules": {
+      "backend/app/routers/auth.py": 94,
+      "backend/app/core/rate_limit.py": 92,
+      "backend/app/core/security.py": 86,
+      "backend/app/services/auth_service.py": 80,
+      "backend/app/routers/admin_users.py": 75
+    }
+  },
+  "regression": {
+    "backend_pytest": {
+      "collected": 620,
+      "passed": 618,
+      "failed": 0,
+      "skipped": 2,
+      "duration_seconds": 49.53
+    },
+    "frontend_vitest": {
+      "files": 25,
+      "passed": 425,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 6.96
+    },
+    "frontend_eslint_exit": 0,
+    "frontend_tsc_exit": 0,
+    "frontend_build_exit": 0,
+    "tec_doctor_exit": 0,
+    "tec_all_safe_exit": 0,
+    "tec_self_tests": {
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 0.63
+    },
+    "combined": {
+      "collected": 1096,
+      "passed": 1094,
+      "failed": 0,
+      "skipped": 2
+    },
+    "delta_vs_fin04a": {
+      "backend_passed": 19,
+      "frontend_passed": 7,
+      "tec_passed": 0,
+      "combined_passed": 26
+    }
+  },
+  "guards": {
+    "historical_migrations_modified": 0,
+    "fin01_files_modified": 0,
+    "fin04a_files_modified": 0,
+    "live_external_writes": 0,
+    "new_migration_sha256": {
+      "c9f1d4e8a723_add_auth_security_controls.py": "8fbf50b849b516dfbc44789e4502b792db7b9d520155d55c20dc9c08f79338ef"
+    },
+    "historical_migrations_sha256_verified": {
+      "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab979de5917b170257cf722fe691c76904750b5dc823664648f",
+      "87079e588ea0_add_cascade_deletes_and_indexes.py": "0afb626ba48239a9fffa6a1ac70511c3d4374180aefc22e29b7b177de28d55d3",
+      "a1e5c7b9d3f2_add_upload_session_cleanup_tracking.py": "275fe57cba3d91407c7a1e335677237c90a872a88a9065d83371fb3747c1bf03",
+      "b8a4e2c1d905_add_metadata_enrichment_staging.py": "fa4fd3d02accc2ded2bdea16bdd1be79b4bfcb6c9d65b371c56aeb90dd94175c",
+      "c3a1f7e9d042_add_source_license_fields.py": "21f17bd79c8d2d134c088e9263320c6c225ff0bafa2a673f4153e01a89c97e69",
+      "d4b2e8f1a053_create_movie_assets_table.py": "daa404c8f8e0da67ddebad32d27b8e0285ccbd958ae15a39f6fd99fa4294fb1d",
+      "e5f3a1b2c7d8_add_vietnamese_display_metadata.py": "385976505838a6cae775e053657cb8d8d64d6fbcee873f54d39cf36c7403019c",
+      "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b7"
+    }
+  },
+  "blockers_remaining": [
+    "BLOCKED_POSTGRES_TEST_ENVIRONMENT: live PostgreSQL bootstrap and concurrent confirmation tests remain skipped on local Windows host.",
+    "UNVERIFIED_LINUX_VPS: Ubuntu CI/VPS dependency installation, multi-worker Nginx limit_req_zone rate limiting, and staging migration remain for FIN-06A.",
+    "Pending product scope items: P0-03, P0-08, P0-10, P0-11, P0-12."
+  ],
+  "documentation_working_tree": [
+    "docs/finalization/FIN-02/FINALIZATION_MASTER_BACKLOG.md",
+    "docs/finalization/FIN-04/FIN-04B/FIN04B_EXECUTIVE_SUMMARY.md",
+    "docs/finalization/FIN-04/FIN-04B/AUTH_SECURITY_VERIFICATION.md",
+    "docs/finalization/FIN-04/FIN-04B/SECURITY_REGRESSION_REPORT.md",
+    "docs/finalization/FIN-04/FIN-04B/fin04b_summary.json"
+  ]
+}
