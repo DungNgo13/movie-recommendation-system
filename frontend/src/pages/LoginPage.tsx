@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { loginUser } from '../services/authService';
+import { AuthApiError, loginUser } from '../services/authService';
 import { getGuestWatchHistory, clearGuestWatchHistory } from '../services/continueWatchingService';
 import { getGuestFavoriteIds, mergeGuestFavorites, clearGuestFavorites } from '../services/favoriteService';
 import { useAuth } from '../hooks/useAuthHook';
+import { getAuthErrorMessage } from '../utils/authErrorMessages';
 import { useTranslation } from 'react-i18next';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [accountLocked, setAccountLocked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -21,6 +23,7 @@ const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setAccountLocked(false);
 
     if (!email.trim()) {
       setError('Email is required.');
@@ -67,7 +70,8 @@ const LoginPage: React.FC = () => {
       await refreshUser();
       navigate('/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      setAccountLocked(err instanceof AuthApiError && err.code === 'auth_account_suspect');
+      setError(getAuthErrorMessage(err, t, 'Login failed'));
     } finally {
       setSubmitting(false);
     }
@@ -79,7 +83,18 @@ const LoginPage: React.FC = () => {
         <h1>{t("auth:login.title", "Login")}</h1>
 
         {successMessage && <div className="auth-success-message">{successMessage}</div>}
-        {error && <p className="auth-error">{error}</p>}
+        {error && (
+          <div className="auth-error">
+            <p>{error}</p>
+            {accountLocked && (
+              <p className="auth-recovery-hint">
+                <Link to="/forgot-password">
+                  {t("auth:login.recoverLockedAccount", "Reset password to unlock your account")}
+                </Link>
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="auth-field">
           <label htmlFor="login-email">{t("auth:login.email", "Email")}</label>

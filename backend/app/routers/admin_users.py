@@ -5,10 +5,15 @@ from uuid import UUID
 
 from .. import database
 from ..models.user import User
-from ..schemas.user import UserResponseSchema, UserRoleUpdateSchema, ForceResetPasswordSchema, UserSecurityAuditSchema
-from ..core.security import hash_password
+from ..schemas.user import (
+    ForceResetPasswordSchema,
+    UserResponseSchema,
+    UserRoleUpdateSchema,
+    UserSecurityAuditSchema,
+)
+from ..services import auth_service
+from ..services.admin_service import check_is_last_admin, create_audit_log
 from .auth import get_current_admin_user
-from ..services.admin_service import create_audit_log, check_is_last_admin
 
 router = APIRouter(
     prefix="/api/v1/admin/users",
@@ -110,22 +115,36 @@ def force_reset_password(
     # Password complexity is enforced by ForceResetPasswordSchema (Pydantic).
     # No inline check needed here.
 
-    user.password_hash = hash_password(payload.new_password)
-    user.password_reset_token = None
-    user.password_reset_expires = None
-    user.failed_login_attempts = 0
-    if user.status == "suspect":
-        user.status = "active"
-    db.commit()
-
-    create_audit_log(
+    auth_service.admin_force_reset_password(
         db=db,
+        user=user,
+        new_password=payload.new_password,
         admin_email=admin_user.email,
-        action_type="force_password_reset",
-        target_type="user",
-        target_id=str(user.id),
-        description=f"Admin force-reset password for user {user.email}",
     )
 
     return {"message": f"Password has been reset for {user.email}."}
+
+
+@router.post("/{user_id}/unlock", response_model=UserResponseSchema, status_code=200)
+def unlock_user_account(
+    user_id: UUID,
+    db: Session = Depends(database.get_db),
+    admin_user=Depends(get_current_admin_user),
+):
+    """
+    Admin-only: Unlock a suspect user account, reset failed login attempts,
+    and invalidate older pre-lockout sessions/pending password changes.
+    """
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    return auth_service.admin_unlock_user(
+        db=db,
+        user=user,
+        admin_email=admin_user.email,
+    )
 

@@ -1,6 +1,54 @@
 import { API_BASE_URL } from '../config';
 
 const TOKEN_KEY = 'auth_token';
+export const AUTH_SESSION_INVALIDATED_EVENT = 'auth:session-invalidated';
+
+export class AuthApiError extends Error {
+  status: number;
+  code?: string;
+  retryAfterSeconds?: number;
+
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    retryAfterSeconds?: number,
+  ) {
+    super(message);
+    this.name = 'AuthApiError';
+    this.status = status;
+    this.code = code;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+function notifySessionInvalidated(status: number, code?: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent(AUTH_SESSION_INVALIDATED_EVENT, {
+        detail: { status, code },
+      }),
+    );
+  }
+}
+
+async function parseApiError(response: Response, fallbackMessage: string): Promise<AuthApiError> {
+  const err = await response.json().catch(() => null);
+  const rawRetryAfter = response.headers.get('Retry-After');
+  let retryAfterSeconds: number | undefined;
+  if (rawRetryAfter) {
+    const parsed = Number.parseInt(rawRetryAfter, 10);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      retryAfterSeconds = parsed;
+    }
+  }
+  const detail =
+    err && typeof err.detail === 'string' && err.detail.trim()
+      ? err.detail
+      : fallbackMessage;
+  const code = err && typeof err.code === 'string' ? err.code : undefined;
+  return new AuthApiError(detail, response.status, code, retryAfterSeconds);
+}
 
 export interface AuthUser {
   id: string;
@@ -49,8 +97,7 @@ export const registerUser = async (data: RegisterData): Promise<AuthUser> => {
     body: JSON.stringify(data),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Registration failed');
+    throw await parseApiError(response, 'Registration failed');
   }
   return response.json();
 };
@@ -62,8 +109,7 @@ export const loginUser = async (data: LoginData): Promise<string> => {
     body: JSON.stringify(data),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Login failed');
+    throw await parseApiError(response, 'Login failed');
   }
   const result = await response.json();
   const token = result.access_token as string;
@@ -74,14 +120,18 @@ export const loginUser = async (data: LoginData): Promise<string> => {
 export const fetchCurrentUser = async (): Promise<AuthUser> => {
   const token = getToken();
   if (!token) {
-    throw new Error('No token');
+    throw new AuthApiError('No token', 401, 'auth_not_authenticated');
   }
   const response = await fetch(`${API_BASE_URL}/auth/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
-    removeToken();
-    throw new Error('Not authenticated');
+    const apiErr = await parseApiError(response, 'Not authenticated');
+    if (response.status === 401 || response.status === 403) {
+      removeToken();
+      notifySessionInvalidated(response.status, apiErr.code);
+    }
+    throw apiErr;
   }
   return response.json();
 };
@@ -97,8 +147,7 @@ export const forgotPassword = async (email: string): Promise<string> => {
     body: JSON.stringify({ email }),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Failed to send reset email');
+    throw await parseApiError(response, 'Failed to send reset email');
   }
   const data = await response.json();
   return data.message;
@@ -111,8 +160,7 @@ export const resetPassword = async (token: string, newPassword: string): Promise
     body: JSON.stringify({ token, new_password: newPassword }),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Failed to reset password');
+    throw await parseApiError(response, 'Failed to reset password');
   }
   const data = await response.json();
   return data.message;
@@ -120,8 +168,8 @@ export const resetPassword = async (token: string, newPassword: string): Promise
 
 /**
  * Sliding Session — exchange the current valid JWT for a fresh one.
- * Called silently in the background; never triggers a page reload.
- * Returns the new token string, or null if the refresh fails (token already expired).
+ * Clears the stored token and notifies auth state when the backend rejects the
+ * session with 401 or 403 so expired, revoked, or locked sessions do not loop.
  */
 export const refreshToken = async (): Promise<string | null> => {
   const currentToken = getToken();
@@ -132,7 +180,15 @@ export const refreshToken = async (): Promise<string | null> => {
       method: 'POST',
       headers: { Authorization: `Bearer ${currentToken}` },
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        const errBody = await response.json().catch(() => null);
+        const code = errBody && typeof errBody.code === 'string' ? errBody.code : undefined;
+        removeToken();
+        notifySessionInvalidated(response.status, code);
+      }
+      return null;
+    }
     const data = await response.json();
     const newToken = data.access_token as string;
     setToken(newToken);
@@ -158,8 +214,7 @@ export const uploadAvatar = async (file: File): Promise<AuthUser> => {
     body: formData,
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Failed to upload avatar');
+    throw await parseApiError(response, 'Failed to upload avatar');
   }
   return response.json();
 };
@@ -172,7 +227,7 @@ export const requestPasswordChange = async (
   newPassword: string,
 ): Promise<string> => {
   const token = getToken();
-  if (!token) throw new Error('Not authenticated');
+  if (!token) throw new AuthApiError('Not authenticated', 401, 'auth_not_authenticated');
 
   const response = await fetch(`${API_BASE_URL}/auth/change-password-request`, {
     method: 'POST',
@@ -186,8 +241,7 @@ export const requestPasswordChange = async (
     }),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Failed to request password change');
+    throw await parseApiError(response, 'Failed to request password change');
   }
   const data = await response.json();
   return data.message;
@@ -200,8 +254,7 @@ export const confirmPasswordChange = async (token: string): Promise<string> => {
     body: JSON.stringify({ token }),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || 'Failed to confirm password change');
+    throw await parseApiError(response, 'Failed to confirm password change');
   }
   const data = await response.json();
   return data.message;

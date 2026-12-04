@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { forgotPassword } from '../services/authService';
+import { getAuthErrorMessage } from '../utils/authErrorMessages';
 import { useTranslation } from 'react-i18next';
 
 const ForgotPasswordPage: React.FC = () => {
@@ -25,7 +26,7 @@ const ForgotPasswordPage: React.FC = () => {
       const message = await forgotPassword(email.trim());
       setSuccess(message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send reset email');
+      setError(getAuthErrorMessage(err, t, 'Failed to send reset email'));
     } finally {
       setSubmitting(false);
     }

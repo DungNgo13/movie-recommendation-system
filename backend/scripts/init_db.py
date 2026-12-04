@@ -74,6 +74,7 @@ from app.models import admin_audit_log as _m_audit  # noqa: E402, F401
 from app.models import metadata_enrichment as _m_enrich  # noqa: E402, F401
 from app.models import movie as _m_movie  # noqa: E402, F401
 from app.models import movie_asset as _m_asset  # noqa: E402, F401
+from app.models import password_change_request as _m_pwd_req  # noqa: E402, F401
 from app.models import rating as _m_rating  # noqa: E402, F401
 from app.models import upload_session as _m_upload  # noqa: E402, F401
 from app.models import user as _m_user  # noqa: E402, F401

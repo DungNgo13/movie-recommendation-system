@@ -113,6 +113,12 @@ export function useAutoRefreshSession(): void {
       const token = getToken();
       if (!token) return;
 
+      // Never refresh non-access tokens cleanly
+      const payload = decodeJwtPayload(token);
+      if (payload && typeof payload.purpose === 'string' && payload.purpose !== 'access') {
+        return;
+      }
+
       // 2. Was the user active recently?
       const idleMs = Date.now() - lastActivityRef.current;
       if (idleMs > ACTIVITY_WINDOW_MS) return;

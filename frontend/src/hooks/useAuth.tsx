@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { fetchCurrentUser, logoutUser, getToken } from '../services/authService';
+import {
+  AUTH_SESSION_INVALIDATED_EVENT,
+  fetchCurrentUser,
+  logoutUser,
+  getToken,
+} from '../services/authService';
 import { AuthContext } from './AuthContext';
 import type { AuthUser } from '../services/authService';
 
@@ -36,6 +41,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     refreshUser();
   }, [refreshUser]);
+
+  useEffect(() => {
+    const handleInvalidated = () => {
+      setUser(null);
+      setLoading(false);
+    };
+    window.addEventListener(AUTH_SESSION_INVALIDATED_EVENT, handleInvalidated);
+    return () => {
+      window.removeEventListener(AUTH_SESSION_INVALIDATED_EVENT, handleInvalidated);
+    };
+  }, []);
 
   const logout = useCallback(() => {
     logoutUser();

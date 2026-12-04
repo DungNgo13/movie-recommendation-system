@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser, removeToken } from '../services/authService';
 import { isPasswordValid } from '../utils/passwordValidator';
+import { getAuthErrorMessage } from '../utils/authErrorMessages';
 import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
 import { useTranslation } from 'react-i18next';
 // useAuth hook not needed here anymore
@@ -38,7 +39,7 @@ const RegisterPage: React.FC = () => {
       removeToken(); // Explicitly remove any tokens
       navigate('/login', { state: { message: 'Registration successful. Please log in.' } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed');
+      setError(getAuthErrorMessage(err, t, 'Registration failed'));
     } finally {
       setSubmitting(false);
     }

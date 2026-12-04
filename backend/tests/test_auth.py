@@ -124,11 +124,12 @@ def test_get_me_success(test_user):
 # Client IP extraction tests
 # ──────────────────────────────────────────────────────────────────────
 
-def test_login_records_forwarded_ip(test_user, db_session):
+def test_login_records_forwarded_ip(test_user, db_session, monkeypatch):
     """
-    When X-Forwarded-For is set (reverse proxy), the first IP in the
-    comma-separated list should be stored as last_login_ip.
+    When arriving through a configured trusted proxy with X-Forwarded-For,
+    the real public client IP should be stored as last_login_ip.
     """
+    monkeypatch.setenv("TRUSTED_PROXIES", "127.0.0.1,::1,testclient")
     user, password = test_user
     response = client.post(
         "/api/v1/auth/login",
@@ -141,11 +142,12 @@ def test_login_records_forwarded_ip(test_user, db_session):
     assert user.last_login_ip == "203.0.113.50"
 
 
-def test_login_records_real_ip(test_user, db_session):
+def test_login_records_real_ip(test_user, db_session, monkeypatch):
     """
-    When only X-Real-IP is set (no X-Forwarded-For), that value should be
-    stored as last_login_ip.
+    When arriving through a trusted proxy with only X-Real-IP, that value
+    should be stored as last_login_ip.
     """
+    monkeypatch.setenv("TRUSTED_PROXIES", "127.0.0.1,::1,testclient")
     user, password = test_user
     response = client.post(
         "/api/v1/auth/login",

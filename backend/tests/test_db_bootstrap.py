@@ -49,15 +49,15 @@ def test_fresh_sqlite_bootstrap_reaches_head_with_full_parity(tmp_path: Path):
     report = bootstrap_database(url)
     expected_head, chain = get_migration_graph()
 
-    assert len(chain) == 8
+    assert len(chain) == 9
     assert chain[0] == "1780d0eefc59"
-    assert expected_head == "b8a4e2c1d905"
+    assert expected_head == "c9f1d4e8a723"
     assert report.initial_state == DatabaseState.EMPTY.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
     assert report.final_revision == expected_head
     assert report.action_taken == "initialized_baseline_and_migrated_to_head"
     assert report.schema_drift == []
-    assert len(report.business_tables) == 12
+    assert len(report.business_tables) == 13
 
     engine = create_engine(url)
     try:
@@ -178,7 +178,7 @@ def test_valid_intermediate_revision_upgrades_and_preserves_data(tmp_path: Path)
     report = bootstrap_database(url)
     assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "b8a4e2c1d905"
+    assert report.final_revision == "c9f1d4e8a723"
 
     eng = create_engine(url)
     try:
@@ -335,7 +335,7 @@ def test_missing_or_unsafe_configuration_and_password_redaction(tmp_path: Path):
     assert proc_ok.returncode == 0, proc_ok.stderr
     payload = json.loads(proc_ok.stdout)
     assert payload["final_state"] == "VALID_HEAD"
-    assert payload["final_revision"] == "b8a4e2c1d905"
+    assert payload["final_revision"] == "c9f1d4e8a723"
 
 
 def test_postgresql_pre_1780_ddl_compiles_cleanly():
@@ -379,5 +379,49 @@ def test_fresh_isolated_postgresql_bootstrap():
     report = bootstrap_database(pg_url)
     assert report.dialect == "postgresql"
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "b8a4e2c1d905"
+    assert report.final_revision == "c9f1d4e8a723"
     assert report.schema_drift == []
+
+
+def test_upgrade_from_previous_head_b8a4_to_c9f1_preserves_users_and_parity(tmp_path: Path):
+    """Upgrading from b8a4e2c1d905 -> c9f1d4e8a723 adds token_version=0 cleanly with zero drift."""
+    db_path = tmp_path / "upgrade_b8a4_c9f1.test.db"
+    url = _sqlite_url(db_path)
+    eng = create_engine(url)
+    user_id = uuid.uuid4().hex
+    try:
+        pre_md = build_pre_1780_metadata("sqlite")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+            conn.execute(
+                text(
+                    "INSERT INTO users (id, email, password_hash, role, status, failed_login_attempts) "
+                    "VALUES (:id, 'legacy-b8a4@example.com', 'hash', 'user', 'active', 0)"
+                ),
+                {"id": user_id},
+            )
+        cfg = get_alembic_config(database_url=url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "b8a4e2c1d905")
+    finally:
+        eng.dispose()
+
+    report = bootstrap_database(url)
+    assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
+    assert report.final_state == DatabaseState.VALID_HEAD.value
+    assert report.final_revision == "c9f1d4e8a723"
+    assert report.schema_drift == []
+    assert "password_change_requests" in report.business_tables
+
+    eng = create_engine(url)
+    try:
+        with eng.connect() as conn:
+            row = conn.execute(
+                text("SELECT email, token_version FROM users WHERE email = 'legacy-b8a4@example.com'")
+            ).fetchone()
+            assert row is not None
+            assert row[0] == "legacy-b8a4@example.com"
+            assert row[1] == 0
+    finally:
+        eng.dispose()

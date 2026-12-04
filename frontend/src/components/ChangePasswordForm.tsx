@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { requestPasswordChange } from '../services/authService';
 import { useAuth } from '../hooks/useAuthHook';
 import { isPasswordValid } from '../utils/passwordValidator';
+import { getAuthErrorMessage } from '../utils/authErrorMessages';
 import PasswordStrengthIndicator from './PasswordStrengthIndicator';
 import { useTranslation } from 'react-i18next';
 
@@ -23,10 +24,14 @@ const ChangePasswordForm: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
-  /** Translate known API error messages; pass unknown ones through unchanged. */
-  const translateApiError = (msg: string): string => {
-    const key = KNOWN_API_ERRORS[msg];
-    return key ? t(`auth:${key}`) : msg;
+  /** Translate known API error codes/messages cleanly without leaking internals. */
+  const translateApiError = (err: unknown): string => {
+    const raw = err instanceof Error ? err.message : t("auth:profile.password.errors.requestFailed");
+    const key = KNOWN_API_ERRORS[raw];
+    if (key) {
+      return t(`auth:${key}`);
+    }
+    return getAuthErrorMessage(err, t, t("auth:profile.password.errors.requestFailed"));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,8 +60,7 @@ const ChangePasswordForm: React.FC = () => {
       await requestPasswordChange(currentPassword, newPassword);
       setEmailSent(true);
     } catch (err) {
-      const raw = err instanceof Error ? err.message : t("auth:profile.password.errors.requestFailed");
-      setError(translateApiError(raw));
+      setError(translateApiError(err));
     } finally {
       setSubmitting(false);
     }

@@ -25,6 +25,7 @@ class User(Base):
 
     # Brute-force / abnormal activity detection
     failed_login_attempts = Column(Integer, default=0, nullable=False)
+    token_version = Column(Integer, default=0, server_default="0", nullable=False)
 
     # Password reset flow
     password_reset_token = Column(String(64), nullable=True, index=True)

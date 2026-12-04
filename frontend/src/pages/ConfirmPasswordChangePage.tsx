@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { confirmPasswordChange } from '../services/authService';
+import { confirmPasswordChange, removeToken } from '../services/authService';
+import { useAuth } from '../hooks/useAuthHook';
+import { getAuthErrorMessage } from '../utils/authErrorMessages';
 import { useTranslation } from 'react-i18next';
 
 const ConfirmPasswordChangePage: React.FC = () => {
@@ -17,9 +19,14 @@ const ConfirmPasswordChangePage: React.FC = () => {
     token ? '' : t("auth:confirmPasswordChange.missingToken", "Missing confirmation token. Please use the link from your email."),
   );
 
-  // Stable ref for t — avoids re-running the confirmation API on language change
+  // Stable refs avoid re-running the one-time confirmation API on language change
+  const { logout } = useAuth();
+  const logoutRef = useRef(logout);
   const tRef = useRef(t);
-  useEffect(() => { tRef.current = t; });
+  useEffect(() => {
+    tRef.current = t;
+    logoutRef.current = logout;
+  });
 
   useEffect(() => {
     // If there's no token, the initial state already shows the error.
@@ -31,6 +38,8 @@ const ConfirmPasswordChangePage: React.FC = () => {
       try {
         const result = await confirmPasswordChange(token);
         if (!cancelled) {
+          removeToken();
+          logoutRef.current();
           setStatus('success');
           setMessage(result);
         }
@@ -38,7 +47,11 @@ const ConfirmPasswordChangePage: React.FC = () => {
         if (!cancelled) {
           setStatus('error');
           setMessage(
-            err instanceof Error ? err.message : tRef.current("auth:confirmPasswordChange.error", "Failed to confirm password change"),
+            getAuthErrorMessage(
+              err,
+              tRef.current,
+              tRef.current("auth:confirmPasswordChange.error", "Failed to confirm password change"),
+            ),
           );
         }
       }

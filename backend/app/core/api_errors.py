@@ -80,3 +80,15 @@ ENRICHMENT_VALIDATION_FAILED = "enrichment_validation_failed"
 ENRICHMENT_INVALID_STATE = "enrichment_invalid_state"
 ENRICHMENT_APPLICATION_FAILED = "enrichment_application_failed"
 
+# Authentication, Authorization & Security Controls (FIN-04B: P0-04..07)
+AUTH_NOT_AUTHENTICATED = "auth_not_authenticated"
+AUTH_INVALID_TOKEN = "auth_invalid_token"
+AUTH_INVALID_TOKEN_PURPOSE = "auth_invalid_token_purpose"
+AUTH_SESSION_REVOKED = "auth_session_revoked"
+AUTH_ACCOUNT_SUSPECT = "auth_account_suspect"
+AUTH_ACCOUNT_INACTIVE = "auth_account_inactive"
+AUTH_INVALID_CREDENTIALS = "auth_invalid_credentials"
+AUTH_INVALID_CONFIRMATION_TOKEN = "auth_invalid_confirmation_token"
+AUTH_RATE_LIMITED = "auth_rate_limited"
+
+

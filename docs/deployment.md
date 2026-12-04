@@ -302,7 +302,7 @@ Restart backend after changing.
    # Inspect / dry-run first (back up any existing non-empty DB with pg_dump -Fc before migrating)
    python backend/scripts/init_db.py --use-env-database-url --dry-run
 
-   # Bootstrap empty DB (reconstructs 6 pre-1780 baseline tables + upgrades to head b8a4e2c1d905)
+   # Bootstrap empty DB (reconstructs 6 pre-1780 baseline tables + upgrades to head c9f1d4e8a723)
    python backend/scripts/init_db.py --use-env-database-url
    ```
 3. **Seed Initial Catalog Movies Idempotently (`P0-01`)**:
@@ -311,3 +311,15 @@ Restart backend after changing.
    # Or against an explicit target URL:
    python -m app.seed --database-url sqlite:///./local_dev.db
    ```
+
+---
+
+## 7. Authentication Rate Limiting & Trusted Proxy Configuration (`P0-07`)
+
+1. **Trusted Proxy Headers**:
+   - Configure `TRUSTED_PROXIES=127.0.0.1,::1` in `backend/.env` when Uvicorn runs behind local Nginx on the same host (never expose Uvicorn publicly without firewalling port 8000).
+   - Requests arriving from peers outside `TRUSTED_PROXIES` have `X-Forwarded-For` and `X-Real-IP` ignored to prevent rate-limit bypass and login-IP spoofing.
+2. **Sliding-Window Limiter Defaults & Single-Worker Limitation**:
+   - Configurable env thresholds: `RATE_LIMIT_LOGIN_MAX=10`/`60s`, `RATE_LIMIT_REGISTER_MAX=5`/`600s`, `RATE_LIMIT_FORGOT_IP_MAX=5`/`600s`, `RATE_LIMIT_FORGOT_ACCOUNT_MAX=3`/`900s`, `RATE_LIMIT_RESET_MAX=5`/`600s`, `RATE_LIMIT_CHANGE_PWD_REQ_MAX=5`/`600s`, `RATE_LIMIT_CHANGE_PWD_CONFIRM_MAX=10`/`600s`.
+   - **Single-process limitation**: `SlidingWindowRateLimiter` stores bounded sliding windows in process memory; it protects a single Uvicorn worker and **does not** enforce shared global counters across multiple workers.
+   - **Multi-worker / Production Strategy (FIN-06)**: Terminate and rate-limit auth bursts at Nginx (`limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;`) or introduce a shared Redis backend if horizontal scaling beyond 1 worker is adopted later.

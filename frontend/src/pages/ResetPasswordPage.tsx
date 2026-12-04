@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../services/authService';
 import { isPasswordValid } from '../utils/passwordValidator';
+import { getAuthErrorMessage } from '../utils/authErrorMessages';
 import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
 import { useTranslation } from 'react-i18next';
 
@@ -39,7 +40,7 @@ const ResetPasswordPage: React.FC = () => {
       const message = await resetPassword(token, newPassword);
       setSuccess(message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to reset password');
+      setError(getAuthErrorMessage(err, t, 'Failed to reset password'));
     } finally {
       setSubmitting(false);
     }
