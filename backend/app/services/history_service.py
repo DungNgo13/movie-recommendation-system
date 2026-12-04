@@ -1,9 +1,18 @@
-from sqlalchemy.orm import Session
-from uuid import UUID
 from datetime import datetime, timezone
-from ..models.watch_history import WatchHistory
+from uuid import UUID
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
 from ..models.movie import Movie
+from ..models.watch_history import WatchHistory
 from ..schemas.movie import normalize_url
+from .movie_lookup import (
+    MovieNotFoundError,
+    ensure_movie_exists,
+    is_movie_fk_error,
+    is_unique_violation,
+)
 
 # A movie is considered "completed" when ≥ 95% watched.
 COMPLETION_THRESHOLD = 95.0
@@ -18,9 +27,10 @@ def save_watch_progress(
     progress_percent: float,
 ) -> WatchHistory:
     """
-    Upsert watch progress for a user+movie pair.
+    Upsert watch progress for a user+movie pair after verifying movie existence.
     Marks as completed when progress_percent >= COMPLETION_THRESHOLD.
     """
+    ensure_movie_exists(db, movie_id)
     is_completed = progress_percent >= COMPLETION_THRESHOLD
 
     existing = (
@@ -35,7 +45,13 @@ def save_watch_progress(
         existing.duration_seconds = duration_seconds if duration_seconds > 0 else existing.duration_seconds
         existing.progress_percent = int(progress_percent)
         existing.is_completed = is_completed
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            if is_movie_fk_error(db, movie_id, exc):
+                raise MovieNotFoundError(movie_id) from exc
+            raise
         db.refresh(existing)
         return existing
 
@@ -48,7 +64,30 @@ def save_watch_progress(
         is_completed=is_completed,
     )
     db.add(entry)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if is_movie_fk_error(db, movie_id, exc):
+            raise MovieNotFoundError(movie_id) from exc
+        if is_unique_violation(exc):
+            existing = (
+                db.query(WatchHistory)
+                .filter(WatchHistory.user_id == user_id, WatchHistory.movie_id == movie_id)
+                .first()
+            )
+            if existing is not None:
+                existing.watched_at = datetime.now(timezone.utc)
+                existing.playback_position_seconds = current_time_seconds
+                existing.duration_seconds = (
+                    duration_seconds if duration_seconds > 0 else existing.duration_seconds
+                )
+                existing.progress_percent = int(progress_percent)
+                existing.is_completed = is_completed
+                db.commit()
+                db.refresh(existing)
+                return existing
+        raise
     db.refresh(entry)
     return entry
 
@@ -71,7 +110,6 @@ def get_watch_progress(
     if not history:
         return None
 
-    # If the movie was fully watched, do not resume from the end
     resume_position = 0 if history.is_completed else (history.playback_position_seconds or 0)
 
     return {
@@ -84,11 +122,17 @@ def get_watch_progress(
     }
 
 
-def record_watch(db: Session, user_id: UUID, movie_id: UUID, playback_position_seconds: int = 0) -> WatchHistory:
+def record_watch(
+    db: Session,
+    user_id: UUID,
+    movie_id: UUID,
+    playback_position_seconds: int = 0,
+) -> WatchHistory:
     """
     Lightweight upsert used when only position is known (no duration).
-    Preserved for backward-compatibility with existing call sites.
+    Verifies movie existence and propagates MovieNotFoundError.
     """
+    ensure_movie_exists(db, movie_id)
     existing = (
         db.query(WatchHistory)
         .filter(WatchHistory.user_id == user_id, WatchHistory.movie_id == movie_id)
@@ -97,13 +141,41 @@ def record_watch(db: Session, user_id: UUID, movie_id: UUID, playback_position_s
     if existing:
         existing.watched_at = datetime.now(timezone.utc)
         existing.playback_position_seconds = playback_position_seconds
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            if is_movie_fk_error(db, movie_id, exc):
+                raise MovieNotFoundError(movie_id) from exc
+            raise
         db.refresh(existing)
         return existing
 
-    entry = WatchHistory(user_id=user_id, movie_id=movie_id, playback_position_seconds=playback_position_seconds)
+    entry = WatchHistory(
+        user_id=user_id,
+        movie_id=movie_id,
+        playback_position_seconds=playback_position_seconds,
+    )
     db.add(entry)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if is_movie_fk_error(db, movie_id, exc):
+            raise MovieNotFoundError(movie_id) from exc
+        if is_unique_violation(exc):
+            existing = (
+                db.query(WatchHistory)
+                .filter(WatchHistory.user_id == user_id, WatchHistory.movie_id == movie_id)
+                .first()
+            )
+            if existing is not None:
+                existing.watched_at = datetime.now(timezone.utc)
+                existing.playback_position_seconds = playback_position_seconds
+                db.commit()
+                db.refresh(existing)
+                return existing
+        raise
     db.refresh(entry)
     return entry
 

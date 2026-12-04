@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from uuid import UUID
 
-from ..schemas.watch_progress import WatchProgressPayload, WatchProgressResponse
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
 from .. import database
-from ..services import history_service
-from ..routers.auth import get_current_user
+from ..core.api_errors import MOVIE_NOT_FOUND, CodedHTTPException
 from ..models.user import User
+from ..routers.auth import get_current_user
+from ..schemas.watch_progress import WatchProgressPayload, WatchProgressResponse
+from ..services import history_service
+from ..services.movie_lookup import MovieNotFoundError, ensure_movie_exists
 
 router = APIRouter(
     prefix="/api/v1/watch-progress",
@@ -26,14 +29,17 @@ def save_progress(
     except ValueError:
         raise HTTPException(status_code=422, detail="Invalid movie_id format.")
 
-    entry = history_service.save_watch_progress(
-        db=db,
-        user_id=current_user.id,
-        movie_id=movie_id,
-        current_time_seconds=payload.current_time_seconds,
-        duration_seconds=payload.duration_seconds,
-        progress_percent=payload.progress_percent,
-    )
+    try:
+        entry = history_service.save_watch_progress(
+            db=db,
+            user_id=current_user.id,
+            movie_id=movie_id,
+            current_time_seconds=payload.current_time_seconds,
+            duration_seconds=payload.duration_seconds,
+            progress_percent=payload.progress_percent,
+        )
+    except MovieNotFoundError:
+        raise CodedHTTPException(status_code=404, detail="Movie not found", code=MOVIE_NOT_FOUND)
 
     return WatchProgressResponse(
         movie_id=payload.movie_id,
@@ -51,7 +57,12 @@ def get_progress(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(database.get_db),
 ):
-    """Get saved playback position for a specific movie. Returns 0 if not watched."""
+    """Get saved playback position for a specific existing movie."""
+    try:
+        ensure_movie_exists(db, movie_id)
+    except MovieNotFoundError:
+        raise CodedHTTPException(status_code=404, detail="Movie not found", code=MOVIE_NOT_FOUND)
+
     result = history_service.get_watch_progress(db, current_user.id, movie_id)
     if not result:
         return WatchProgressResponse(

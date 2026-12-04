@@ -4,7 +4,7 @@ import os
 import uuid
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
@@ -14,7 +14,7 @@ from app.main import app
 from app.database import Base, get_db
 from app.models.user import User
 from app.models.movie import Movie
-from app.core import security
+from app.core import api_errors, security
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 
@@ -23,6 +23,13 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
+
+
+@event.listens_for(engine, "connect")
+def _enable_sqlite_fks(dbapi_conn, _record):
+    cur = dbapi_conn.cursor()
+    cur.execute("PRAGMA foreign_keys=ON")
+    cur.close()
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 client = TestClient(app)
@@ -192,3 +199,68 @@ class TestMergeEndpoint:
         )
         assert resp.status_code == 200
         assert resp.json()["merged"] == 0  # All already exist
+
+
+class TestFavoriteMovieExistenceAndAuth:
+    """P0-08: 404 for nonexistent movies, idempotency, malformed UUIDs, and guest merge tolerance."""
+
+    def test_add_remove_idempotent_and_404_for_missing_movie(self, auth_token, sample_movies):
+        headers = {"Authorization": f"Bearer {auth_token}"}
+        valid_id = sample_movies[0]
+        missing_id = str(uuid.uuid4())
+
+        # Valid add, repeat idempotent add, remove, repeat idempotent remove
+        assert client.post(f"/api/v1/favorites/{valid_id}", headers=headers).status_code == 201
+        assert client.post(f"/api/v1/favorites/{valid_id}", headers=headers).status_code == 201
+        assert client.delete(f"/api/v1/favorites/{valid_id}", headers=headers).status_code == 200
+        assert client.delete(f"/api/v1/favorites/{valid_id}", headers=headers).status_code == 200
+
+        # Nonexistent valid UUID returns 404 movie_not_found
+        r_add_404 = client.post(f"/api/v1/favorites/{missing_id}", headers=headers)
+        assert r_add_404.status_code == 404
+        assert r_add_404.json()["code"] == api_errors.MOVIE_NOT_FOUND
+
+        r_del_404 = client.delete(f"/api/v1/favorites/{missing_id}", headers=headers)
+        assert r_del_404.status_code == 404
+        assert r_del_404.json()["code"] == api_errors.MOVIE_NOT_FOUND
+
+        # Malformed UUID returns 422
+        assert client.post("/api/v1/favorites/not-a-uuid", headers=headers).status_code == 422
+        assert client.delete("/api/v1/favorites/not-a-uuid", headers=headers).status_code == 422
+
+    def test_unauth_and_suspect_stay_rejected_before_404(self, db_session):
+        missing_id = str(uuid.uuid4())
+        assert client.post(f"/api/v1/favorites/{missing_id}").status_code == 401
+        assert client.delete(f"/api/v1/favorites/{missing_id}").status_code == 401
+
+        suspect = User(
+            email="suspect-fav@example.com",
+            password_hash=security.hash_password("StrongPass1!"),
+            role="user",
+            status="suspect",
+            token_version=0,
+        )
+        db_session.add(suspect)
+        db_session.commit()
+        db_session.refresh(suspect)
+        tok = security.create_access_token({"sub": str(suspect.id), "ver": 0})
+        r = client.post(
+            f"/api/v1/favorites/{missing_id}",
+            headers={"Authorization": f"Bearer {tok}"},
+        )
+        assert r.status_code == 403
+        assert r.json()["code"] == api_errors.AUTH_ACCOUNT_SUSPECT
+
+    def test_guest_merge_skips_missing_movies_and_duplicates_while_saving_valid(
+        self, auth_token, sample_movies
+    ):
+        headers = {"Authorization": f"Bearer {auth_token}"}
+        missing_id = str(uuid.uuid4())
+        payload = [missing_id, sample_movies[0], "not-a-uuid", sample_movies[0], sample_movies[1]]
+
+        resp = client.post("/api/v1/favorites/me/merge", json={"movie_ids": payload}, headers=headers)
+        assert resp.status_code == 200
+        assert resp.json()["merged"] == 2
+
+        ids_resp = client.get("/api/v1/favorites/me/ids", headers=headers)
+        assert set(ids_resp.json()) == {sample_movies[0], sample_movies[1]}

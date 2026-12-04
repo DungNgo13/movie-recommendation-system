@@ -1,4 +1,5 @@
 import { getToken } from './authService';
+import type { RecommendationExplanation } from './recommendationService';
 
 import { API_BASE_URL } from '../config';
 
@@ -40,6 +41,7 @@ export interface RecommendationEntry {
   total_score: number;
   score_interpretation: string;
   contributing_factors: string[];
+  grounded_evidence?: RecommendationExplanation | null;
 }
 
 export interface ExplainPayload {

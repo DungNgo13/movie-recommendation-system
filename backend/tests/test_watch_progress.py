@@ -11,7 +11,7 @@ import sys
 import os
 from datetime import date
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
@@ -22,7 +22,7 @@ from app.database import Base, get_db
 from app.models.user import User
 from app.models.movie import Movie
 from app.models.watch_history import WatchHistory
-from app.core import security
+from app.core import api_errors, security
 
 # ── Test DB setup ─────────────────────────────────────────────────────────────
 
@@ -33,6 +33,13 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
+
+
+@event.listens_for(engine, "connect")
+def _enable_sqlite_fks(dbapi_conn, _record):
+    cur = dbapi_conn.cursor()
+    cur.execute("PRAGMA foreign_keys=ON")
+    cur.close()
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 client = TestClient(app)
@@ -329,3 +336,90 @@ def test_multiple_movies_ordered_by_most_recent(db_session, test_user):
     items = resp.json()
     assert items[0]["title"] == "Movie B"
     assert items[1]["title"] == "Movie A"
+
+
+# ── 6. P0-08: Movie existence, boundaries & guest history merge ──────────────
+
+
+def test_watch_progress_and_history_return_404_for_nonexistent_movie(db_session, test_user):
+    _, token = test_user
+    missing_id = uuid.uuid4()
+
+    r_post_wp = save_progress(token, missing_id, 60, 1200, 5.0)
+    assert r_post_wp.status_code == 404
+    assert r_post_wp.json()["code"] == api_errors.MOVIE_NOT_FOUND
+
+    r_get_wp = client.get(f"/api/v1/watch-progress/{missing_id}", headers=auth_headers(token))
+    assert r_get_wp.status_code == 404
+    assert r_get_wp.json()["code"] == api_errors.MOVIE_NOT_FOUND
+
+    r_post_hist = client.post(
+        f"/api/v1/history/{missing_id}",
+        json={"playback_position_seconds": 30},
+        headers=auth_headers(token),
+    )
+    assert r_post_hist.status_code == 404
+    assert r_post_hist.json()["code"] == api_errors.MOVIE_NOT_FOUND
+
+    r_get_hist = client.get(f"/api/v1/history/{missing_id}", headers=auth_headers(token))
+    assert r_get_hist.status_code == 404
+    assert r_get_hist.json()["code"] == api_errors.MOVIE_NOT_FOUND
+
+
+def test_watch_progress_boundary_validation(db_session, test_user, test_movie):
+    _, token = test_user
+
+    assert save_progress(token, test_movie.id, -1, 100, 0.0).status_code == 422
+    assert save_progress(token, test_movie.id, 10, 100, -0.1).status_code == 422
+    assert save_progress(token, test_movie.id, 10, 100, 100.1).status_code == 422
+
+    below = save_progress(token, test_movie.id, 949, 1000, 94.9)
+    assert below.status_code == 200
+    assert below.json()["is_completed"] is False
+
+    at_threshold = save_progress(token, test_movie.id, 950, 1000, 95.0)
+    assert at_threshold.status_code == 200
+    assert at_threshold.json()["is_completed"] is True
+
+
+def test_guest_history_merge_on_login_skips_missing_movie_preserves_valid(
+    db_session, test_movie
+):
+    pw = "StrongPass1!"
+    user = User(
+        email="guestmerge@example.com",
+        password_hash=security.hash_password(pw),
+        role="user",
+        status="active",
+        token_version=0,
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+
+    resp = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": user.email,
+            "password": pw,
+            "guest_history": [
+                {
+                    "movie_id": str(uuid.uuid4()),
+                    "current_time_seconds": 120,
+                    "duration_seconds": 600,
+                    "progress_percent": 20.0,
+                },
+                {
+                    "movie_id": str(test_movie.id),
+                    "current_time_seconds": 300,
+                    "duration_seconds": 600,
+                    "progress_percent": 50.0,
+                },
+            ],
+        },
+    )
+    assert resp.status_code == 200
+    rows = db_session.query(WatchHistory).filter(WatchHistory.user_id == user.id).all()
+    assert len(rows) == 1
+    assert rows[0].movie_id == test_movie.id
+    assert rows[0].playback_position_seconds == 300

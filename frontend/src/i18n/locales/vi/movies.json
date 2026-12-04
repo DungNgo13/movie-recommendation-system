@@ -34,8 +34,16 @@
     "progress": "▶ {{time}} · {{percent}}%"
   },
   "favorites": {
-    "title": "Phim yêu thích",
-    "empty": "Bạn chưa có phim yêu thích nào."
+    "title": "Phim yêu thích của tôi",
+    "empty": "Bạn chưa có phim yêu thích nào.",
+    "guestSync": "Bạn có {{count}} phim yêu thích đã lưu",
+    "guestSyncPlural": "Bạn có {{count}} phim yêu thích đã lưu",
+    "guestSyncDesc": " để đồng bộ phim yêu thích và truy cập từ mọi thiết bị.",
+    "noFavorites": "Chưa có phim yêu thích",
+    "noFavoritesGuestDesc": "Khám phá phim và nhấn biểu tượng trái tim để lưu. ",
+    "noFavoritesDesc": "Khám phá phim và lưu phim yêu thích của bạn tại đây.",
+    "add": "Thêm {{title}} vào danh sách yêu thích",
+    "remove": "Xóa {{title}} khỏi danh sách yêu thích"
   },
   "metadata": {
     "moreByDirector": "Thêm phim của {{director}}",
@@ -66,15 +74,6 @@
     "moreInfoMovie": "Xem thông tin về {{title}}",
     "backdropAlt": "Ảnh nền phim {{title}}"
   },
-  "favorites": {
-    "title": "Phim yêu thích của tôi",
-    "guestSync": "Bạn có {{count}} phim yêu thích đã lưu",
-    "guestSyncPlural": "Bạn có {{count}} phim yêu thích đã lưu",
-    "guestSyncDesc": " để đồng bộ phim yêu thích và truy cập từ mọi thiết bị.",
-    "noFavorites": "Chưa có phim yêu thích",
-    "noFavoritesGuestDesc": "Khám phá phim và nhấn biểu tượng trái tim để lưu. ",
-    "noFavoritesDesc": "Khám phá phim và lưu phim yêu thích của bạn tại đây."
-  },
   "sourceAttribution": {
     "title": "Nguồn và Giấy phép",
     "source": "Nguồn",
@@ -92,9 +91,5 @@
     "speed": "Tốc độ",
     "normal": "Bình thường",
     "auto": "Tự động"
-  },
-  "favorites": {
-    "add": "Thêm {{title}} vào danh sách yêu thích",
-    "remove": "Xóa {{title}} khỏi danh sách yêu thích"
   }
 }

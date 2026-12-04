@@ -16,11 +16,15 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sqlalchemy.orm import Session
 from uuid import UUID
 
-from .user_profile import build_user_profile, get_interaction_summary, _get_watch_records
+from .user_profile import (
+    _get_watch_records,
+    build_user_profile,
+    compute_effective_user_interactions,
+)
 from .vectorizer import get_movie_vectors, _candidate_query
 from ..favorite_service import get_user_favorite_ids
 from ..rating_service import get_user_ratings
-from .explainer import generate_reason
+from .explainer import build_cold_start_explanation, build_grounded_user_explanation
 from ...models.movie import Movie
 
 # ─── Configuration ────────────────────────────────────────────────────────────
@@ -149,13 +153,32 @@ def get_recommendations(
                 return _cold_start_fallback(db, top_n)
             if sem_movies is not None:
                 from ...schemas.movie import normalize_url
-                summary = get_interaction_summary(db, user_id)
+                _, pool_ids_sem = get_movie_vectors(db)
+                interactions = compute_effective_user_interactions(
+                    db,
+                    user_id,
+                    suppress_negative=suppress_negative,
+                    valid_movie_ids=set(pool_ids_sem) if pool_ids_sem else None,
+                )
+                all_movies = db.query(Movie).all()
+                movie_map_sem: dict[str, Movie] = {str(m.id): m for m in all_movies}
+                positive_profile_movies = [
+                    (movie_map_sem[mid], w, {})
+                    for mid, w in interactions["movie_weights"].items()
+                    if mid in movie_map_sem and w > 0
+                ]
                 top_scored_map = dict(sem_info.get("top_scored", []))
                 sem_results = []
                 for movie in sem_movies:
                     mid = str(movie.id)
                     score = float(top_scored_map.get(mid, 0.0))
                     release_year = movie.release_date.year if movie.release_date else None
+                    reason_text, explanation_obj = build_grounded_user_explanation(
+                        movie,
+                        positive_profile_movies,
+                        interactions["effective_summary"],
+                        score,
+                    )
                     sem_results.append({
                         "id": mid,
                         "title": movie.title,
@@ -163,7 +186,8 @@ def get_recommendations(
                         "poster_url": normalize_url(movie.poster_path),
                         "release_year": release_year,
                         "score": round(score, 4),
-                        "reason": generate_reason(summary, score),
+                        "reason": reason_text,
+                        "explanation": explanation_obj,
                     })
                 return sem_results
 
@@ -183,8 +207,13 @@ def get_recommendations(
     # Compute cosine similarity: user_vector vs all movie vectors
     scores = cosine_similarity(user_vector.reshape(1, -1), matrix).flatten()
 
-    # Get interaction summary for explanation
-    summary = get_interaction_summary(db, user_id)
+    # Effective positive interactions matching the user vector (for grounded explanations)
+    interactions = compute_effective_user_interactions(
+        db,
+        user_id,
+        suppress_negative=suppress_negative,
+        valid_movie_ids=set(movie_ids),
+    )
 
     # Rank movies by score (descending), excluding seen items
     scored_movies: list[tuple[str, float]] = []
@@ -224,6 +253,11 @@ def get_recommendations(
     # Pre-load all movies into a dict for fast lookup (avoids UUID/SQLite issues)
     all_movies = db.query(Movie).all()
     movie_map: dict[str, Movie] = {str(m.id): m for m in all_movies}
+    positive_profile_movies = [
+        (movie_map[mid], w, {})
+        for mid, w in interactions["movie_weights"].items()
+        if mid in movie_map and w > 0
+    ]
 
     # Fetch movie details and build response
     from ...schemas.movie import normalize_url
@@ -237,6 +271,12 @@ def get_recommendations(
         if movie.release_date:
             release_year = movie.release_date.year
 
+        reason_text, explanation_obj = build_grounded_user_explanation(
+            movie,
+            positive_profile_movies,
+            interactions["effective_summary"],
+            score,
+        )
         results.append({
             "id": str(movie.id),
             "title": movie.title,
@@ -244,7 +284,8 @@ def get_recommendations(
             "poster_url": normalize_url(movie.poster_path),
             "release_year": release_year,
             "score": round(score, 4),
-            "reason": generate_reason(summary, score),
+            "reason": reason_text,
+            "explanation": explanation_obj,
         })
 
     return results
@@ -267,6 +308,7 @@ def _cold_start_fallback(db: Session, top_n: int) -> list[dict]:
         .all()
     )
     from ...schemas.movie import normalize_url
+    reason_text, cold_explanation = build_cold_start_explanation()
     results = []
     for movie in movies:
         release_year = None
@@ -279,7 +321,8 @@ def _cold_start_fallback(db: Session, top_n: int) -> list[dict]:
             "poster_url": normalize_url(movie.poster_path),
             "release_year": release_year,
             "score": 0.0,
-            "reason": "Recently released movie — rate or favorite some movies for personalized picks!",
+            "reason": reason_text,
+            "explanation": dict(cold_explanation),
         })
     return results
 

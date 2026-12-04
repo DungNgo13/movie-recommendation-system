@@ -1,0 +1,169 @@
+{
+  "phase": "FIN-04C",
+  "title": "Functional Correctness, Localization & Grounded Recommendation Explanations",
+  "date": "2026-12-04",
+  "preflight_commit": "f22404e4ce49183f1a653e69a681a226b2b0ff1c",
+  "observed_head_commit": "f22404e4ce49183f1a653e69a681a226b2b0ff1c",
+  "tec_run_id": "tec-20261204-034432-f22404e",
+  "verdict": "LOCAL_PASS",
+  "product_readiness": "PARTIAL",
+  "supervisor_approval": "PENDING",
+  "official_source_verification": "BLOCKED_SOURCE_ACCESS",
+  "alembic_head": "c9f1d4e8a723",
+  "new_migrations_added": 0,
+  "items": {
+    "P0-03": {
+      "name": "Duplicate Localization Keys & EN/VI Favorites UI",
+      "defect_ref": "DEF-03",
+      "local_implementation": "COMPLETE",
+      "local_verification": "PASS",
+      "postgresql_verification": "NOT_APPLICABLE",
+      "deployment_verification": "STATIC_BUNDLE_BUILT",
+      "verdict": "PASS"
+    },
+    "P0-08": {
+      "name": "Movie Existence Validation (404) & Guest Merge Tolerance",
+      "defect_ref": "DEF-07",
+      "local_implementation": "COMPLETE",
+      "local_verification": "PASS",
+      "local_targeted_tests_passed": 36,
+      "sqlite_foreign_keys_pragama_en": true,
+      "postgresql_verification": "BLOCKED_POSTGRES_TEST_ENVIRONMENT",
+      "deployment_verification": "UNVERIFIED_LINUX_VPS",
+      "verdict": "LOCAL_PASS"
+    },
+    "P0-11": {
+      "name": "Grounded User & Admin Recommendation Explanations",
+      "defect_ref": "DEF-11 / DEC-07",
+      "local_implementation": "COMPLETE",
+      "local_verification": "PASS",
+      "recsys_suite_passed": 79,
+      "ranking_invariance": "VERIFIED_BIT_FOR_BIT",
+      "postgresql_verification": "NOT_APPLICABLE_LOCAL_SQLITE_VERIFIED",
+      "verdict": "PASS"
+    }
+  },
+  "explanation_grounding_metrics": {
+    "total_claims": 14,
+    "verified_claims": 14,
+    "accuracy_pct": 100.0,
+    "overlap_payloads": 4,
+    "fallback_payloads": 2,
+    "overlap_coverage_pct": 66.7
+  },
+  "regression": {
+    "backend_pytest": {
+      "collected": 638,
+      "passed": 636,
+      "failed": 0,
+      "skipped": 2,
+      "duration_seconds": 55.76
+    },
+    "frontend_vitest": {
+      "files": 28,
+      "passed": 435,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 6.84
+    },
+    "frontend_eslint_exit": 0,
+    "frontend_tsc_exit": 0,
+    "frontend_build_exit": 0,
+    "frontend_build_duration_ms": 329,
+    "tec_doctor_exit": 0,
+    "tec_all_safe_exit": 0,
+    "tec_self_tests": {
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 0.51
+    },
+    "combined": {
+      "collected": 1124,
+      "passed": 1122,
+      "failed": 0,
+      "skipped": 2
+    },
+    "delta_vs_fin04b": {
+      "backend_passed": 18,
+      "frontend_passed": 10,
+      "tec_passed": 0,
+      "combined_passed": 28
+    }
+  },
+  "guards": {
+    "migrations_modified": 0,
+    "fin01_files_modified": 0,
+    "fin04a_files_modified": 0,
+    "fin04b_files_modified": 0,
+    "live_external_writes": 0,
+    "production_db_access": 0,
+    "all_9_migrations_sha256_verified": {
+      "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab979de5917b170257cf722fe691c76904750b5dc823664648f",
+      "87079e588ea0_add_cascade_deletes_and_indexes.py": "0afb626ba48239a9fffa6a1ac70511c3d4374180aefc22e29b7b177de28d55d3",
+      "a1e5c7b9d3f2_add_upload_session_cleanup_tracking.py": "275fe57cba3d91407c7a1e335677237c90a872a88a9065d83371fb3747c1bf03",
+      "b8a4e2c1d905_add_metadata_enrichment_staging.py": "fa4fd3d02accc2ded2bdea16bdd1be79b4bfcb6c9d65b371c56aeb90dd94175c",
+      "c3a1f7e9d042_add_source_license_fields.py": "21f17bd79c8d2d134c088e9263320c6c225ff0bafa2a673f4153e01a89c97e69",
+      "c9f1d4e8a723_add_auth_security_controls.py": "8fbf50b849b516dfbc44789e4502b792db7b9d520155d55c20dc9c08f79338ef",
+      "d4b2e8f1a053_create_movie_assets_table.py": "daa404c8f8e0da67ddebad32d27b8e0285ccbd958ae15a39f6fd99fa4294fb1d",
+      "e5f3a1b2c7d8_add_vietnamese_display_metadata.py": "385976505838a6cae775e053657cb8d8d64d6fbcee873f54d39cf36c7403019c",
+      "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b7"
+    }
+  },
+  "newly_discovered_defects": [
+    {
+      "id": "DEF-TEST-ISOLATION-01",
+      "severity": "Low (Test Hygiene)",
+      "location": "backend/tests/test_movies.py",
+      "description": "test_movies.py overrides app.dependency_overrides[get_current_admin_user] across multiple tests without removing that override in fixture teardown, bypassing admin auth checks for subsequent test modules.",
+      "fin04c_mitigation": "backend/tests/test_recommendation_explanations.py snapshots, clears, and restores app.dependency_overrides in its db fixture without modifying unrelated test_movies.py."
+    }
+  ],
+  "blockers_remaining": [
+    "BLOCKED_POSTGRES_TEST_ENVIRONMENT: P0-02 bootstrap, P0-06 concurrent confirmation, and P0-08 live PostgreSQL FK/concurrency tests remain unexecuted on local Windows host (targeted for FIN-06A).",
+    "UNVERIFIED_LINUX_VPS: Ubuntu CI/VPS runtime, multi-worker Nginx rate limiting, and staging deployment checks remain for FIN-06A.",
+    "Remaining P0 product deliverables: P0-10 (HlsPlayer tests + local FFmpeg/browser playback) and P0-12 (live R2 E2E) targeted for FIN-04D."
+  ],
+  "changed_files": {
+    "modified": [
+      "backend/app/routers/favorites.py",
+      "backend/app/routers/history.py",
+      "backend/app/routers/ratings.py",
+      "backend/app/routers/watch_progress.py",
+      "backend/app/schemas/recommendation.py",
+      "backend/app/services/auth_service.py",
+      "backend/app/services/favorite_service.py",
+      "backend/app/services/history_service.py",
+      "backend/app/services/rating_service.py",
+      "backend/app/services/recommendation/engine.py",
+      "backend/app/services/recommendation/explainer.py",
+      "backend/app/services/recommendation/explainer_admin.py",
+      "backend/app/services/recommendation/user_profile.py",
+      "backend/tests/test_favorites.py",
+      "backend/tests/test_watch_progress.py",
+      "frontend/src/components/RecommendationCard.tsx",
+      "frontend/src/i18n/locales/en/movies.json",
+      "frontend/src/i18n/locales/en/recommendation.json",
+      "frontend/src/i18n/locales/vi/movies.json",
+      "frontend/src/i18n/locales/vi/recommendation.json",
+      "frontend/src/services/recommendationService.ts",
+      "frontend/src/services/recsysService.ts",
+      "frontend/src/utils/recommendationReason.ts"
+    ],
+    "added": [
+      "backend/app/services/movie_lookup.py",
+      "backend/tests/test_ratings.py",
+      "backend/tests/test_recommendation_explanations.py",
+      "frontend/src/i18n/locales.integrity.test.ts",
+      "frontend/src/pages/FavoritesPage.test.tsx",
+      "frontend/src/utils/recommendationReason.test.ts"
+    ]
+  },
+  "documentation_working_tree": [
+    "docs/finalization/FIN-02/FINALIZATION_MASTER_BACKLOG.md",
+    "docs/finalization/FIN-04/FIN-04C/FIN04C_EXECUTIVE_SUMMARY.md",
+    "docs/finalization/FIN-04/FIN-04C/FUNCTIONAL_CORRECTNESS_VERIFICATION.md",
+    "docs/finalization/FIN-04/FIN-04C/RECOMMENDATION_EXPLANATION_VERIFICATION.md",
+    "docs/finalization/FIN-04/FIN-04C/fin04c_summary.json"
+  ]
+}

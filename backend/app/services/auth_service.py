@@ -469,6 +469,7 @@ def merge_guest_history(
     Non-fatal: individual entry failures are skipped so login always succeeds.
     """
     from ..services.history_service import save_watch_progress
+    from ..services.movie_lookup import MovieNotFoundError
 
     merged = 0
     for entry in guest_history:
@@ -483,7 +484,10 @@ def merge_guest_history(
                 progress_percent=entry.progress_percent,
             )
             merged += 1
+        except (ValueError, MovieNotFoundError):
+            continue
         except Exception:
-            # Skip invalid entries — don't block login
+            # Roll back failed session state so remaining valid entries can still merge
+            db.rollback()
             continue
     return merged

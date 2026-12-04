@@ -2,6 +2,22 @@ import { getToken } from './authService';
 
 import { API_BASE_URL } from '../config';
 
+export interface RecommendationExplanation {
+  explanation_type:
+    | 'grounded_metadata_overlap'
+    | 'profile_similarity_only'
+    | 'cold_start_recent';
+  is_cold_start: boolean;
+  dominant_signal?: 'rating' | 'favorite' | 'watch' | null;
+  matched_genres?: string[];
+  matched_directors?: string[];
+  matched_cast?: string[];
+  matched_keywords?: string[];
+  reference_movies?: string[];
+  reference_movies_vi?: string[];
+  note?: string;
+}
+
 export interface RecommendedMovie {
   id: string;
   title: string;
@@ -10,6 +26,7 @@ export interface RecommendedMovie {
   release_year: number | null;
   score: number;
   reason: string;
+  explanation?: RecommendationExplanation | null;
 }
 
 /**

@@ -3,11 +3,17 @@ from sqlalchemy.orm import Session
 from uuid import UUID
 from typing import List
 
-from ..schemas.favorite import FavoriteMovieSchema, FavoriteResponseSchema, GuestFavoriteMergeSchema
 from .. import database
-from ..services import favorite_service
-from ..routers.auth import get_current_user
+from ..core.api_errors import MOVIE_NOT_FOUND, CodedHTTPException
 from ..models.user import User
+from ..routers.auth import get_current_user
+from ..schemas.favorite import (
+    FavoriteMovieSchema,
+    FavoriteResponseSchema,
+    GuestFavoriteMergeSchema,
+)
+from ..services import favorite_service
+from ..services.movie_lookup import MovieNotFoundError
 
 router = APIRouter(
     prefix="/api/v1/favorites",
@@ -53,7 +59,10 @@ def add_favorite(
     db: Session = Depends(database.get_db),
 ):
     """Add a movie to favorites."""
-    favorite_service.add_favorite(db, current_user.id, movie_id)
+    try:
+        favorite_service.add_favorite(db, current_user.id, movie_id)
+    except MovieNotFoundError:
+        raise CodedHTTPException(status_code=404, detail="Movie not found", code=MOVIE_NOT_FOUND)
     return {"movie_id": str(movie_id), "favorited": True}
 
 
@@ -64,6 +73,9 @@ def remove_favorite(
     db: Session = Depends(database.get_db),
 ):
     """Remove a movie from favorites."""
-    favorite_service.remove_favorite(db, current_user.id, movie_id)
+    try:
+        favorite_service.remove_favorite(db, current_user.id, movie_id)
+    except MovieNotFoundError:
+        raise CodedHTTPException(status_code=404, detail="Movie not found", code=MOVIE_NOT_FOUND)
     return {"movie_id": str(movie_id), "favorited": False}
 

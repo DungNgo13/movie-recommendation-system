@@ -1,7 +1,16 @@
-from sqlalchemy.orm import Session
 from uuid import UUID
-from ..models.user_favorite import UserFavorite
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
 from ..models.movie import Movie
+from ..models.user_favorite import UserFavorite
+from .movie_lookup import (
+    MovieNotFoundError,
+    ensure_movie_exists,
+    is_movie_fk_error,
+    is_unique_violation,
+)
 
 
 def get_user_favorites(db: Session, user_id: UUID) -> list[dict]:
@@ -13,11 +22,10 @@ def get_user_favorites(db: Session, user_id: UUID) -> list[dict]:
         .all()
     )
     from ..schemas.movie import normalize_url
+
     results_list = []
     for movie in favorites:
-        release_year = None
-        if movie.release_date:
-            release_year = movie.release_date.year
+        release_year = movie.release_date.year if movie.release_date else None
         results_list.append({
             "id": movie.id,
             "title": movie.title,
@@ -38,7 +46,13 @@ def get_user_favorite_ids(db: Session, user_id: UUID) -> list[str]:
 
 
 def add_favorite(db: Session, user_id: UUID, movie_id: UUID) -> bool:
-    """Add a movie to favorites. Returns True if added, False if already exists."""
+    """
+    Add a movie to favorites after validating movie existence.
+    Returns True if added, False if already exists.
+    Raises MovieNotFoundError if the movie does not exist.
+    """
+    ensure_movie_exists(db, movie_id)
+
     existing = (
         db.query(UserFavorite)
         .filter(UserFavorite.user_id == user_id, UserFavorite.movie_id == movie_id)
@@ -49,18 +63,31 @@ def add_favorite(db: Session, user_id: UUID, movie_id: UUID) -> bool:
 
     fav = UserFavorite(user_id=user_id, movie_id=movie_id)
     db.add(fav)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if is_movie_fk_error(db, movie_id, exc):
+            raise MovieNotFoundError(movie_id) from exc
+        if is_unique_violation(exc):
+            return False
+        raise
     return True
 
 
 def remove_favorite(db: Session, user_id: UUID, movie_id: UUID) -> bool:
-    """Remove a movie from favorites. Returns True if removed, False if not found."""
+    """
+    Remove a movie from favorites.
+    Returns True if removed, False if movie exists but was not favorited.
+    Raises MovieNotFoundError if the movie does not exist.
+    """
     fav = (
         db.query(UserFavorite)
         .filter(UserFavorite.user_id == user_id, UserFavorite.movie_id == movie_id)
         .first()
     )
     if not fav:
+        ensure_movie_exists(db, movie_id)
         return False
 
     db.delete(fav)
@@ -71,20 +98,28 @@ def remove_favorite(db: Session, user_id: UUID, movie_id: UUID) -> bool:
 def merge_guest_favorites(db: Session, user_id: UUID, movie_ids: list[str]) -> int:
     """
     Merge guest favorite movie IDs into the authenticated user's favorites.
-    Skips already-favorited movies and invalid UUIDs.
-    Returns the number of newly added favorites.
-    Non-fatal: individual failures are skipped so login always succeeds.
+    Deduplicates inputs, safely skips invalid UUIDs and missing/deleted movies,
+    and returns the number of newly added favorites.
     """
     import uuid as _uuid
 
     merged = 0
+    seen: set[_uuid.UUID] = set()
     for mid in movie_ids:
         try:
             movie_id = _uuid.UUID(mid)
+        except (ValueError, TypeError):
+            continue
+        if movie_id in seen:
+            continue
+        seen.add(movie_id)
+
+        try:
             if add_favorite(db, user_id, movie_id):
                 merged += 1
-        except (ValueError, Exception):
-            # Skip invalid UUIDs or DB errors — don't block the merge
+        except MovieNotFoundError:
+            continue
+        except Exception:
+            db.rollback()
             continue
     return merged
-

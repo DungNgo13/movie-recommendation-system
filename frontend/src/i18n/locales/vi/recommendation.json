@@ -11,7 +11,15 @@
     "history_good": "Tương tự các phim bạn đã xem · Phù hợp cao",
     "history_might_like": "Tương tự các phim bạn đã xem · Bạn có thể thích",
     "default": "Gợi ý dành cho bạn",
-    "fallback": "Phim phổ biến — hãy đánh giá hoặc yêu thích để nhận gợi ý cá nhân hóa!"
+    "fallback": "Phim phổ biến — hãy đánh giá hoặc yêu thích để nhận gợi ý cá nhân hóa!",
+    "cold_start": "Phim mới phát hành — hãy đánh giá hoặc yêu thích để nhận gợi ý cá nhân hóa!"
+  },
+  "grounded": {
+    "sharedGenres": "Cùng thể loại: {{items}}",
+    "sharedDirector": "Cùng đạo diễn: {{director}}",
+    "sharedCast": "Cùng diễn viên: {{items}}",
+    "sharedKeywords": "Cùng chủ đề: {{items}}",
+    "similarTo": "Từ phim {{movie}}"
   },
   "new_for_you": "Mới dành cho bạn",
   "match": "Phù hợp {{percent}}%"

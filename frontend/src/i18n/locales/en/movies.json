@@ -35,7 +35,15 @@
   },
   "favorites": {
     "title": "My Favorites",
-    "empty": "You have no favorite movies yet."
+    "empty": "You have no favorite movies yet.",
+    "guestSync": "You have {{count}} favorite saved locally",
+    "guestSyncPlural": "You have {{count}} favorites saved locally",
+    "guestSyncDesc": " to sync your favorites and access them from any device.",
+    "noFavorites": "No favorites yet",
+    "noFavoritesGuestDesc": "Browse movies and tap the heart icon to save your favorites. ",
+    "noFavoritesDesc": "Browse movies and save your favorites here.",
+    "add": "Add {{title}} to favorites",
+    "remove": "Remove {{title}} from favorites"
   },
   "metadata": {
     "moreByDirector": "More movies by {{director}}",
@@ -66,15 +74,6 @@
     "moreInfoMovie": "More info about {{title}}",
     "backdropAlt": "{{title}} featured backdrop"
   },
-  "favorites": {
-    "title": "My Favorites",
-    "guestSync": "You have {{count}} favorite saved locally",
-    "guestSyncPlural": "You have {{count}} favorites saved locally",
-    "guestSyncDesc": " to sync your favorites and access them from any device.",
-    "noFavorites": "No favorites yet",
-    "noFavoritesGuestDesc": "Browse movies and tap the heart icon to save your favorites. ",
-    "noFavoritesDesc": "Browse movies and save your favorites here."
-  },
   "sourceAttribution": {
     "title": "Source and License",
     "source": "Source",
@@ -92,9 +91,5 @@
     "speed": "Speed",
     "normal": "Normal",
     "auto": "Auto"
-  },
-  "favorites": {
-    "add": "Add {{title}} to favorites",
-    "remove": "Remove {{title}} from favorites"
   }
 }

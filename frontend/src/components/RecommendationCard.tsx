@@ -16,7 +16,10 @@ interface RecommendationCardProps {
 
 /** True when this recommendation came from the cold-start fallback. */
 const isColdStart = (movie: RecommendedMovie): boolean =>
-  movie.score === 0 || (movie.reason ?? '').toLowerCase().includes('popular movie');
+  Boolean(movie.explanation?.is_cold_start) ||
+  movie.score === 0 ||
+  (movie.reason ?? '').toLowerCase().includes('popular movie') ||
+  (movie.reason ?? '').toLowerCase().includes('recently released');
 
 const RecommendationCard: React.FC<RecommendationCardProps> = ({
   movie,
@@ -24,9 +27,14 @@ const RecommendationCard: React.FC<RecommendationCardProps> = ({
   onToggleFavorite,
   favoriteLoading = false,
 }) => {
-  const { t, i18n } = useTranslation(['recommendation']);
+  const { t, i18n } = useTranslation(['recommendation', 'movies']);
   const localizedTitle = getLocalizedTitle(movie, i18n.language as AppLanguage);
-  const localizedReason = getLocalizedRecommendationReason(movie.reason, t);
+  const localizedReason = getLocalizedRecommendationReason(
+    movie.reason,
+    t,
+    movie.explanation,
+    i18n.language,
+  );
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
