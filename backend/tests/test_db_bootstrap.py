@@ -364,17 +364,17 @@ def test_postgresql_pre_1780_ddl_compiles_cleanly():
 def test_fresh_isolated_postgresql_bootstrap():
     """
     Runs ONLY when an explicitly authorized disposable test PostgreSQL URL
-    is provided via ``MOVSUG_TEST_POSTGRES_URL`` (database name must contain
-    'test' to prevent touching production/non-test instances).
+    is provided via ``TEST_POSTGRES_URL`` or ``MOVSUG_TEST_POSTGRES_URL``
+    (database name must contain 'test' and differ from ``DATABASE_URL``).
+    When ``REQUIRE_POSTGRES_TESTS=1`` is set, missing config fails instead of skipping.
     """
-    pg_url = os.getenv("MOVSUG_TEST_POSTGRES_URL", "").strip()
-    if not pg_url:
-        pytest.skip("BLOCKED_POSTGRES_TEST_ENVIRONMENT: MOVSUG_TEST_POSTGRES_URL not set")
-
-    assert pg_url.startswith("postgresql"), "MOVSUG_TEST_POSTGRES_URL must be PostgreSQL"
-    assert "test" in pg_url.rsplit("/", 1)[-1].lower(), (
-        "Safety guard: PostgreSQL test database name must contain 'test'"
+    from tests.test_postgres_integration import (
+        reset_postgres_public_schema,
+        resolve_test_postgres_url,
     )
+
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
 
     report = bootstrap_database(pg_url)
     assert report.dialect == "postgresql"
