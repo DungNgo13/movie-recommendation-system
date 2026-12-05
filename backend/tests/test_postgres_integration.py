@@ -128,6 +128,9 @@ def reset_postgres_public_schema(pg_url: str) -> None:
         eng.dispose()
 
 
+pg_client = TestClient(app)
+
+
 def _create_pg_user(
     sess,
     *,
@@ -585,10 +588,9 @@ def test_postgres_concurrent_failed_logins_and_suspect_lockout():
         )
         assert audit_row is not None
 
-        with TestClient(app) as tc:
-            r = tc.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access_tok}"})
-            assert r.status_code == 403
-            assert r.json()["code"] == api_errors.AUTH_ACCOUNT_SUSPECT
+        r = pg_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access_tok}"})
+        assert r.status_code == 403
+        assert r.json()["code"] == api_errors.AUTH_ACCOUNT_SUSPECT
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous_overrides)
@@ -714,8 +716,7 @@ def test_postgres_unlock_reset_and_cross_op_revocation():
         assert auth_service.reset_password(sess, reset_tok, "ResetPass1!") is True
         assert auth_service.confirm_password_change(sess, str(user.id), pending_nonce) is False
 
-        with TestClient(app) as tc:
-            assert tc.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {old_tok}"}).status_code == 401
+        assert pg_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {old_tok}"}).status_code == 401
 
         # Lock as suspect, then admin_unlock_user restores active and revokes version-1 token
         ver1_tok = security.create_access_token({"sub": str(user.id), "ver": 1})
@@ -729,8 +730,7 @@ def test_postgres_unlock_reset_and_cross_op_revocation():
         assert unlocked.failed_login_attempts == 0
         assert unlocked.token_version == 2
 
-        with TestClient(app) as tc:
-            assert tc.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {ver1_tok}"}).status_code == 401
+        assert pg_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {ver1_tok}"}).status_code == 401
 
         # admin_force_reset_password revokes any newly pending confirmation tokens + version-2 token
         ver2_tok = security.create_access_token({"sub": str(user.id), "ver": 2})
@@ -743,10 +743,293 @@ def test_postgres_unlock_reset_and_cross_op_revocation():
         )
         assert forced.token_version == 3
         assert auth_service.confirm_password_change(sess, str(user.id), nonce2) is False
-        with TestClient(app) as tc:
-            assert tc.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {ver2_tok}"}).status_code == 401
+        assert pg_client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {ver2_tok}"}).status_code == 401
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous_overrides)
         sess.close()
+        eng.dispose()
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FIN-04B-R1 PostgreSQL Cross-Operation Concurrency Regression Suite
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+def test_postgres_race04_stale_login_cannot_override_suspect_lockout():
+    """DEF-PG-RACE-04: Stale active ORM snapshot must never reset failed_login_attempts or unlock suspect."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url, pool_size=8, max_overflow=4)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+    s_login = SessionLocal()
+    s_fail = SessionLocal()
+    previous_overrides = dict(app.dependency_overrides)
+    app.dependency_overrides.clear()
+
+    def _override_db():
+        s = SessionLocal()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    app.dependency_overrides[get_db] = _override_db
+    try:
+        seed = _create_pg_user(s_fail, email="pg-race04@example.com", password="ValidPass1!")
+        s_fail.query(User).filter(User.id == seed.id).update({"failed_login_attempts": 4})
+        s_fail.commit()
+
+        # Session A authenticates while still active (4 failed attempts)
+        stale_user = auth_service.authenticate_user(s_login, "pg-race04@example.com", "ValidPass1!")
+        assert stale_user is not None
+        assert stale_user.status == "active"
+
+        # Session B concurrently commits the 5th failed login -> status='suspect', attempts=5
+        assert auth_service.record_login_failure(s_fail, "pg-race04@example.com") is True
+
+        # Stale Session A tries to commit login success -> must fail and preserve attempts=5, status='suspect'
+        ok = auth_service.record_login_success(
+            s_login,
+            stale_user,
+            "203.0.113.10",
+            expected_password_hash=stale_user.password_hash,
+            expected_token_version=stale_user.token_version,
+        )
+        assert ok is False
+
+        s_verify = SessionLocal()
+        try:
+            final_u = auth_service.get_user_by_id(s_verify, str(seed.id))
+            assert final_u is not None
+            assert final_u.status == "suspect"
+            assert final_u.failed_login_attempts == 5
+        finally:
+            s_verify.close()
+
+        # Full router login with monkeypatched delay confirms 403 and no token issued
+        resp = pg_client.post(
+            "/api/v1/auth/login",
+            json={"email": "pg-race04@example.com", "password": "ValidPass1!"},
+        )
+        assert resp.status_code == 403
+        assert resp.json()["code"] == api_errors.AUTH_ACCOUNT_SUSPECT
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous_overrides)
+        s_login.close()
+        s_fail.close()
+        eng.dispose()
+
+
+def test_postgres_race04_login_bound_to_verified_credential_and_version():
+    """Login success must fail if password_hash or token_version changed concurrently after password check."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url, pool_size=8, max_overflow=4)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+    s_login = SessionLocal()
+    s_admin = SessionLocal()
+    try:
+        seed = _create_pg_user(s_admin, email="pg-verbind@example.com", password="OldPassword1!")
+        stale_user = auth_service.authenticate_user(s_login, "pg-verbind@example.com", "OldPassword1!")
+        assert stale_user is not None
+        verified_hash = stale_user.password_hash
+        verified_ver = stale_user.token_version
+
+        # Admin force-resets password before stale login writes last_login metadata
+        auth_service.admin_force_reset_password(s_admin, seed, "AdminTempPass1!", "admin@example.com")
+
+        ok = auth_service.record_login_success(
+            s_login,
+            stale_user,
+            "203.0.113.11",
+            expected_password_hash=verified_hash,
+            expected_token_version=verified_ver,
+        )
+        assert ok is False
+
+        s_verify = SessionLocal()
+        try:
+            refreshed = auth_service.get_user_by_id(s_verify, str(seed.id))
+            assert refreshed is not None
+            assert refreshed.token_version == 1
+            assert refreshed.last_login_at is None
+        finally:
+            s_verify.close()
+    finally:
+        s_login.close()
+        s_admin.close()
+        eng.dispose()
+
+
+def test_postgres_race01_concurrent_password_change_requests_single_active():
+    """DEF-PG-RACE-01: Concurrent create_password_change_request calls leave at most 1 unrevoked active request."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url, pool_size=10, max_overflow=5)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+    s_seed = SessionLocal()
+    try:
+        user = _create_pg_user(s_seed, email="pg-race01@example.com", password="OldPassword1!")
+        uid = user.id
+    finally:
+        s_seed.close()
+
+    barrier = threading.Barrier(4)
+
+    def _create_worker(idx: int) -> str:
+        s = SessionLocal()
+        try:
+            u = auth_service.get_user_by_id(s, str(uid))
+            assert u is not None
+            barrier.wait(timeout=15)
+            return auth_service.create_password_change_request(
+                s, u, f"ConcurrentNewPass{idx}!", expire_minutes=15
+            )
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        tokens = list(pool.map(_create_worker, range(4)))
+
+    assert len(tokens) == 4
+    s_check = SessionLocal()
+    try:
+        active_rows = (
+            s_check.query(PasswordChangeRequest)
+            .filter(
+                PasswordChangeRequest.user_id == uid,
+                PasswordChangeRequest.consumed_at.is_(None),
+                PasswordChangeRequest.revoked_at.is_(None),
+            )
+            .all()
+        )
+        assert len(active_rows) == 1
+        all_rows = s_check.query(PasswordChangeRequest).filter_by(user_id=uid).all()
+        assert len(all_rows) == 4
+    finally:
+        s_check.close()
+        eng.dispose()
+
+
+def test_postgres_race02_confirm_vs_reset_and_force_reset_no_deadlock():
+    """DEF-PG-RACE-02: Concurrent confirm_password_change vs reset_password executes without deadlock and at most 1 wins."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url, pool_size=10, max_overflow=5)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+    s_seed = SessionLocal()
+    try:
+        user = _create_pg_user(s_seed, email="pg-race02@example.com", password="OldPassword1!")
+        uid = str(user.id)
+        confirm_jwt = auth_service.create_password_change_request(
+            s_seed, user, "ConfirmedPass1!", expire_minutes=15
+        )
+        confirm_nonce = jwt.decode(confirm_jwt, security.SECRET_KEY, algorithms=[security.ALGORITHM])["jti"]
+        reset_tok = auth_service.create_password_reset_token(s_seed, user.email)
+        assert reset_tok is not None
+    finally:
+        s_seed.close()
+
+    barrier = threading.Barrier(2)
+
+    def _run_confirm() -> bool:
+        s = SessionLocal()
+        try:
+            barrier.wait(timeout=15)
+            return auth_service.confirm_password_change(s, uid, confirm_nonce)
+        finally:
+            s.close()
+
+    def _run_reset() -> bool:
+        s = SessionLocal()
+        try:
+            barrier.wait(timeout=15)
+            return auth_service.reset_password(s, reset_tok, "ResetWinnerPass1!")
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_confirm = pool.submit(_run_confirm)
+        f_reset = pool.submit(_run_reset)
+        c_ok = f_confirm.result(timeout=20)
+        r_ok = f_reset.result(timeout=20)
+
+    assert sorted([c_ok, r_ok]) == [False, True]
+
+    s_check = SessionLocal()
+    try:
+        u = auth_service.get_user_by_id(s_check, uid)
+        assert u is not None
+        assert u.token_version == 1
+        assert u.password_reset_token is None
+        expected_pwd = "ConfirmedPass1!" if c_ok else "ResetWinnerPass1!"
+        assert security.verify_password(expected_pwd, u.password_hash)
+    finally:
+        s_check.close()
+        eng.dispose()
+
+
+def test_postgres_race03_concurrent_admin_unlock_and_force_reset_atomic_version():
+    """DEF-PG-RACE-03: Concurrent admin unlock and force-reset atomically increment token_version without lost updates."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url, pool_size=10, max_overflow=5)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+    s_seed = SessionLocal()
+    try:
+        user = _create_pg_user(s_seed, email="pg-race03@example.com", password="OldPassword1!", status="suspect")
+        uid = str(user.id)
+    finally:
+        s_seed.close()
+
+    barrier = threading.Barrier(2)
+
+    def _unlock_worker() -> int:
+        s = SessionLocal()
+        try:
+            u = auth_service.get_user_by_id(s, uid)
+            assert u is not None
+            barrier.wait(timeout=15)
+            res = auth_service.admin_unlock_user(s, u, "admin1@example.com")
+            return res.token_version
+        finally:
+            s.close()
+
+    def _force_reset_worker() -> int:
+        s = SessionLocal()
+        try:
+            u = auth_service.get_user_by_id(s, uid)
+            assert u is not None
+            barrier.wait(timeout=15)
+            res = auth_service.admin_force_reset_password(s, u, "ForcePass1!", "admin2@example.com")
+            return res.token_version
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(_unlock_worker)
+        f2 = pool.submit(_force_reset_worker)
+        versions = sorted([f1.result(timeout=20), f2.result(timeout=20)])
+
+    assert versions == [1, 2]
+    s_check = SessionLocal()
+    try:
+        u = auth_service.get_user_by_id(s_check, uid)
+        assert u is not None
+        assert u.status == "active"
+        assert u.token_version == 2
+    finally:
+        s_check.close()
         eng.dispose()

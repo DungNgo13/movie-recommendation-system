@@ -819,3 +819,83 @@ def test_p006_concurrent_confirmations_postgresql():
             verify_sess.close()
     finally:
         pg_eng.dispose()
+
+
+def test_p004_stale_login_cannot_override_concurrent_suspect_lockout(
+    file_session_factory,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """DEF-PG-RACE-04: Router/service must block stale login if concurrent 5th failure locked the account."""
+    sess = file_session_factory()
+    user = _create_user(sess, email="race04-sqlite@example.com", password="ValidPassword1!")
+    user.failed_login_attempts = 4
+    sess.commit()
+    sess.close()
+
+    original_auth = auth_service.authenticate_user
+
+    def _authenticate_then_concurrent_lock(db: Session, email: str, password: str):
+        authenticated = original_auth(db, email, password)
+        if authenticated is not None:
+            # Separate DB session commits the 5th failed login while Worker A holds stale ORM state.
+            other_sess = file_session_factory()
+            try:
+                assert auth_service.record_login_failure(other_sess, email) is True
+            finally:
+                other_sess.close()
+        return authenticated
+
+    monkeypatch.setattr("app.routers.auth.auth_service.authenticate_user", _authenticate_then_concurrent_lock)
+
+    r = client.post(
+        "/api/v1/auth/login",
+        json={"email": "race04-sqlite@example.com", "password": "ValidPassword1!"},
+    )
+    assert r.status_code == 403
+    assert r.json()["code"] == api_errors.AUTH_ACCOUNT_SUSPECT
+    assert "access_token" not in r.json()
+
+    check_sess = file_session_factory()
+    try:
+        refreshed = auth_service.get_user_by_email(check_sess, "race04-sqlite@example.com")
+        assert refreshed is not None
+        assert refreshed.status == "suspect"
+        assert refreshed.failed_login_attempts == 5
+    finally:
+        check_sess.close()
+
+
+def test_p004_stale_login_rejected_if_credential_or_version_changed_concurrently(
+    file_session_factory,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Login must abort cleanly without issuing stale-version JWT if password/token_version changed."""
+    sess = file_session_factory()
+    _create_user(sess, email="race04-ver@example.com", password="ValidPassword1!")
+    sess.close()
+
+    original_auth = auth_service.authenticate_user
+
+    def _authenticate_then_admin_reset(db: Session, email: str, password: str):
+        authenticated = original_auth(db, email, password)
+        if authenticated is not None:
+            other_sess = file_session_factory()
+            try:
+                target = auth_service.get_user_by_email(other_sess, email)
+                assert target is not None
+                auth_service.admin_force_reset_password(
+                    other_sess, target, "NewAdminPass1!", "admin@example.com"
+                )
+            finally:
+                other_sess.close()
+        return authenticated
+
+    monkeypatch.setattr("app.routers.auth.auth_service.authenticate_user", _authenticate_then_admin_reset)
+
+    r = client.post(
+        "/api/v1/auth/login",
+        json={"email": "race04-ver@example.com", "password": "ValidPassword1!"},
+    )
+    assert r.status_code == 401
+    assert r.json()["code"] == api_errors.AUTH_INVALID_CREDENTIALS
+    assert "access_token" not in r.json()

@@ -169,6 +169,23 @@ jobs:
             > ci-artifacts/pg-init-db-report.json
           cat ci-artifacts/pg-init-db-report.json
 
+      - name: Run PostgreSQL Alembic upgrade/downgrade cycle validator
+        shell: bash
+        run: |
+          set -o pipefail
+          backend/.venv/bin/python -c '
+          import os
+          from sqlalchemy import create_engine, text
+          eng = create_engine(os.environ["TEST_POSTGRES_URL"])
+          with eng.begin() as conn:
+              conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+              conn.execute(text("CREATE SCHEMA public"))
+          eng.dispose()
+          '
+          backend/.venv/bin/python backend/scripts/validate_migration_pg.py \
+            --url "$TEST_POSTGRES_URL" \
+            --confirm-disposable 2>&1 | tee ci-artifacts/pg-validate-migration.log
+
       - name: Run mandatory PostgreSQL migration, FK and auth concurrency tests
         run: |
           backend/.venv/bin/python -m pytest \

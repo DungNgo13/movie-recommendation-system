@@ -65,3 +65,14 @@ def test_revision_chain_single_head_and_continuous(validator):
     assert chain[4] == validator.PREVIOUS_REVISION
     assert chain[-1] == "1780d0eefc59"
     assert len(chain) == len(set(chain))
+
+
+def test_validator_head_alignment_logic(validator, capsys):
+    """DEF-PG-SCRIPT-01: _verify_upgraded must assert HEAD_REVISION rather than older TARGET_REVISION."""
+    import inspect as py_inspect
+
+    src = py_inspect.getsource(validator._verify_upgraded)
+    assert "HEAD_REVISION" in src
+    assert "TARGET_REVISION" not in src
+    src_down = py_inspect.getsource(validator._verify_downgraded)
+    assert "password_change_requests" in src_down
