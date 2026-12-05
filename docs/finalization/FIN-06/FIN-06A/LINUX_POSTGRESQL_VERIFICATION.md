@@ -1,71 +1,70 @@
-# FIN-06A Linux Dependency Reproducibility, PostgreSQL Coverage & Deployment Boundary Analysis
+# FIN-06A Linux Dependency Reproducibility, PostgreSQL Verification & Deployment Boundary Report
 
-- **Date**: `2026-12-04`
-- **Reference Commit**: `b71b8bec27f323aae1f69ac5e65cf0fe4c56d0e2` (`main`) -> branch `ci/fin-06a-linux-postgres-gates`
-- **TEC Run ID**: `tec-20261204-051357-b71b8be`
-
----
-
-## 1. Python & Node.js Version Selection (Provisional Linux Justification)
-
-- **Why Python `3.14.3` is NOT assumed for the Ubuntu VPS**:
-  - [README.md](../../../../README.md) specifies `Python 3.10+` and [docs/deployment.md](../../../deployment.md) notes `target Ubuntu VPS Python 3.12+`, without locking an exact Ubuntu release version.
-  - Direct inspection of `Requires-Python` metadata on the pinned packages in [requirements.txt](../../../../backend/requirements.txt) proves **`numpy==2.5.1` (`Requires-Python >=3.12`)** and **`scipy==1.18.0` (`Requires-Python >=3.12`)** cannot install on Python `3.10` or `3.11`, while all other runtime/dev/research packages support `>=3.10` or `>=3.12`.
-- **Selected CI Versions**:
-  - **Python `3.12` (Provisional Ubuntu LTS VPS Baseline)**: Earliest Python release compatible with every pinned version in `requirements.txt`, `requirements-dev.txt`, and `requirements-research.txt`. Used in Job A (`3.12`), Job B (`postgres-integration`), Job D (`tec-verification`), and the `requirements-research.txt` compatibility check.
-  - **Python `3.14` (Development Parity)**: Matches the Windows developer environment (`Python 3.14.3`) in Job A's dual-version matrix (`["3.12", "3.14"]`).
-  - **Node.js `24`**: Matches local `v24.14.0` and satisfies `frontend/package-lock.json` engine constraints (`vitest 4.1.1`: `^20 || ^22 || >=24`, `jsdom 29.0.1`, `vite 8.1.4`).
-- **Transitive Dependency & Linux Repeatability Assessment**:
-  - Local Windows `.venv` contains `75` resolved distributions (`pip check` clean: `No broken requirements found`), cleanly separated into `requirements.txt` (`16` core pins, including `psycopg2-binary==2.9.12`), `requirements-dev.txt` (`2` dev pins), and `requirements-research.txt` (`6` offline research pins — none imported during unit tests).
-  - Exact transitive dependency freezing differs by platform wheel tags (`pywin32` excluded, `colorama` unused on Linux). Therefore, instead of blindly copying Windows `pip freeze`, CI Jobs A & B create clean Linux `.venv`s, run `pip check`, export Linux `pip freeze` manifests as downloadable CI artifacts (`pip-freeze-py3.12.txt`, `pip-freeze-py3.14.txt`, `pip-freeze-research-py3.12.txt`), and treat Linux `pip-freeze` artifacts as the source for any future `--constraint` lock if drift ever appears.
+- **Date**: `2026-12-05`
+- **Final Tested Code Commit**: `47c4ebe5f383adc76dca20a2f6266cb32fb02ae5` (`ci/fin-06a-linux-postgres-gates`)
+- **Verified Remote CI Run**: [`47476838078`](https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47476838078) (`conclusion=success`)
+- **Remote TEC Run ID**: `tec-20261205-040803-47c4ebe`
 
 ---
 
-## 2. PostgreSQL Integration & Concurrency Test Matrix (`13` `-k "postgres"` Gate Tests)
+## 1. Linux Clean Dependency Installation Results (Verified on `ubuntu-latest`)
 
-Designed in [test_postgres_integration.py](../../../../backend/tests/test_postgres_integration.py), [test_db_bootstrap.py](../../../../backend/tests/test_db_bootstrap.py), and [test_auth_security.py](../../../../backend/tests/test_auth_security.py). All `11` live PostgreSQL tests require explicit `TEST_POSTGRES_URL` / `MOVSUG_TEST_POSTGRES_URL` with `"test"` in DB name, refuse `DATABASE_URL` fallback or equality, and **fail hard if unset when `REQUIRE_POSTGRES_TESTS=1`** (locally verified: `11 failed, GATE_EXIT=1`):
+- **Why Python `3.12` Was Selected (Provisional Ubuntu LTS Target)**:
+  - `numpy==2.5.1` (`Requires-Python >=3.12`) and `scipy==1.18.0` (`Requires-Python >=3.12`) prohibit Python `3.10`/`3.11`; `3.12` is the earliest compatible Python version, while `3.14` matches local Windows dev. Exact VPS Python version remains provisional until VPS inspection.
+- **Observed Remote CI Package Results (Run `47476838078`)**:
+  - **`Backend Linux (3.12)`** (`Python 3.12.16`): clean `backend/.venv` + [requirements-dev.txt](../../../../backend/requirements-dev.txt) -> `pip check` exit `0`, **`61`** installed distributions (`pip-freeze-py3.12.txt`); clean `/tmp/movsug-research-venv` + [requirements-research.txt](../../../../backend/requirements-research.txt) -> `pip check` exit `0`, **`67`** installed distributions (`pip-freeze-research-py3.12.txt`).
+  - **`Backend Linux (3.14)`**: clean `backend/.venv` -> `pip check` exit `0`, **`61`** installed distributions (`pip-freeze-py3.14.txt`).
+  - **PostgreSQL 16 Job (`Python 3.12`)**: `pip check` exit `0`, **`61`** installed distributions (`pip-freeze-postgres-py3.12.txt`).
+  - Windows-only packages (`pywin32` / console helpers) are absent from Linux `pip freeze` artifacts while core runtime/dev/research pins install identically across Linux `3.12` and `3.14`.
 
-| Test Case | Category | What It Verifies Against Real PostgreSQL 16 (`postgres:16-alpine`) | Local Status (No PG Host) |
+---
+
+## 2. Live PostgreSQL 16 Bootstrap, Migration & Constraint Results (Run `47476838078`)
+
+1. **`init_db.py` Fresh Empty Bootstrap (`pg-init-db-report.json`)**:
+   - `dialect: "postgresql"`, `initial_state: "EMPTY"`, `action_taken: "initialized_baseline_and_migrated_to_head"`, `final_state: "VALID_HEAD"`, `final_revision: "c9f1d4e8a723"`, `schema_drift: []`, **`13` business tables**.
+2. **`validate_migration_pg.py` Cycle Validation (`pg-validate-migration.log`, fixed via `DEF-PG-SCRIPT-01`)**:
+   - Bootstrapped authentic `e5f3a1b2c7d8` state, seeded movie + user, executed `upgrade#1 -> head (c9f1d4e8a723)` -> `downgrade (e5f3a1b2c7d8)` -> `upgrade#2 -> head (c9f1d4e8a723)` -> **`RESULT: PASS (0 failed checks)`** across full schema parity, `ON DELETE CASCADE`/`SET NULL`, `UNIQUE(object_key)`, indexes, `password_change_requests`, `token_version=0`, and data preservation.
+3. **`-k "postgres"` Mandatory Test Suite (`postgres-junit.xml`: `21 passed, 0 failed, 0 errors, 0 skipped`)**:
+   - All `4` offline guard tests + `test_postgresql_pre_1780_ddl_compiles_cleanly` (`5`) passed.
+   - All **`16` live PostgreSQL integration & concurrency tests** passed with zero skips under `REQUIRE_POSTGRES_TESTS=1` and unrelated `DATABASE_URL=sqlite:///./ci_unrelated_unit.db`:
+     - `test_fresh_isolated_postgresql_bootstrap`: **PASSED**
+     - `test_postgres_fresh_bootstrap_schema_parity_and_constraints`: **PASSED**
+     - `test_postgres_pre_1780_baseline_upgrade_preserves_data`: **PASSED**
+     - `test_postgres_intermediate_and_b8a4_upgrades_preserve_data`: **PASSED**
+     - `test_postgres_head_noop_and_invalid_states_rejected`: **PASSED**
+     - `test_postgres_p008_fk_404_and_guest_merge`: **PASSED**
+     - `test_postgres_concurrent_failed_logins_and_suspect_lockout`: **PASSED**
+     - `test_postgres_concurrent_same_token_confirmation_atomic`: **PASSED**
+     - `test_p006_concurrent_confirmations_postgresql`: **PASSED**
+     - `test_postgres_password_change_transaction_rollback`: **PASSED**
+     - `test_postgres_unlock_reset_and_cross_op_revocation`: **PASSED**
+     - `test_postgres_race04_stale_login_cannot_override_suspect_lockout`: **PASSED**
+     - `test_postgres_race04_login_bound_to_verified_credential_and_version`: **PASSED**
+     - `test_postgres_race01_concurrent_password_change_requests_single_active`: **PASSED**
+     - `test_postgres_race02_confirm_vs_reset_and_force_reset_no_deadlock`: **PASSED**
+     - `test_postgres_race03_concurrent_admin_unlock_and_force_reset_atomic_version`: **PASSED**
+
+---
+
+## 3. Defects Discovered & Remediated (`FIN-06A` / `FIN-04B-R1`)
+
+| Defect ID | Root Cause | Remediation Applied | Status |
 | :--- | :--- | :--- | :--- |
-| `test_postgres_guard_never_falls_back_to_database_url` | Offline Guard | Unset PG URL with prod `DATABASE_URL` set never touches `DATABASE_URL` | **PASS** (offline) |
-| `test_postgres_guard_fails_instead_of_skipping_when_required` | Offline Guard | `REQUIRE_POSTGRES_TESTS=1` + unset URL triggers `pytest.fail` | **PASS** (offline) |
-| `test_postgres_guard_rejects_matching_database_url` | Offline Guard | Rejects test URL equal to `DATABASE_URL` | **PASS** (offline) |
-| `test_postgres_guard_rejects_non_test_db_or_non_postgres` | Offline Guard | Rejects non-`test` DB names and non-`postgresql` schemes | **PASS** (offline) |
-| `test_postgres_fresh_bootstrap_schema_parity_and_constraints` | PG Bootstrap & Schema | Empty DB -> `head` (`c9f1d4e8a723`), `13` tables, `verify_schema_parity == []`, `ON DELETE` FKs, unique constraints, composite indexes, `ck_rating_range` `IntegrityError`, server defaults (`token_version=0`, `source_storage='local'`) | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_fresh_isolated_postgresql_bootstrap` | PG Bootstrap | End-to-end [init_db.py](../../../../backend/scripts/init_db.py) empty DB -> `VALID_HEAD` (`c9f1d4e8a723`) | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_pre_1780_baseline_upgrade_preserves_data` | PG Migration | `pre-1780` schema + seeded user/movie -> `head`, data preserved, `0` drift | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_intermediate_and_b8a4_upgrades_preserve_data` | PG Migration | `c3a1f7e9d042 -> head` & `b8a4e2c1d905 -> c9f1d4e8a723` (`token_version=0`, data preserved) | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_head_noop_and_invalid_states_rejected` | PG Failure Safety | `noop_already_at_head`, `HEAD_WITH_SCHEMA_DRIFT`, `UNKNOWN_REVISION`, `PARTIAL_OR_INCONSISTENT` fail closed without DB mutation | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_p008_fk_404_and_guest_merge` | PG `P0-08` FK & Merge | `MovieNotFoundError` (`404`) + tolerant `merge_guest_favorites` & `merge_guest_history` under real PG FK constraints | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_concurrent_failed_logins_and_suspect_lockout` | PG Concurrency (`P0-04`) | `5` PG sessions + `threading.Barrier(5)` -> strictly `1` transition to `suspect`, `attempts=5`, pending confirmation revoked, audit log created, existing JWT -> `403` | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_concurrent_same_token_confirmation_atomic` | PG Concurrency (`P0-06`) | `4` PG sessions + `threading.Barrier(4)` on same confirmation nonce -> strictly `1` `True`, `3` `False`, `token_version=1`, `consumed_at` set | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_p006_concurrent_confirmations_postgresql` | PG Concurrency (`P0-06`) | `2` PG sessions + `threading.Barrier(2)` atomic confirmation replacement for previous stub | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_password_change_transaction_rollback` | PG Atomicity (`P0-06`) | Commit exception leaves old password, `token_version=0`, `consumed_at IS NULL` | `SKIPPED` (`PENDING_REMOTE_CI`) |
-| `test_postgres_unlock_reset_and_cross_op_revocation` | PG Recovery & Revocation | `reset_password`, `admin_unlock_user`, `admin_force_reset_password` unlock `suspect`, bump `token_version`, revoke pending confirmation tokens & old JWT (`401`) | `SKIPPED` (`PENDING_REMOTE_CI`) |
+| **`DEF-PG-RACE-04`** | `record_login_success` checked ORM `user.status != 'active'` instead of SQL predicate, letting concurrent login reset `failed_login_attempts=0` on a locked `suspect` user and emit a JWT | Replaced with atomic conditional `UPDATE users ... WHERE id=:id AND status='active' AND password_hash=:h AND token_version=:v`; router aborts & enforces fresh DB status (`403`/`401`) without emitting JWT | **FIXED & VERIFIED (SQLite + PG 16 CI)** |
+| **`DEF-PG-RACE-01`** | Concurrent `create_password_change_request` calls could both run revoke before insert, leaving `>1` active unrevoked tokens | Locked `users` row first via `_lock_user_row(db, user.id)` (`FOR UPDATE` on PG) before revoking & inserting | **FIXED & VERIFIED (`4` concurrent PG sessions -> `1` active)** |
+| **`DEF-PG-RACE-02`** | `confirm_password_change` vs `reset_password` / `admin_force_reset_password` risked ABBA lock ordering across `password_change_requests` and `users` | Standardized canonical lock order **`users -> password_change_requests`** on PostgreSQL via `_lock_user_row` while preserving SQLite conditional `UPDATE` order | **FIXED & VERIFIED (PG barrier race -> `0` deadlocks, `1` winner)** |
+| **`DEF-PG-RACE-03`** | `admin_unlock_user` & `admin_force_reset_password` incremented `user.token_version` in Python memory | Locked user row + atomic SQL `COALESCE(token_version, 0) + 1` | **FIXED & VERIFIED (`2` concurrent PG admin calls -> `versions=[1,2]`)** |
+| **`DEF-TEST-ISOLATION-01`** | `test_movies.py` `db_session` left `get_current_admin_user` override in global `app.dependency_overrides` | Snapshot, clear & restore `app.dependency_overrides` in `test_movies.py` teardown (`56/56` both orders) | **FIXED & VERIFIED** |
+| **`DEF-PG-SCRIPT-01`** | `validate_migration_pg.py` upgraded to `head` (`c9f1d4e8a723`) then asserted `TARGET_REVISION` (`a1e5c7b9d3f2`) | Aligned bootstrap (`init_db` + `e5f3a1b2c7d8`), upgrade->downgrade->upgrade assertions with `HEAD_REVISION` (`c9f1d4e8a723`) & schema parity | **FIXED & VERIFIED (CI PG 16 `0` failures)** |
+| **`DEF-CI-DOTENV-01`** | `test_tmdb_dotenv_loading.py` required untracked `backend/.env` file | Verified resolved `backend/` parent + tracked `.env.example` | **FIXED & VERIFIED** |
+| **CI R2 Config Fixture** | `test_movie_source_status.py` `r2` fixture stubbed boto3 without dummy `R2_*` env vars | Set dummy `R2_*` env vars via `monkeypatch.setenv` inside `r2` fixture | **FIXED & VERIFIED (BE Linux 3.12/3.14 & TEC)** |
 
 ---
 
-## 3. Discovered Defects & Cross-Operation Concurrency Audit Findings (`auth_service.py` / Scripts)
+## 4. Future Production Reverse Proxy & Multi-Worker Boundary (`P0-07`, Deferred)
 
-Per FIN-06A instructions, material defects found during audit are reproduced and documented cleanly without silently expanding scope into an unauthorized security refactor:
-
-1. **`DEF-PG-RACE-04` (Material — Reproduced)**: `record_login_success` in [auth_service.py](../../../../backend/app/services/auth_service.py#L112-L124) validates `if user.status != "active"` only against the Python ORM snapshot fetched before concurrent updates.
-   - **Observed reproduction output**: `RACE2_AFTER_5TH_FAIL locked=True status=suspect attempts=5` -> stale session calls `record_login_success` -> `RACE2_AFTER_STALE_SUCCESS status=suspect attempts=0` (and [auth.py](../../../../backend/app/routers/auth.py#L203-L212) issues an access JWT with stale `ver=0`).
-   - **Recommended future remediation (requires owner authorization)**: Replace `record_login_success` ORM assignment with atomic conditional `UPDATE users SET failed_login_attempts=0, last_login_at=:now, last_login_ip=:ip WHERE id=:uid AND status='active'` returning `rowcount == 1`.
-2. **`DEF-PG-RACE-01` (Moderate — Partially Mitigated, Observed in Memory)**: Concurrent `create_password_change_request` calls under PostgreSQL `READ COMMITTED` can both execute `revoke_pending_password_change_requests` before committing, briefly leaving `2` unrevoked active rows (`RACE1_SIMULTANEOUS_ACTIVE_COUNT=2 c1=True c2=False`). Consuming one revokes the other (`c2=False`), so replay stays blocked sequentially, though adding a PostgreSQL partial unique index (`WHERE consumed_at IS NULL AND revoked_at IS NULL`) later would close the window completely.
-3. **`DEF-PG-RACE-02` / `DEF-PG-RACE-03` (Audit Observation — Row Lock Ordering)**: `confirm_password_change`, `reset_password`, and `admin_force_reset_password` issue separate `UPDATE` statements without `SELECT ... FOR UPDATE` on the `users` row before reading `token_version`/`password_hash`; serializing on the `users` row or guarding `WHERE status='active'` during `reset`/`confirm` is recommended as a follow-up hardening item.
-4. **`DEF-PG-SCRIPT-01` (Pre-Existing Helper Bug)**: [validate_migration_pg.py](../../../../backend/scripts/validate_migration_pg.py#L38-L98) upgrades to `HEAD_REVISION` (`c9f1d4e8a723`) while `_verify_upgraded` asserts `version == TARGET_REVISION` (`a1e5c7b9d3f2`). CI Job B uses `init_db.py` + `test_postgres_integration.py` directly instead.
-5. **`DEF-CI-DOTENV-01` (Resolved in FIN-06A)**: [test_tmdb_dotenv_loading.py](../../../../backend/tests/test_tmdb_dotenv_loading.py) `TestMainDotenvPath.test_env_file_exists` previously failed if gitignored `backend/.env` did not exist on clean CI runners; updated to validate resolved `backend/` parent path and tracked `.env.example`.
-
----
-
-## 4. Future Production Reverse Proxy & Worker Deployment Boundary Note (No CD Implemented)
-
-For the later **authorized deployment phase** on Ubuntu + Nginx + Uvicorn (extending [docs/deployment.md](../../../deployment.md)):
-1. **Trusted Forwarding Headers**: Configure `TRUSTED_PROXIES=127.0.0.1,::1` so [rate_limit.py](../../../../backend/app/core/rate_limit.py) reads the rightmost non-proxy hop of `X-Forwarded-For` / `X-Real-IP` only when connections arrive from local Nginx.
-2. **Uvicorn Network Exposure**: Keep Uvicorn bound strictly to `127.0.0.1:8000` (never `0.0.0.0:8000` publicly) and configure Uvicorn `--proxy-headers --forwarded-allow-ips="127.0.0.1"` so spoofed headers from untrusted clients are stripped/ignored.
-3. **Single-Worker vs. Multi-Worker Policy**:
-   - `SlidingWindowRateLimiter` stores bounded rate-limit buckets **in process memory** (`1` Uvicorn worker).
-   - If multi-worker Uvicorn (`--workers > 1`) is enabled later without Redis, per-IP and **account-level** limits (`forgot_password_account`, `login_ip`, etc.) dilute linearly (`1/N` per worker).
-4. **Nginx Auth Rate Limiting**: Terminate public burst protection at Nginx (`limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;` on `/api/v1/auth/login`, `/register`, `/forgot-password`, `/reset-password`) while noting Nginx `$binary_remote_addr` still cannot enforce **account-level email hash limits** across multiple app workers unless shared state (e.g., Redis) is later approved.
-5. **Remaining Gate**: `P0-07` deployment verification remains incomplete until the live reverse proxy + Uvicorn worker configuration is tested end-to-end in staging/production.
+1. Bind Uvicorn to `127.0.0.1:8000` behind Nginx; configure `TRUSTED_PROXIES=127.0.0.1,::1` and Uvicorn `--proxy-headers --forwarded-allow-ips="127.0.0.1"`.
+2. Enforce Nginx `limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;` on public auth endpoints.
+3. Because `SlidingWindowRateLimiter` uses in-process memory, running `>1` Uvicorn workers without a shared store dilutes per-account rate limits; keep `1` worker or introduce Redis in a future authorized deployment phase.
+4. Production VPS configuration and live proxy testing remain **unverified** outside FIN-06A.

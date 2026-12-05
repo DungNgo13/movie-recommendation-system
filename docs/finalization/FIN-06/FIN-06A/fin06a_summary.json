@@ -1,82 +1,109 @@
 {
   "phase": "FIN-06A",
   "title": "Linux CI, PostgreSQL Verification & Reproducible Build Gates",
-  "date": "2026-12-04",
-  "reference_commit": "b71b8bec27f323aae1f69ac5e65cf0fe4c56d0e2",
-  "base_branch": "main",
+  "date": "2026-12-05",
+  "authorization_id": "AUTH-FIN06A-FIN04BR1-20261204",
+  "base_commit_main": "b71b8bec27f323aae1f69ac5e65cf0fe4c56d0e2",
+  "ci_baseline_commit": "951a8c3dde059993fac181708356dc16949b70e7",
+  "verified_code_commit": "47c4ebe5f383adc76dca20a2f6266cb32fb02ae5",
   "working_branch": "ci/fin-06a-linux-postgres-gates",
-  "tec_run_id": "tec-20261204-051357-b71b8be",
-  "verdict": "READY_FOR_REMOTE_EXECUTION",
-  "workflow_status": "WORKFLOW_VALIDATED_LOCALLY",
-  "remote_run_status": "REMOTE_RUN_PENDING",
-  "remote_run_metadata": {
-    "run_url": null,
-    "run_id": null,
-    "branch": "ci/fin-06a-linux-postgres-gates",
-    "commit_sha": null,
-    "attempt_number": null
-  },
+  "merged_to_main": false,
+  "verdict": "PASS",
+  "workflow_status": "REMOTE_RUN_PASSED",
+  "remote_run_status": "REMOTE_RUN_PASSED",
   "cd_implemented": false,
   "tc26_rubric_satisfied": false,
-  "python_version_policy": {
-    "ci_matrix": ["3.12", "3.14"],
-    "provisional_vps_target": "3.12",
-    "reason": "numpy==2.5.1 and scipy==1.18.0 require Python >=3.12; Ubuntu VPS exact version not yet directly inspected",
-    "node_version": "24"
-  },
-  "workflow": {
-    "path": ".github/workflows/ci.yml",
-    "jobs": [
-      "backend-linux",
-      "postgres-integration",
-      "frontend-verification",
-      "tec-verification"
-    ],
-    "postgres_service_image": "postgres:16-alpine",
-    "require_postgres_zero_skips_gate": true
-  },
-  "local_verification": {
-    "pip_check_exit": 0,
-    "isolated_app_import_exit": 0,
-    "require_postgres_fail_gate_verified": {
-      "require_env_value": "1",
-      "exit_code": 1,
-      "failed": 11,
-      "passed_offline_guards": 5,
-      "skipped": 0
+  "remote_runs": {
+    "baseline_failed": {
+      "run_id": 47273033191,
+      "attempt": 1,
+      "commit_sha": "951a8c3dde059993fac181708356dc16949b70e7",
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47273033191",
+      "conclusion": "failure",
+      "root_causes": [
+        "backend/tests/test_movie_source_status.py r2 fixture lacked dummy R2_* env vars on clean CI without .env (2 failures in BE 3.12, BE 3.14, TEC)",
+        "backend/tests/test_postgres_integration.py used 'with TestClient(app)' triggering FastAPI lifespan asyncio.Queue cross-loop RuntimeError (1 failure in PG 16)"
+      ]
     },
-    "backend_pytest": {
-      "collected": 651,
-      "passed": 640,
-      "failed": 0,
-      "skipped": 11,
-      "duration_seconds": 59.79
-    },
-    "frontend_vitest": {
-      "files": 28,
-      "passed": 435,
-      "failed": 0,
-      "skipped": 0,
-      "duration_seconds": 6.59
-    },
-    "frontend_eslint_exit": 0,
-    "frontend_tsc_exit": 0,
-    "frontend_build_exit": 0,
-    "frontend_build_duration_ms": 336,
-    "tec_doctor_exit": 0,
-    "tec_all_safe_exit": 0,
-    "tec_self_tests": {
-      "passed": 51,
-      "failed": 0,
-      "skipped": 0,
-      "duration_seconds": 0.62
-    },
-    "combined_local": {
-      "collected": 1137,
-      "passed": 1126,
-      "failed": 0,
-      "skipped": 11
+    "remediated_passed": {
+      "run_id": 47476838078,
+      "attempt": 1,
+      "commit_sha": "47c4ebe5f383adc76dca20a2f6266cb32fb02ae5",
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47476838078",
+      "conclusion": "success",
+      "tec_run_id": "tec-20261205-040803-47c4ebe",
+      "jobs": {
+        "backend-linux-3.12": {
+          "job_id": 145538194596,
+          "conclusion": "success",
+          "tests_collected": 659,
+          "passed": 643,
+          "failed": 0,
+          "skipped": 16,
+          "line_coverage_pct": 77.3,
+          "runtime_dev_packages": 61,
+          "research_packages": 67,
+          "pip_check": "PASS"
+        },
+        "backend-linux-3.14": {
+          "job_id": 145538194550,
+          "conclusion": "success",
+          "tests_collected": 659,
+          "passed": 643,
+          "failed": 0,
+          "skipped": 16,
+          "line_coverage_pct": 77.0,
+          "runtime_dev_packages": 61,
+          "pip_check": "PASS"
+        },
+        "postgres-integration-pg16": {
+          "job_id": 145538194685,
+          "conclusion": "success",
+          "init_db_final_state": "VALID_HEAD",
+          "init_db_final_revision": "c9f1d4e8a723",
+          "init_db_tables": 13,
+          "init_db_drift": [],
+          "validate_migration_pg": "PASS (0 failed checks)",
+          "tests_collected": 21,
+          "passed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "frontend-verification-node24": {
+          "job_id": 145538194271,
+          "conclusion": "success",
+          "passed": 435,
+          "failed": 0,
+          "skipped": 0,
+          "lint_exit": 0,
+          "tsc_exit": 0,
+          "vite_build_ms": 461
+        },
+        "tec-verification": {
+          "job_id": 145538194486,
+          "conclusion": "success",
+          "tec_self_tests_passed": 51,
+          "tec_self_tests_failed": 0
+        }
+      },
+      "combined_linux_postgres_total": {
+        "backend_non_pg_passed": 643,
+        "postgres_gate_passed": 21,
+        "frontend_passed": 435,
+        "tec_self_tests_passed": 51,
+        "zero_failures": true
+      }
     }
+  },
+  "p0_statuses_updated": {
+    "P0-02": "DONE (PostgreSQL 16 CI Verified)",
+    "P0-04": "PASS (SQLite & PostgreSQL 16 Concurrency Verified)",
+    "P0-05": "PASS (SQLite & PostgreSQL 16 Verified)",
+    "P0-06": "PASS (SQLite & PostgreSQL 16 Atomic Concurrency Verified)",
+    "P0-07": "PARTIAL (Unit/Local Pass; Nginx multi-worker VPS test open)",
+    "P0-08": "PASS (SQLite & PostgreSQL 16 FK Verified)",
+    "P0-09": "PASS on Ubuntu Python 3.12 & 3.14 CI (VPS Python runtime uninspected)"
   },
   "alembic": {
     "head": "c9f1d4e8a723",
@@ -94,56 +121,9 @@
       "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b7"
     }
   },
-  "newly_discovered_defects": [
-    {
-      "id": "DEF-CI-DOTENV-01",
-      "severity": "Medium (CI Blocker - Resolved)",
-      "location": "backend/tests/test_tmdb_dotenv_loading.py",
-      "description": "TestMainDotenvPath.test_env_file_exists asserted gitignored backend/.env existence, which would fail on clean CI runners.",
-      "resolution": "Updated to verify parent backend/ directory and tracked backend/.env.example."
-    },
-    {
-      "id": "DEF-PG-RACE-04",
-      "severity": "High (Concurrency Security - Reproduced, Unmodified Pending Auth)",
-      "location": "backend/app/services/auth_service.py",
-      "description": "record_login_success checks user.status != 'active' only on stale ORM snapshot rather than atomic SQL WHERE status='active', allowing concurrent login to reset failed_login_attempts=0 on a newly locked suspect user and emit an active access token.",
-      "reproduction": "RACE2_AFTER_5TH_FAIL locked=True status=suspect attempts=5 -> RACE2_AFTER_STALE_SUCCESS status=suspect attempts=0"
-    },
-    {
-      "id": "DEF-PG-RACE-01",
-      "severity": "Moderate (Concurrency Hygiene - Unmodified Pending Auth)",
-      "location": "backend/app/services/auth_service.py",
-      "description": "Concurrent create_password_change_request calls without PostgreSQL partial unique index can leave multiple unrevoked active requests simultaneously until one is consumed (RACE1_SIMULTANEOUS_ACTIVE_COUNT=2 c1=True c2=False)."
-    },
-    {
-      "id": "DEF-PG-SCRIPT-01",
-      "severity": "Low (Validation Script Drift - Documented)",
-      "location": "backend/scripts/validate_migration_pg.py",
-      "description": "Upgrades to head c9f1d4e8a723 while _verify_upgraded checks TARGET_REVISION=a1e5c7b9d3f2."
-    }
-  ],
   "blockers_remaining": [
-    "REMOTE_RUN_PENDING: Git commit, push, and GitHub Actions remote execution require explicit owner authorization.",
-    "BLOCKED_POSTGRES_TEST_ENVIRONMENT (local Windows host): live PostgreSQL 16 bootstrap and concurrency tests await remote CI run.",
-    "UNVERIFIED_LINUX_VPS & P0-07 multi-worker Nginx/Uvicorn proxy rate-limit enforcement remain for authorized CD/deployment verification.",
-    "Unrelated FIN-04D items (P0-10 HlsPlayer/FFmpeg, P0-12 live R2 E2E) remain outside FIN-06A CI scope."
-  ],
-  "changed_files": {
-    "added": [
-      ".github/workflows/ci.yml",
-      "backend/tests/test_postgres_integration.py"
-    ],
-    "modified": [
-      "backend/tests/test_auth_security.py",
-      "backend/tests/test_db_bootstrap.py",
-      "backend/tests/test_tmdb_dotenv_loading.py"
-    ]
-  },
-  "documentation_working_tree": [
-    "docs/finalization/FIN-02/FINALIZATION_MASTER_BACKLOG.md",
-    "docs/finalization/FIN-06/FIN-06A/FIN06A_EXECUTIVE_SUMMARY.md",
-    "docs/finalization/FIN-06/FIN-06A/LINUX_POSTGRESQL_VERIFICATION.md",
-    "docs/finalization/FIN-06/FIN-06A/CI_WORKFLOW_EVIDENCE.md",
-    "docs/finalization/FIN-06/FIN-06A/fin06a_summary.json"
+    "Branch ci/fin-06a-linux-postgres-gates remains unmerged into main (per prohibition on autonomous merge/push to main).",
+    "UNVERIFIED_LINUX_VPS & P0-07 multi-worker Nginx/Uvicorn deployment checks remain for authorized CD/deployment verification.",
+    "FIN-04D items (P0-10 HlsPlayer/FFmpeg, P0-12 live R2 E2E) and FIN-06B remain separate future tasks."
   ]
 }

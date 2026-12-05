@@ -1,0 +1,49 @@
+{
+  "phase": "FIN-04B-R1",
+  "title": "Authentication Concurrency Hardening & QA Isolation Remediation",
+  "date": "2026-12-05",
+  "authorization_id": "AUTH-FIN06A-FIN04BR1-20261204",
+  "branch": "ci/fin-06a-linux-postgres-gates",
+  "verified_code_commit": "47c4ebe5f383adc76dca20a2f6266cb32fb02ae5",
+  "remote_ci_run_id": 47476838078,
+  "remote_ci_run_url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47476838078",
+  "remote_ci_conclusion": "success",
+  "verdict": "PASS",
+  "defects_resolved": {
+    "DEF-PG-RACE-04": {
+      "status": "FIXED_AND_VERIFIED",
+      "description": "Atomic conditional UPDATE in record_login_success + router credential/version binding & re-check",
+      "verified_on": ["sqlite", "postgresql_16_ci"]
+    },
+    "DEF-PG-RACE-01": {
+      "status": "FIXED_AND_VERIFIED",
+      "description": "User row FOR UPDATE lock enforces single active PasswordChangeRequest under concurrent PG requests",
+      "verified_on": ["postgresql_16_ci"]
+    },
+    "DEF-PG-RACE-02": {
+      "status": "FIXED_AND_VERIFIED",
+      "description": "Canonical PG lock order users -> password_change_requests eliminates cross-op ABBA deadlocks",
+      "verified_on": ["sqlite", "postgresql_16_ci"]
+    },
+    "DEF-PG-RACE-03": {
+      "status": "FIXED_AND_VERIFIED",
+      "description": "Atomic SQL COALESCE(token_version, 0) + 1 in admin_unlock_user and admin_force_reset_password",
+      "verified_on": ["sqlite", "postgresql_16_ci"]
+    },
+    "DEF-TEST-ISOLATION-01": {
+      "status": "FIXED_AND_VERIFIED",
+      "description": "Snapshot/clear/restore app.dependency_overrides in backend/tests/test_movies.py db_session fixture",
+      "verified_on": ["local_windows", "linux_ci_py3.12", "linux_ci_py3.14"]
+    },
+    "DEF-PG-SCRIPT-01": {
+      "status": "FIXED_AND_VERIFIED",
+      "description": "Aligned validate_migration_pg.py upgrade/downgrade/upgrade assertions with HEAD_REVISION c9f1d4e8a723 and schema parity",
+      "verified_on": ["local_windows_unit", "postgresql_16_ci"]
+    }
+  },
+  "migrations_modified": 0,
+  "alembic_head": "c9f1d4e8a723",
+  "remaining_open": [
+    "P0-07 multi-worker Nginx/Uvicorn rate-limit & reverse-proxy runtime verification (deferred to authorized deployment phase)"
+  ]
+}
