@@ -1,8 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import Plyr from 'plyr';
 import 'plyr/dist/plyr.css';
 import { useTranslation } from 'react-i18next';
+
+const MAX_NETWORK_RETRIES = 2;
+const MAX_MEDIA_RETRIES = 1;
 
 interface HlsPlayerProps {
   src: string;
@@ -25,6 +28,10 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   const hlsRef    = useRef<Hls | null>(null);
   const playerRef = useRef<Plyr | null>(null);
   const { t } = useTranslation(['movies']);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [activeHeight, setActiveHeight] = useState<number>(0);
+  const [isAutoMode, setIsAutoMode] = useState<boolean>(true);
 
   // Stable refs for callback props — lets Effect 1 read the latest callback
   // without listing them as dependencies (which would destroy and re-create
@@ -60,6 +67,13 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
     // Guard flag: prevents LEVEL_SWITCHED → player.quality setter from
     // triggering onChange, which would set currentLevel again in a loop.
     let levelSwitchInProgress = false;
+    let networkRetries = 0;
+    let mediaRetries = 0;
+    let nativeErrorHandler: (() => void) | null = null;
+
+    setPlaybackError(null);
+    setActiveHeight(0);
+    setIsAutoMode(true);
 
     // Tear down any surviving instances from a previous src
     playerRef.current?.destroy();
@@ -83,6 +97,9 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
         // CRITICAL: If cleanup already ran, bail out immediately.
         // This prevents the zombie-Plyr race condition entirely.
         if (!isMounted) return;
+
+        networkRetries = 0;
+        setPlaybackError(null);
 
         // ── STEP 4: Build quality list, then init Plyr ───────────────────
         // De-duplicate heights and sort descending (e.g. [2160, 1440, 1080, 720, 480, 360])
@@ -135,12 +152,17 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
               if (selectedQuality === 0) {
                 // Auto ABR
                 hlsInstance.currentLevel = -1;
+                if (isMounted) setIsAutoMode(true);
               } else {
                 const idx = hlsInstance.levels.findIndex(
                   (lvl) => lvl.height === selectedQuality,
                 );
                 if (idx >= 0) {
                   hlsInstance.currentLevel = idx;
+                  if (isMounted) {
+                    setIsAutoMode(false);
+                    setActiveHeight(selectedQuality);
+                  }
                 }
               }
 
@@ -189,6 +211,15 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
           if (!playerRef.current || !hlsRef.current) return;
           const activeHeight = hlsRef.current.levels[level]?.height ?? 0;
 
+          if (isMounted) {
+            setActiveHeight(activeHeight);
+            const autoEnabled =
+              typeof hlsRef.current.autoLevelEnabled === 'boolean'
+                ? hlsRef.current.autoLevelEnabled
+                : hlsRef.current.currentLevel === -1;
+            setIsAutoMode(autoEnabled);
+          }
+
           if (import.meta.env.DEV) {
             console.debug('[HLS] Level switched to:', level, `(${activeHeight}p)`);
           }
@@ -215,7 +246,12 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
         }
       });
 
-      // Fatal HLS error recovery
+      // Reset network retry counter once fragments load cleanly
+      hls.on(Hls.Events.FRAG_LOADED, () => {
+        networkRetries = 0;
+      });
+
+      // Bounded fatal HLS error recovery
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (import.meta.env.DEV) {
           console.debug('[HLS] Error:', data.type, data.details, 'fatal:', data.fatal);
@@ -224,7 +260,8 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
 
         const vid = videoRef.current;
 
-        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < MAX_MEDIA_RETRIES) {
+          mediaRetries += 1;
           hls.recoverMediaError();
           // After recovery, resume playback if the video was playing
           if (vid && !vid.paused) {
@@ -233,13 +270,25 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
           return;
         }
 
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < MAX_NETWORK_RETRIES) {
+          networkRetries += 1;
           hls.startLoad(vid?.currentTime ?? 0);
           return;
         }
 
-        // Unrecoverable error — destroy
+        // Unrecoverable or exhausted retries — destroy instance and surface error UI
+        if (isMounted) {
+          setPlaybackError(
+            tRef.current(
+              'movies:plyr.playbackError',
+              'Unable to play this video stream. Please try again.',
+            ),
+          );
+        }
         hls.destroy();
+        if (hlsRef.current === hls) {
+          hlsRef.current = null;
+        }
       });
 
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -252,6 +301,24 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       video.addEventListener('loadedmetadata', () => {
         if (initialTimeRef.current > 0) video.currentTime = initialTimeRef.current;
       }, { once: true });
+      nativeErrorHandler = () => {
+        if (isMounted) {
+          setPlaybackError(
+            tRef.current(
+              'movies:plyr.playbackError',
+              'Unable to play this video stream. Please try again.',
+            ),
+          );
+        }
+      };
+      video.addEventListener('error', nativeErrorHandler);
+    } else {
+      setPlaybackError(
+        tRef.current(
+          'movies:plyr.playbackError',
+          'Unable to play this video stream. Please try again.',
+        ),
+      );
     }
 
     // Native video event listeners — attached to the <video> element directly
@@ -310,12 +377,15 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       video.removeEventListener('pause',      handlePause);
       video.removeEventListener('ended',      handleEnded);
       video.removeEventListener('playing',    handlePlaying);
+      if (nativeErrorHandler) {
+        video.removeEventListener('error', nativeErrorHandler);
+      }
       playerRef.current?.destroy();
       playerRef.current = null;
       hlsRef.current?.destroy();
       hlsRef.current = null;
     };
-  }, [src]); // only re-init when the stream URL changes
+  }, [src, retryNonce]); // re-init on stream URL change or explicit user retry
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effect 3 — Fullscreen bottom-edge event forwarding
@@ -372,13 +442,33 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   }, [initialTime]);
 
   return (
-    <div className="hls-player-inner">
+    <div
+      className="hls-player-inner"
+      data-hls-height={activeHeight}
+      data-hls-auto={String(isAutoMode)}
+    >
       {/*
         This <video> element must NEVER be conditionally rendered or given a
         changing key — Plyr binds directly to this DOM node and re-mounting
         it would silently detach all event listeners.
       */}
       <video ref={videoRef} poster={poster} />
+      {playbackError && (
+        <div
+          role="alert"
+          data-testid="hls-playback-error"
+          className="hls-player-error"
+        >
+          <p className="hls-player-error__message">{playbackError}</p>
+          <button
+            type="button"
+            className="hls-player-error__retry"
+            onClick={() => setRetryNonce((n) => n + 1)}
+          >
+            {t('movies:plyr.retry', 'Retry')}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

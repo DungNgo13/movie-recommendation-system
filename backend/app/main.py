@@ -1,6 +1,7 @@
 import os
 import asyncio
 import contextlib
+import mimetypes
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -79,6 +80,10 @@ app = FastAPI(title="Mov-Sug API", version="0.1.0", lifespan=lifespan)
 # Adds a stable machine-readable "code" next to "detail" (backward compatible).
 app.add_exception_handler(CodedHTTPException, coded_http_exception_handler)
 
+
+# Register explicit HLS MIME types before mounting StaticFiles (Windows maps .ts to TypeScript otherwise).
+mimetypes.add_type("application/vnd.apple.mpegurl", ".m3u8")
+mimetypes.add_type("video/mp2t", ".ts")
 
 # Legacy mount mapping for historical files strictly ensuring backwards-parsing safely
 os.makedirs("uploads", exist_ok=True)
