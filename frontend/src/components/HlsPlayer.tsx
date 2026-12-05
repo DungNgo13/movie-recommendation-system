@@ -127,6 +127,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
           settings: ['quality', 'speed'],
           hideControls: true,
           clickToPlay: true,
+          storage: { enabled: false },
           keyboard: { focused: true, global: true },
           quality: {
             default: 0,              // start on Auto
@@ -270,7 +271,16 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
           return;
         }
 
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < MAX_NETWORK_RETRIES) {
+        const isManifestFatal =
+          data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
+          data.details === Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT ||
+          data.details === Hls.ErrorDetails.MANIFEST_PARSING_ERROR;
+
+        if (
+          data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+          !isManifestFatal &&
+          networkRetries < MAX_NETWORK_RETRIES
+        ) {
           networkRetries += 1;
           hls.startLoad(vid?.currentTime ?? 0);
           return;

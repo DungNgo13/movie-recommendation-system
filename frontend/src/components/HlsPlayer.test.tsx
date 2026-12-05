@@ -6,19 +6,52 @@
  * behavior in jsdom. They do NOT prove real browser media decoding or adaptive
  * bitrate switching — real playback is verified separately in Chrome E2E.
  */
-import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-type EventHandler = (...args: any[]) => void;
+type EventHandler = (event: string, data?: unknown) => void;
+
+interface MockHlsInstance {
+  config: Record<string, unknown>;
+  levels: Array<{ width: number; height: number; bitrate?: number }>;
+  currentLevel: number;
+  autoLevelEnabled: boolean;
+  loadSource: ReturnType<typeof vi.fn>;
+  attachMedia: ReturnType<typeof vi.fn>;
+  startLoad: ReturnType<typeof vi.fn>;
+  recoverMediaError: ReturnType<typeof vi.fn>;
+  destroy: ReturnType<typeof vi.fn>;
+  emit: (event: string, data?: unknown) => void;
+}
+
+interface MockPlyrOptions {
+  quality?: {
+    default: number;
+    options: number[];
+    forced?: boolean;
+    onChange?: (selectedQuality: number) => void;
+  };
+  storage?: {
+    enabled: boolean;
+  };
+  [key: string]: unknown;
+}
+
+interface MockPlyrInstance {
+  media: HTMLMediaElement;
+  options: MockPlyrOptions;
+  elements: { container: HTMLElement };
+  destroy: ReturnType<typeof vi.fn>;
+  quality: number;
+}
 
 const hlsMockState = vi.hoisted(() => ({
   isSupported: true,
-  instances: [] as any[],
+  instances: [] as MockHlsInstance[],
 }));
 
 const plyrMockState = vi.hoisted(() => ({
-  instances: [] as any[],
+  instances: [] as MockPlyrInstance[],
 }));
 
 vi.mock('hls.js', () => {
@@ -38,6 +71,13 @@ vi.mock('hls.js', () => {
       NETWORK_ERROR: 'networkError',
       MEDIA_ERROR: 'mediaError',
       OTHER_ERROR: 'otherError',
+    };
+
+    static ErrorDetails = {
+      MANIFEST_LOAD_ERROR: 'manifestLoadError',
+      MANIFEST_LOAD_TIMEOUT: 'manifestLoadTimeout',
+      MANIFEST_PARSING_ERROR: 'manifestParsingError',
+      FRAG_LOAD_ERROR: 'fragLoadError',
     };
 
     config: Record<string, unknown>;
@@ -61,7 +101,7 @@ vi.mock('hls.js', () => {
       this.handlers[event].push(cb);
     }
 
-    emit(event: string, data?: any) {
+    emit(event: string, data?: unknown) {
       for (const cb of this.handlers[event] || []) {
         cb(event, data);
       }
@@ -74,12 +114,12 @@ vi.mock('hls.js', () => {
 vi.mock('plyr', () => {
   class MockPlyr {
     media: HTMLMediaElement;
-    options: Record<string, any>;
+    options: MockPlyrOptions;
     elements: { container: HTMLElement };
     destroy = vi.fn();
     private _quality = 0;
 
-    constructor(media: HTMLMediaElement, options: Record<string, any> = {}) {
+    constructor(media: HTMLMediaElement, options: MockPlyrOptions = {}) {
       this.media = media;
       this.options = options;
       const container = document.createElement('div');
@@ -190,15 +230,17 @@ describe('HlsPlayer component tests (mocked media APIs)', () => {
 
     expect(plyrMockState.instances).toHaveLength(1);
     const plyr = plyrMockState.instances[0];
-    expect(plyr.options.quality.options).toEqual([0, 1080, 720, 480, 360]);
-    expect(plyr.options.quality.default).toBe(0);
+    const qualityCfg = plyr.options.quality!;
+    expect(qualityCfg.options).toEqual([0, 1080, 720, 480, 360]);
+    expect(qualityCfg.default).toBe(0);
+    expect(plyr.options.storage).toEqual({ enabled: false });
 
     const wrapper = container.querySelector('.hls-player-inner') as HTMLElement;
     expect(wrapper.getAttribute('data-hls-auto')).toBe('true');
 
     // Manual quality change to 720p
     act(() => {
-      plyr.options.quality.onChange(720);
+      qualityCfg.onChange?.(720);
     });
     expect(hls.currentLevel).toBe(2);
     expect(wrapper.getAttribute('data-hls-auto')).toBe('false');
@@ -206,7 +248,7 @@ describe('HlsPlayer component tests (mocked media APIs)', () => {
 
     // Switch back to Auto (0)
     act(() => {
-      plyr.options.quality.onChange(0);
+      qualityCfg.onChange?.(0);
     });
     expect(hls.currentLevel).toBe(-1);
     expect(wrapper.getAttribute('data-hls-auto')).toBe('true');
@@ -274,7 +316,7 @@ describe('HlsPlayer component tests (mocked media APIs)', () => {
 
     // Retry 3 exceeds cap -> destroys Hls and displays user-facing error + Retry button
     act(() => {
-      hls.emit('hlsError', { fatal: true, type: 'networkError', details: 'manifestLoadError' });
+      hls.emit('hlsError', { fatal: true, type: 'networkError', details: 'fragLoadError' });
     });
     expect(hls.destroy).toHaveBeenCalledTimes(1);
     const alert = screen.getByRole('alert');
@@ -285,6 +327,21 @@ describe('HlsPlayer component tests (mocked media APIs)', () => {
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(hlsMockState.instances).toHaveLength(2);
+  });
+
+  it('surfaces error banner immediately on unrecoverable manifestLoadError without calling startLoad', () => {
+    render(<HlsPlayer src="/media/videos/hls/movie_missing/master.m3u8" />);
+    const hls = hlsMockState.instances[0];
+
+    act(() => {
+      hls.emit('hlsError', { fatal: true, type: 'networkError', details: 'manifestLoadError' });
+    });
+
+    expect(hls.startLoad).not.toHaveBeenCalled();
+    expect(hls.destroy).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to play this video stream. Please try again.',
+    );
   });
 
   it('recovers once on fatal MEDIA_ERROR and displays user-facing error on second fatal MEDIA_ERROR', () => {

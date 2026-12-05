@@ -1,0 +1,111 @@
+{
+  "phase": "FIN-04D1",
+  "generated_at": "2026-12-05T15:10:00+07:00",
+  "branch": "feat/fin-04d1-local-hls-e2e",
+  "base_branch": "ci/fin-06a-linux-postgres-gates",
+  "base_commit": "a57cb8cd4e9ad14d536bc84a69869a2d0942b502",
+  "head_commit": "a2bb288c2fa01597644de6109869a2d0942b502",
+  "working_tree_modified": [
+    "frontend/src/components/HlsPlayer.tsx",
+    "frontend/src/components/HlsPlayer.test.tsx"
+  ],
+  "statuses": {
+    "p0_10_local_upload_hls": "PASS",
+    "p0_12_r2_live": "READY_FOR_AUTHORIZED_R2_EXECUTION",
+    "fin04d_overall": "PARTIAL",
+    "product_readiness": "PARTIAL",
+    "historical_ci_pg16_at_47c4ebe": "PASS"
+  },
+  "environment": {
+    "python": "3.14.3",
+    "node": "v24.14.0",
+    "npm": "11.9.0",
+    "ffmpeg": "2026-04-01-git-eedf8f0165-essentials_build-www.gyan.dev",
+    "chrome_version": "158.0.8127.108",
+    "playwright_core_scratch_version": "1.65.2",
+    "cpu_logical_processors": 20,
+    "ram_bytes": 33947738112,
+    "r2_enabled": false,
+    "tmdb_live_enabled": false,
+    "smtp_enabled": false
+  },
+  "test_media_samples": [
+    {
+      "id": "sample1_1080p",
+      "filename": "sample1_1080p_40s.mp4",
+      "sha256": "7d29e008a75679ea06e755962c1fa0847bde7191f76500445e709941a02c6cfc",
+      "size_bytes": 23326087,
+      "resolution": "1920x1080",
+      "duration_seconds": 40.0,
+      "codecs": "h264+aac",
+      "upload_seconds": 0.086,
+      "ffmpeg_seconds": 9.379,
+      "variants": ["360p", "480p", "720p", "1080p"],
+      "total_segments": 16,
+      "hls_output_bytes": 53327494,
+      "http_decode_rc": 0
+    },
+    {
+      "id": "sample2_480p",
+      "filename": "sample2_480p_36s.mp4",
+      "sha256": "d5650a4464ad9d50f5577d1862fb18c9478c12d080edc3b9362c3ea1ad3a31cb",
+      "size_bytes": 5604635,
+      "resolution": "854x480",
+      "duration_seconds": 36.0,
+      "codecs": "h264+aac",
+      "upload_seconds": 0.052,
+      "ffmpeg_seconds": 3.258,
+      "variants": ["360p", "480p"],
+      "no_upscaling_verified": true,
+      "total_segments": 8,
+      "hls_output_bytes": 10717691,
+      "http_decode_rc": 0
+    }
+  ],
+  "browser_verification": {
+    "sample1_playback_t0_t1": [0.717, 3.727],
+    "sample1_resume_saved_s": 20.38,
+    "sample1_resume_actual_s": 20.0,
+    "sample1_resume_abs_error_s": 0.38,
+    "sample2_quality_options": ["0", "480", "360"],
+    "sample2_playback_t0_t1": [0.846, 3.863],
+    "sample2_resume_saved_s": 17.379,
+    "sample2_resume_actual_s": 17.0,
+    "sample2_resume_abs_error_s": 0.379,
+    "controlled_abr": {
+      "unthrottled_auto_height": "1080",
+      "throttled_initial_kbps": 2200,
+      "throttled_stepdown_kbps": 550,
+      "observed_adaptation_heights": ["480", "360"],
+      "downshifted_to_360p": true
+    },
+    "broken_stream_error_ui": {
+      "http_status": 404,
+      "error_banner_visible": true,
+      "retry_button_present": true
+    }
+  },
+  "regression_counts": {
+    "tec_run_id": "tec-20261205-080856-a2bb288",
+    "backend_passed": 654,
+    "backend_failed": 0,
+    "backend_skipped": 16,
+    "frontend_vitest_passed": 447,
+    "frontend_vitest_failed": 0,
+    "frontend_lint_exit": 0,
+    "frontend_tsc_build_exit": 0,
+    "tec_self_tests_passed": 51,
+    "combined_local_passed": 1152
+  },
+  "fixed_defects": [
+    "DEF-HLS-DEVPROXY-01",
+    "DEF-HLS-MIME-01",
+    "DEF-HLS-EXT-01",
+    "DEF-HLS-EMPTY-01",
+    "DEF-HLS-VERIFY-01",
+    "DEF-HLS-UPSCALE-FB-01",
+    "DEF-HLS-PLAYER-UI-01",
+    "DEF-HLS-ABR-STORAGE-01",
+    "DEF-HLS-MANIFEST-RETRY-01"
+  ]
+}
