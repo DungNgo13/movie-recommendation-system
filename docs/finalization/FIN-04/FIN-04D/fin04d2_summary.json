@@ -1,0 +1,154 @@
+{
+  "authorization_id": "AUTH-FIN04D2-R2-LIVE-20261205",
+  "execution_date": "2026-12-06",
+  "run_id": "fin04d2-20261206-123729-77d865",
+  "verdicts": {
+    "fin04d1_prerequisite": "PASS",
+    "p0_10_status": "PASS",
+    "fin04d2_status": "BLOCKED",
+    "fin04d2_blocker_code": "BLOCKED_R2_CORS_CONFIGURATION",
+    "p0_12_status": "BLOCKED",
+    "fin04d_overall": "PARTIAL",
+    "product_readiness": "PARTIAL",
+    "supervisor_approval": "PENDING",
+    "cleanup_status": "COMPLETE"
+  },
+  "git_state": {
+    "branch": "feat/fin-04d1-local-hls-e2e",
+    "initial_and_final_head": "0c997efe0ff60cf8e1db67d4fc87bd442f292fd9",
+    "a2bb288_commit": {
+      "full_sha": "a2bb288c2fa01597644de6109862abbd19869632",
+      "parent_sha": "a57cb8cd4e9ad14d536bc84a69869a2d0942b502",
+      "author": "DungNgo13 <lekimhanu8@gmail.com>",
+      "authored_date": "2026-12-05T14:47:08+07:00",
+      "provenance_note": "Committed locally under owner Git account identity on top of verified CI commit a57cb8cd (GitHub Actions run 47477365249); separate offline owner authorization record not independently observable from Git metadata alone."
+    },
+    "unauthorized_git_ops": false
+  },
+  "r2_environment": {
+    "authorized_bucket": "movsug-media-test",
+    "credential_scope_status": "ENV_PRESENT_BUCKET_MATCHED_BOUNDARY_ENFORCED_BY_PROXY_IAM_NOT_OFFLINE_AUDITABLE",
+    "live_tmdb_enabled": false,
+    "live_smtp_enabled": false,
+    "max_upload_bytes_override": 30000000
+  },
+  "media_inventory": {
+    "valid_combined_bytes": 28930722,
+    "negative_actual_bytes": 65536,
+    "negative_declared_bytes": 131072,
+    "total_unique_source_bytes": 28996258,
+    "samples": [
+      {
+        "sample_id": "R2-SAMPLE-01",
+        "filename": "r2_sample1_480p_36s.mp4",
+        "size_bytes": 5604635,
+        "sha256": "d5650a4464ad9d50f5577d1862fb18c9478c12d080edc3b9362c3ea1ad3a31cb",
+        "width": 854,
+        "height": 480,
+        "duration_seconds": 36.0,
+        "gate2_status": "BLOCKED_BY_CORS_XHR_RESPONSE",
+        "gate3_status": "NOT_RUN",
+        "playback_status": "NOT_RUN"
+      },
+      {
+        "sample_id": "R2-SAMPLE-02",
+        "filename": "r2_sample2_1080p_40s.mp4",
+        "size_bytes": 23326087,
+        "sha256": "7d29e008a75679ea06e755962c1fa0847bde7191f76500445e709941a02c6cfc",
+        "width": 1920,
+        "height": 1080,
+        "duration_seconds": 40.0,
+        "gate2_status": "NOT_RUN",
+        "gate3_status": "NOT_RUN",
+        "playback_status": "NOT_RUN"
+      },
+      {
+        "sample_id": "R2-NEGATIVE-01",
+        "filename": "r2_negative_mismatch.mp4",
+        "actual_size_bytes": 65536,
+        "declared_size_bytes": 131072,
+        "sha256": "07b172b513e09e30f8c1b76a18ac27b590fd0b98b4a7a2250dabab09b6737bb8",
+        "gate4_status": "NOT_RUN"
+      }
+    ]
+  },
+  "s3_request_accounting": {
+    "budget_limit": 25,
+    "total_attempts": 4,
+    "remaining_budget": 21,
+    "by_operation": {
+      "PutObject": 1,
+      "HeadObject": 2,
+      "GetObject": 0,
+      "DeleteObject": 1
+    },
+    "retries": 0,
+    "failed_client_attempts": 1,
+    "uploaded_bytes_confirmed": 5604635,
+    "downloaded_bytes": 0,
+    "total_transferred_bytes": 5604635
+  },
+  "cleanup_verification": {
+    "expected_completed_objects": 0,
+    "potentially_created_objects": 1,
+    "deleted_objects": 1,
+    "verified_absent_objects": 1,
+    "uncertain_objects_remaining": 0,
+    "cleanup_script_dry_run_exit": 0,
+    "cleanup_script_dry_run_candidates": 0,
+    "tmp_sources_leftovers": 0
+  },
+  "required_owner_cors_policy": [
+    {
+      "AllowedOrigins": [
+        "http://127.0.0.1:5173",
+        "http://localhost:5173"
+      ],
+      "AllowedMethods": [
+        "PUT"
+      ],
+      "AllowedHeaders": [
+        "Content-Type"
+      ],
+      "MaxAgeSeconds": 3600
+    }
+  ],
+  "offline_regression": {
+    "tec_run_id": "tec-20261206-124610-0c997ef",
+    "targeted_backend_passed": 152,
+    "targeted_backend_skipped": 1,
+    "full_backend_passed": 654,
+    "full_backend_failed": 0,
+    "full_backend_skipped": 16,
+    "frontend_vitest_passed": 447,
+    "frontend_vitest_failed": 0,
+    "frontend_lint_exit": 0,
+    "frontend_tsc_vite_build_exit": 0,
+    "tec_doctor_exit": 0,
+    "tec_all_safe_exit": 0,
+    "tec_self_tests_passed": 51,
+    "combined_offline_passed": 1152,
+    "baseline_comparison": "Matched FIN-04D1 baseline tec-20261205-080856-a2bb288 (0 regressions)"
+  },
+  "migrations_sha256": {
+    "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab979de5917b170257cf722fe691c76904750b5dc823664648f",
+    "87079e588ea0_add_cascade_deletes_and_indexes.py": "0afb626ba48239a9fffa6a1ac70511c3d4374180aefc22e29b7b177de28d55d3",
+    "a1e5c7b9d3f2_add_upload_session_cleanup_tracking.py": "275fe57cba3d91407c7a1e335677237c90a872a88a9065d83371fb3747c1bf03",
+    "b8a4e2c1d905_add_metadata_enrichment_staging.py": "fa4fd3d02accc2ded2bdea16bdd1be79b4bfcb6c9d65b371c56aeb90dd94175c",
+    "c3a1f7e9d042_add_source_license_fields.py": "21f17bd79c8d2d134c088e9263320c6c225ff0bafa2a673f4153e01a89c97e69",
+    "c9f1d4e8a723_add_auth_security_controls.py": "8fbf50b849b516dfbc44789e4502b792db7b9d520155d55c20dc9c08f79338ef",
+    "d4b2e8f1a053_create_movie_assets_table.py": "daa404c8f8e0da67ddebad32d27b8e0285ccbd958ae15a39f6fd99fa4294fb1d",
+    "e5f3a1b2c7d8_add_vietnamese_display_metadata.py": "385976505838a6cae775e053657cb8d8d64d6fbcee873f54d39cf36c7403019c",
+    "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b"
+  },
+  "changed_files_in_repo": [
+    "docs/finalization/FIN-04/FIN-04D/FIN04D2_EXECUTIVE_SUMMARY.md",
+    "docs/finalization/FIN-04/FIN-04D/R2_LIVE_E2E_VERIFICATION.md",
+    "docs/finalization/FIN-04/FIN-04D/R2_REQUEST_LEDGER.csv",
+    "docs/finalization/FIN-04/FIN-04D/R2_CLEANUP_VERIFICATION.md",
+    "docs/finalization/FIN-04/FIN-04D/fin04d2_summary.json",
+    "docs/finalization/FIN-02/FINALIZATION_MASTER_BACKLOG.md"
+  ],
+  "defects_discovered": [],
+  "fixes_implemented": []
+}
