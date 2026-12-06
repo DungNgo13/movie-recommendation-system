@@ -1,50 +1,51 @@
-# FIN-04D2 — R2 Exact-Object Cleanup Verification
+# FIN-04D2 — R2 Exact-Object Cleanup Verification (Cumulative: Initial + R1 Resume)
 
 | Field | Value |
 |---|---|
 | **Authorization ID** | `AUTH-FIN04D2-R2-LIVE-20261205` |
-| **Run ID** | `fin04d2-20261206-123729-77d865` |
+| **Initial Run ID (Blocked)** | `fin04d2-20261206-123729-77d865` (`4` S3 attempts: `seq 1..4`) |
+| **Resume Run ID (`FIN-04D2-R1`)** | `fin04d2-r1-20261206-130509-6f01df` (`14` S3 attempts: `seq 5..18`) |
 | **Authorized Bucket** | `movsug-media-test` |
-| **Cleanup Verdict** | **`COMPLETE` — Zero leftover test objects in `movsug-media-test`; zero leftover temp files in `tmp_sources/`** |
-| **Request Budget Used / Remaining** | **`4 / 25` attempts used (`21` remaining; `0` retries)** |
+| **Cleanup Verdict** | **`COMPLETE` — `0` leftover test objects in `movsug-media-test`; `0` temp files in `tmp_sources/`** |
+| **Cumulative S3 Budget Used / Remaining** | **`18 / 25` attempts used (`7` remaining; `0` retries; `0` re-deletes of prior object)** |
 
 ---
 
 ## 1. Execution Scope & Guardrails
 
-- **No `ListObjects` / bucket-wide scans**: Every S3 call ran through an exact-object allowlist proxy enforcing `Bucket == "movsug-media-test"` and blocking non-authorized SDK methods (`ListObjects`, `ListObjectsV2`, bulk delete, multipart).
-- **Zero credentials or signed query strings recorded**: Signed presigned URL query strings and Cloudflare credentials are omitted from all CSV, JSON, and Markdown evidence.
+- **No `ListObjects` / bucket scans / bulk delete**: Every S3 call passed through an explicit-object allowlist proxy enforcing `Bucket == "movsug-media-test"` and rejecting any method outside `{PutObject, HeadObject, GetObject, DeleteObject}`.
+- **No duplicate deletion of prior run**: The `seq 1` object from `fin04d2-20261206-123729-77d865` stayed marked `verified_absent` (`seq 4 HeadObject -> 404`) and was skipped during R1 cleanup.
+- **Zero credentials or signed query strings recorded**: Presigned URL query strings and Cloudflare credentials are omitted from all CSV, JSON, and Markdown artifacts.
 
 ---
 
-## 2. Explicit Object Allowlist & Cleanup Ledger
+## 2. Explicit Object Allowlist & Cumulative Cleanup Ledger
 
-| Sample ID | Movie UUID | Upload Session UUID | Exact Allowlisted Object Key | Expected Creation Status | Potentially Created? | Cleanup Action (`seq`) | Post-Cleanup Verification (`seq`) | Final Status |
+| Run ID | Sample ID | Movie UUID | Upload Session UUID | Exact Allowlisted Object Key | Creation Status | Delete Action (`seq`) | Post-Delete `HeadObject` (`seq`) | Final Status |
 |---|---|---|---|---|---|---|---|---|
-| `R2-SAMPLE-01` | `bfc08a30-59b3-42e9-9122-cfd215df6c55` | `84d67efb-0f4d-4066-be92-507a431b21d0` | `sources/movie_bfc08a30-59b3-42e9-9122-cfd215df6c55/84d67efb-0f4d-4066-be92-507a431b21d0/9V0uRXo95lxBvd3fkUrOTiux.mp4` | `uncertain` (browser PUT aborted with `net::ERR_FAILED` / CORS block) | **Yes** — `seq 2` `HeadObject` proved all `5,604,635` bytes were written to R2 | `seq 3` `DeleteObject` -> HTTP `204 DELETED` | `seq 4` `HeadObject` -> HTTP `404 NOT_FOUND` | **`verified_absent`** |
-| `R2-SAMPLE-02` | `c83e9027-0925-4127-89e0-7983f6ee712f` | *Not created* | *None* | `NOT_RUN` (stopped per CORS policy) | No | None required | N/A | **No object created** |
-| `R2-NEGATIVE-01` | `45ddcfe1-e109-4eb1-9c2c-d773f2f05cc1` | *Not created* | *None* | `NOT_RUN` (stopped per CORS policy) | No | None required | N/A | **No object created** |
+| `fin04d2-20261206-123729-77d865` | `R2-SAMPLE-01` *(prev)* | `bfc08a30-59b3-42e9-9122-cfd215df6c55` | `84d67efb-0f4d-4066-be92-507a431b21d0` | `sources/movie_bfc08a30-59b3-42e9-9122-cfd215df6c55/84d67efb-0f4d-4066-be92-507a431b21d0/9V0uRXo95lxBvd3fkUrOTiux.mp4` | `uncertain` (`5,604,635` B confirmed by `seq 2`) | `seq 3` -> `204 DELETED` *(not repeated in R1)* | `seq 4` -> `404 NOT_FOUND` | **`verified_absent`** |
+| `fin04d2-r1-20261206-130509-6f01df` | `R2-SAMPLE-01` | `05589d12-a6ff-4ffc-aadd-069ccb9c5eae` | `708fe287-2e14-4858-a3aa-7f6b158306ec` | `sources/movie_05589d12-a6ff-4ffc-aadd-069ccb9c5eae/708fe287-2e14-4858-a3aa-7f6b158306ec/Kfhr_EPjuXjDPRravXffd21E.mp4` | `verified` (`5,604,635` B `completed`) | `seq 13` -> `204 DELETED` | `seq 14` -> `404 NOT_FOUND` | **`verified_absent`** |
+| `fin04d2-r1-20261206-130509-6f01df` | `R2-SAMPLE-02` | `e6f3e164-7ede-4d36-919b-ac08cccc68ae` | `c32c8580-6a5d-489d-b10b-efdd667a2d46` | `sources/movie_e6f3e164-7ede-4d36-919b-ac08cccc68ae/c32c8580-6a5d-489d-b10b-efdd667a2d46/hZ31K3wtHxcwUjNk6UfJBZNI.mp4` | `created` (`23,326,087` B `completed`) | `seq 15` -> `204 DELETED` | `seq 16` -> `404 NOT_FOUND` | **`verified_absent`** |
+| `fin04d2-r1-20261206-130509-6f01df` | `R2-NEGATIVE-01` | `5db8ae2b-58e3-47c6-8427-4d18edcc7880` | `c793829b-323b-4bc3-ba06-fbb5c4f11457` | `sources/movie_5db8ae2b-58e3-47c6-8427-4d18edcc7880/c793829b-323b-4bc3-ba06-fbb5c4f11457/oUit68Ssn4sr3VQl9ZBiirgW.mp4` | `created` (`65,536` B `failed` at `/complete`) | `seq 17` -> `204 DELETED` | `seq 18` -> `404 NOT_FOUND` | **`verified_absent`** |
 
-### Cleanup Summary Counts
+### Cleanup Summary Counts (Cumulative Across Both Runs)
 
-- **Expected completed objects**: `0` (`POST /complete` was never reached due to browser CORS error).
-- **Potentially created (`uncertain`) objects**: `1` (`R2-SAMPLE-01` — confirmed present via `HeadObject` `200 EXISTS`, `5,604,635` bytes).
-- **Successfully deleted objects**: `1` (`seq 3` `DeleteObject`, HTTP `204`).
-- **Verified absent objects**: `1` (`seq 4` `HeadObject`, HTTP `404`).
-- **Objects with uncertain status remaining**: **`0`**.
-- **Remaining request budget**: **`21 / 25`**.
+- **Expected completed / created objects (`R1`)**: `3` (`2` completed valid + `1` negative mismatch PUT rejected at `/complete`).
+- **Potentially created objects (`Initial Run`)**: `1` (already deleted and verified absent in `seq 3..4`).
+- **Total objects deleted (`DeleteObject 204`)**: `4` (`1` initial + `3` R1).
+- **Total objects verified absent (`HeadObject 404`)**: **`4 / 4`** (`0` uncertain objects remaining).
+- **Remaining cumulative request budget**: **`7 / 25`**.
 
 ---
 
-## 3. Repository Cleanup Utility & Isolated Runtime State
+## 3. Repository Cleanup Utility & Isolated Runtime State (`fin04d2_r1.db`)
 
-1. **`backend/scripts/cleanup_r2_uploads.py` dry-run check** against isolated SQLite DB `fin04d2.db` (`0` S3 requests):
-   - Command: `backend\.venv\Scripts\python.exe scripts\cleanup_r2_uploads.py` (with `DATABASE_URL` pointed strictly at disposable `fin04d2.db`).
-   - Output: exit code `0`, `[DRY-RUN] candidates: 0` / `[DRY-RUN] would_delete=0 deleted=0 errors=0` (expected because the pending session had not passed `expires_at + 24h` grace window; therefore exact-key cleanup executed via allowlist-scoped `DeleteObject` + `HeadObject` instead).
-2. **Isolated local filesystem & DB checks**:
-   - `tmp_sources/` leftovers: `[]` (`0` temporary files).
-   - Isolated `fin04d2.db` movie records: all 3 seeded test movies remain `source_storage='local'`, `source_object_key=null`, `processing_status='no_video'`, `hls_playlist_path=null`.
-   - Disposable upload session (`84d67efb-0f4d-4066-be92-507a431b21d0`): remains isolated inside off-repo runtime `fin04d2.db` (`status='pending'`) with its R2 target key deleted and verified absent (`404`).
-   - Background test servers (`uvicorn` on `127.0.0.1:8000` and `vite` on `127.0.0.1:5173`): both terminated cleanly before offline regression.
+1. **`backend/scripts/cleanup_r2_uploads.py` dry-run check** against isolated `fin04d2_r1.db` (`0` S3 requests):
+   - Output: exit code `0`, `[DRY-RUN] candidates: 1` (`session=c793829b-323b-4bc3-ba06-fbb5c4f11457 movie=5db8ae2b-58e3-47c6-8427-4d18edcc7880 failed->failed action=would_delete`, `[DRY-RUN] would_delete=1 deleted=0 errors=0`).
+   - Verified `cleanup_r2_uploads.py` accurately identified the failed negative mismatch session in the isolated DB while leaving completed sessions untouched; actual S3 cleanup executed via allowlist-scoped exact-key `DeleteObject` + `HeadObject` for all 3 R1 objects.
+2. **Isolated filesystem & process cleanliness**:
+   - `tmp_sources/` leftovers after R1 FFmpeg jobs & cleanup: `[]` (`0` temporary source files).
+   - Isolated `fin04d2_r1.db`: `R2-SAMPLE-01` & `R2-SAMPLE-02` `completed`/`ready`, `R2-NEGATIVE-01` session `failed` & movie `no_video`/`source_storage='local'`/`hls_playlist_path=null`.
+   - Background daemons (`uvicorn` `127.0.0.1:8000` and `vite` `127.0.0.1:5173`): both terminated before offline regression.
 
-Related artifacts: [R2_REQUEST_LEDGER.csv](./R2_REQUEST_LEDGER.csv) · [R2_LIVE_E2E_VERIFICATION.md](./R2_LIVE_E2E_VERIFICATION.md) · [FIN04D2_EXECUTIVE_SUMMARY.md](./FIN04D2_EXECUTIVE_SUMMARY.md)
+Related artifacts: [R2_REQUEST_LEDGER.csv](./R2_REQUEST_LEDGER.csv) · [R2_LIVE_E2E_VERIFICATION.md](./R2_LIVE_E2E_VERIFICATION.md) · [FIN04D2R1_EXECUTIVE_SUMMARY.md](./FIN04D2R1_EXECUTIVE_SUMMARY.md) · [FIN04D2_EXECUTIVE_SUMMARY.md](./FIN04D2_EXECUTIVE_SUMMARY.md)

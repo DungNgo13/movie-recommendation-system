@@ -191,6 +191,25 @@ describe('MovieForm source storage persistence', () => {
     expect(startEncodingButton()).toBeInTheDocument();
   });
 
+  it('DEF-R2-ENCODE-BTN-01: shows Start Encoding after R2 upload when movie video_status is still no_video', async () => {
+    serverSource = sourceStatus({ source_storage: 'r2', source_available: true, hls_processing_supported: true, processing_status: 'no_video' });
+    renderForm(makeMovie({ video_status: 'no_video' }));
+
+    await waitFor(() => expect(storage()).toBe('r2'));
+    expect(screen.getByText('admin:sourceStatus.available')).toBeInTheDocument();
+    expect(startEncodingButton()).toBeInTheDocument();
+    expect(startEncodingButton()).not.toBeDisabled();
+  });
+
+  it('keeps Start Encoding hidden for R2 movie with video_status no_video when source_available is false', async () => {
+    serverSource = sourceStatus({ source_storage: 'r2', source_available: false, hls_processing_supported: true, processing_status: 'no_video' });
+    renderForm(makeMovie({ video_status: 'no_video' }));
+
+    await waitFor(() => expect(storage()).toBe('r2'));
+    expect(screen.getByText('admin:sourceStatus.unavailable')).toBeInTheDocument();
+    expect(startEncodingButton()).not.toBeInTheDocument();
+  });
+
   it('keeps encode available for local sources', async () => {
     renderForm();
     await waitFor(() => expect(storage()).toBe('local'));

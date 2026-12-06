@@ -4,48 +4,21 @@
 |---|---|
 | **Authorization ID** | `AUTH-FIN04D2-R2-LIVE-20261205` (`2026-12-05`, UTC+7) |
 | **Gate 0 (`FIN-04D1` Prerequisite)** | **`PASS`** (`P0-10 = PASS`, TEC `tec-20261205-080856-a2bb288`, `2/2` local FFmpeg/Chrome E2E) |
-| **Git State** | Branch `feat/fin-04d1-local-hls-e2e` @ `0c997efe0ff60cf8e1db67d4fc87bd442f292fd9` (`0` commits/pushes/merges made) |
-| **FIN-04D2 Verdict** | **`BLOCKED`** (`BLOCKED_R2_CORS_CONFIGURATION`) |
-| **FIN-04D Overall Verdict** | **`PARTIAL`** (`P0-10 = PASS`, `P0-12 = BLOCKED`) |
-| **Product Readiness** | **`PARTIAL`** (`P0-07`, `FIN-06B`, VPS/CD, `FIN-05` user study, academic reconciliation, supervisor approval remain pending) |
-| **Authorized Bucket & Budget** | `movsug-media-test` — **`4 / 25` S3 attempts used (`21` remaining; `0` leftover objects)** |
+| **Initial Attempt (`fin04d2-20261206-123729-77d865`)** | **`BLOCKED_R2_CORS_CONFIGURATION`** (`4/25` S3 attempts, cleaned up) |
+| **Resume Execution (`FIN-04D2-R1`: `fin04d2-r1-20261206-130509-6f01df`)** | **`PASS`** (owner CORS & scope confirmed; `14` additional attempts -> **`18 / 25` cumulative**) |
+| **FIN-04D2 Verdict / `P0-12`** | **`PASS`** |
+| **FIN-04D Overall Verdict** | **`PASS`** (`FIN-04D1 = PASS`, `FIN-04D2 = PASS`, `P0-10 = PASS`, `P0-12 = PASS`) |
+| **Product Readiness** | **`PARTIAL`** (`P0-07` multi-worker/Nginx, `FIN-06B` CI/CD, VPS deployment, `FIN-05` user study, academic reconciliation, supervisor approval remain pending) |
+| **Authorized Bucket & Cleanup** | `movsug-media-test` — **`0` leftover objects** (`4/4` test objects across both runs verified `404` absent) |
 
 ---
 
-## Key Findings
+## Key Verified Outcomes
 
-1. **Gate 0 & Gate 1 Passed Cleanly (`0` S3 Calls)**: All 5 FIN-04D1 evidence files, FFmpeg/Chrome/ABR/resume metrics, and offline regression baseline checks (`654` BE / `447` FE / `51` TEC) verified cleanly. Isolated SQLite DB (`fin04d2.db`), off-repo media root, TMDB/SMTP disablement, `R2_MAX_UPLOAD_BYTES=30000000`, and an allowlist-enforcing budget proxy (`max=25`) operated cleanly.
-2. **Gate 2 Blocked by Bucket CORS (`BLOCKED_R2_CORS_CONFIGURATION`)**:
-   - In Google Chrome from `http://127.0.0.1:5173/admin/movies`, `R2-SAMPLE-01` (`r2_sample1_480p_36s.mp4`, `5,604,635` bytes) created upload session `84d67efb-0f4d-4066-be92-507a431b21d0` and fired `XMLHttpRequest PUT`.
-   - Chrome rejected the cross-origin XHR response (`Access to XMLHttpRequest at ...` / `net::ERR_FAILED`), showing `"Tải lên thất bại. Mất kết nối mạng trong khi tải lên."` in the admin UI.
-   - `seq 2` `HeadObject` revealed the signed `PUT` had already transmitted `5,604,635` bytes to `movsug-media-test` (`200 EXISTS`), confirming the failure was missing `Access-Control-Allow-Origin` on R2's CORS policy for `http://127.0.0.1:5173`.
-   - Execution stopped immediately as required: `R2-SAMPLE-02`, Gate 3 (`GetObject`/FFmpeg/HLS), browser playback/ABR/resume, and Gate 4 (`R2-NEGATIVE-01`) remain **`NOT_RUN`**.
-3. **Mandatory Exact-Object Cleanup Verified Complete (`0` Leftovers)**:
-   - `seq 2` `HeadObject` (`200 EXISTS`, `5,604,635` B) -> `seq 3` `DeleteObject` (`204 DELETED`) -> `seq 4` `HeadObject` (`404 NOT_FOUND` `verified_absent`).
-   - `backend/scripts/cleanup_r2_uploads.py` dry-run returned exit `0` (`candidates: 0`). Temp directory `tmp_sources/` has `0` files.
-4. **Offline Full Regression & Migrations Intact (`0` Regressions)**:
-   - Targeted BE (`152 passed, 1 skipped`), Full BE (`654 passed, 16 skipped`), FE ESLint (`0`), `tsc -b && vite build` (`0`), FE Vitest (`447 passed`), TEC `doctor` (`0`), TEC `all-safe` (`tec-20261206-124610-0c997ef`: `654` BE + `447` FE), TEC self-tests (`51 passed`) — total **`1,152` passed, `0` failed, `16` skipped**. All `9/9` Alembic migration SHA-256 checksums match identically.
+1. **CORS Configuration Verified in Live Chrome `158`**: Following explicit owner confirmation of CORS and bucket-scoped credentials on `movsug-media-test`, Chrome `OPTIONS` (`204`, `Access-Control-Allow-Origin: http://127.0.0.1:5173`, `Allow-Methods: PUT`, `Allow-Headers: content-type`) and presigned `PUT` (`200`) succeeded cleanly for both `R2-SAMPLE-01` (`5,604,635` B) and `R2-SAMPLE-02` (`23,326,087` B).
+2. **Confirmed & Remediated `DEF-R2-ENCODE-BTN-01`**: Reproduced after `R2-SAMPLE-01` R2 upload (`videoStatus='no_video'` hid the Start Encoding button even when `source_storage='r2'`, `source_available=true`, `hls_processing_supported=true`); fixed in [MovieForm.tsx](../../../../frontend/src/components/admin/MovieForm.tsx#L734-L744) + 2 regression tests in [MovieForm.test.tsx](../../../../frontend/src/components/admin/MovieForm.test.tsx#L194-L210) and verified via real UI clicks in Chrome.
+3. **Real R2 `GetObject` -> SHA-256 Match -> FFmpeg -> HLS -> Chrome E2E**: Both R2-origin streams matched fixture SHA-256 bit-for-bit, generated valid HLS (`360p,480p` and `360p,480p,720p,1080p`), passed `ffprobe`/HTTP MIME/full HTTP decode (`rc=0`), left `0` files in `tmp_sources/`, and passed Chrome playback, manual quality switching, controlled ABR (`2200 -> 550 kbps` downshift to `360p`), and reload resume (`|Δ| = 0.943s` & `0.863s <= 5.0s`).
+4. **Negative Size-Mismatch (`R2-NEGATIVE-01`) & Cleanup Complete**: `65,536` B uploaded vs `131,072` B declared failed `POST /complete` with HTTP `422` (`upload_verification_failed`), leaving the movie unplayable (`source_storage='local'`, `hls_playlist_path=null`, `POST /process-hls` rejected `422`). All created test objects were deleted (`204`) and verified absent (`404`) within **`18 / 25` cumulative S3 attempts** (`7` remaining).
+5. **Post-Fix Offline Regression Verified**: Targeted BE (`152 passed, 1 skipped`), Full BE (`654 passed, 16 skipped`), FE Vitest (`449 passed`), ESLint/tsc/Vite build (exit `0`), TEC `doctor` (exit `0`), TEC `all-safe` (`tec-20261206-132156-fa22256`), and TEC self-tests (`51 passed`) — **`1,154 passed, 0 failed, 16 skipped`**; `9/9` Alembic migration checksums intact.
 
-## Owner Action Required to Unblock `P0-12`
-
-Apply this minimal CORS rule on Cloudflare R2 bucket **`movsug-media-test`** (verified sufficient for [r2UploadService.ts](../../../../frontend/src/services/r2UploadService.ts#L276-L326), which sends only `PUT` + `Content-Type`):
-
-```json
-[
-  {
-    "AllowedOrigins": [
-      "http://127.0.0.1:5173",
-      "http://localhost:5173"
-    ],
-    "AllowedMethods": [
-      "PUT"
-    ],
-    "AllowedHeaders": [
-      "Content-Type"
-    ],
-    "MaxAgeSeconds": 3600
-  }
-]
-```
-
-Evidence index: [R2_LIVE_E2E_VERIFICATION.md](./R2_LIVE_E2E_VERIFICATION.md) · [R2_REQUEST_LEDGER.csv](./R2_REQUEST_LEDGER.csv) · [R2_CLEANUP_VERIFICATION.md](./R2_CLEANUP_VERIFICATION.md) · [fin04d2_summary.json](./fin04d2_summary.json) · [FINALIZATION_MASTER_BACKLOG.md](../../FIN-02/FINALIZATION_MASTER_BACKLOG.md)
+Evidence index: [FIN04D2R1_EXECUTIVE_SUMMARY.md](./FIN04D2R1_EXECUTIVE_SUMMARY.md) · [R2_LIVE_E2E_VERIFICATION.md](./R2_LIVE_E2E_VERIFICATION.md) · [R2_REQUEST_LEDGER.csv](./R2_REQUEST_LEDGER.csv) · [R2_CLEANUP_VERIFICATION.md](./R2_CLEANUP_VERIFICATION.md) · [fin04d2_summary.json](./fin04d2_summary.json) · [FINALIZATION_MASTER_BACKLOG.md](../../FIN-02/FINALIZATION_MASTER_BACKLOG.md)

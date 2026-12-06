@@ -1,33 +1,32 @@
 {
   "authorization_id": "AUTH-FIN04D2-R2-LIVE-20261205",
   "execution_date": "2026-12-06",
-  "run_id": "fin04d2-20261206-123729-77d865",
+  "initial_run_id": "fin04d2-20261206-123729-77d865",
+  "resume_run_id": "fin04d2-r1-20261206-130509-6f01df",
+  "owner_configuration_confirmed": true,
   "verdicts": {
     "fin04d1_prerequisite": "PASS",
     "p0_10_status": "PASS",
-    "fin04d2_status": "BLOCKED",
-    "fin04d2_blocker_code": "BLOCKED_R2_CORS_CONFIGURATION",
-    "p0_12_status": "BLOCKED",
-    "fin04d_overall": "PARTIAL",
+    "fin04d2_initial_status": "BLOCKED_R2_CORS_CONFIGURATION",
+    "fin04d2_r1_status": "PASS",
+    "fin04d2_status": "PASS",
+    "p0_12_status": "PASS",
+    "fin04d_overall": "PASS",
     "product_readiness": "PARTIAL",
     "supervisor_approval": "PENDING",
     "cleanup_status": "COMPLETE"
   },
   "git_state": {
     "branch": "feat/fin-04d1-local-hls-e2e",
-    "initial_and_final_head": "0c997efe0ff60cf8e1db67d4fc87bd442f292fd9",
-    "a2bb288_commit": {
-      "full_sha": "a2bb288c2fa01597644de6109862abbd19869632",
-      "parent_sha": "a57cb8cd4e9ad14d536bc84a69869a2d0942b502",
-      "author": "DungNgo13 <lekimhanu8@gmail.com>",
-      "authored_date": "2026-12-05T14:47:08+07:00",
-      "provenance_note": "Committed locally under owner Git account identity on top of verified CI commit a57cb8cd (GitHub Actions run 47477365249); separate offline owner authorization record not independently observable from Git metadata alone."
-    },
+    "r1_initial_head": "fa222568f9c47fe4615f14a51b0b062fbbd6b9df",
+    "previous_report_head": "0c997efe0ff60cf8e1db67d4fc87bd442f292fd9",
+    "a2bb288_full_sha": "a2bb288c2fa01597644de6109862abbd19869632",
     "unauthorized_git_ops": false
   },
   "r2_environment": {
     "authorized_bucket": "movsug-media-test",
-    "credential_scope_status": "ENV_PRESENT_BUCKET_MATCHED_BOUNDARY_ENFORCED_BY_PROXY_IAM_NOT_OFFLINE_AUDITABLE",
+    "cors_verified_in_browser": true,
+    "cors_origin": "http://127.0.0.1:5173",
     "live_tmdb_enabled": false,
     "live_smtp_enabled": false,
     "max_upload_bytes_override": 30000000
@@ -43,24 +42,25 @@
         "filename": "r2_sample1_480p_36s.mp4",
         "size_bytes": 5604635,
         "sha256": "d5650a4464ad9d50f5577d1862fb18c9478c12d080edc3b9362c3ea1ad3a31cb",
-        "width": 854,
-        "height": 480,
-        "duration_seconds": 36.0,
-        "gate2_status": "BLOCKED_BY_CORS_XHR_RESPONSE",
-        "gate3_status": "NOT_RUN",
-        "playback_status": "NOT_RUN"
+        "downloaded_sha256_match": true,
+        "ffmpeg_qualities": "360p,480p",
+        "hls_segments": 8,
+        "playback_progressed": true,
+        "manual_quality_switch": "360p",
+        "resume_delta_seconds": 0.943
       },
       {
         "sample_id": "R2-SAMPLE-02",
         "filename": "r2_sample2_1080p_40s.mp4",
         "size_bytes": 23326087,
         "sha256": "7d29e008a75679ea06e755962c1fa0847bde7191f76500445e709941a02c6cfc",
-        "width": 1920,
-        "height": 1080,
-        "duration_seconds": 40.0,
-        "gate2_status": "NOT_RUN",
-        "gate3_status": "NOT_RUN",
-        "playback_status": "NOT_RUN"
+        "downloaded_sha256_match": true,
+        "ffmpeg_qualities": "360p,480p,720p,1080p",
+        "hls_segments": 16,
+        "playback_progressed": true,
+        "manual_quality_switch": "720p",
+        "abr_downshift_observed": "480p -> 360p (2200 -> 550 kbps)",
+        "resume_delta_seconds": 0.863
       },
       {
         "sample_id": "R2-NEGATIVE-01",
@@ -68,67 +68,76 @@
         "actual_size_bytes": 65536,
         "declared_size_bytes": 131072,
         "sha256": "07b172b513e09e30f8c1b76a18ac27b590fd0b98b4a7a2250dabab09b6737bb8",
-        "gate4_status": "NOT_RUN"
+        "complete_http_status": 422,
+        "complete_error_code": "upload_verification_failed",
+        "process_hls_attempt_status": 422,
+        "passed": true
       }
     ]
   },
   "s3_request_accounting": {
-    "budget_limit": 25,
-    "total_attempts": 4,
-    "remaining_budget": 21,
-    "by_operation": {
-      "PutObject": 1,
-      "HeadObject": 2,
-      "GetObject": 0,
-      "DeleteObject": 1
+    "cumulative_budget_limit": 25,
+    "previous_run_attempts": 4,
+    "r1_additional_attempts": 14,
+    "cumulative_attempts": 18,
+    "cumulative_remaining": 7,
+    "by_operation_cumulative": {
+      "PutObject": 4,
+      "HeadObject": 8,
+      "GetObject": 2,
+      "DeleteObject": 4
     },
     "retries": 0,
-    "failed_client_attempts": 1,
-    "uploaded_bytes_confirmed": 5604635,
-    "downloaded_bytes": 0,
-    "total_transferred_bytes": 5604635
+    "previous_uploaded_bytes": 5604635,
+    "r1_uploaded_bytes": 28996258,
+    "cumulative_uploaded_bytes": 34600893,
+    "cumulative_downloaded_bytes": 28930722,
+    "cumulative_transferred_bytes": 63531615
   },
   "cleanup_verification": {
-    "expected_completed_objects": 0,
-    "potentially_created_objects": 1,
-    "deleted_objects": 1,
-    "verified_absent_objects": 1,
+    "previous_objects_verified_absent": 1,
+    "r1_objects_deleted_and_verified_absent": 3,
+    "total_objects_verified_absent": 4,
     "uncertain_objects_remaining": 0,
     "cleanup_script_dry_run_exit": 0,
-    "cleanup_script_dry_run_candidates": 0,
+    "cleanup_script_dry_run_candidates": 1,
     "tmp_sources_leftovers": 0
   },
-  "required_owner_cors_policy": [
+  "defects_discovered": [
     {
-      "AllowedOrigins": [
-        "http://127.0.0.1:5173",
-        "http://localhost:5173"
+      "id": "DEF-R2-ENCODE-BTN-01",
+      "component": "frontend/src/components/admin/MovieForm.tsx",
+      "severity": "high",
+      "status": "FIXED_AND_VERIFIED",
+      "summary": "Start Encoding button hidden after R2 direct upload when movie processing_status remained no_video despite source_storage=r2, source_available=true, hls_processing_supported=true."
+    }
+  ],
+  "fixes_implemented": [
+    {
+      "defect_id": "DEF-R2-ENCODE-BTN-01",
+      "files": [
+        "frontend/src/components/admin/MovieForm.tsx",
+        "frontend/src/components/admin/MovieForm.test.tsx"
       ],
-      "AllowedMethods": [
-        "PUT"
-      ],
-      "AllowedHeaders": [
-        "Content-Type"
-      ],
-      "MaxAgeSeconds": 3600
+      "verification": "MovieForm.test.tsx (14/14 passed, +2 regression tests) and real Chrome UI click encode on both R2-SAMPLE-01 and R2-SAMPLE-02."
     }
   ],
   "offline_regression": {
-    "tec_run_id": "tec-20261206-124610-0c997ef",
+    "tec_run_id": "tec-20261206-132156-fa22256",
     "targeted_backend_passed": 152,
     "targeted_backend_skipped": 1,
     "full_backend_passed": 654,
     "full_backend_failed": 0,
     "full_backend_skipped": 16,
-    "frontend_vitest_passed": 447,
+    "frontend_vitest_passed": 449,
     "frontend_vitest_failed": 0,
     "frontend_lint_exit": 0,
     "frontend_tsc_vite_build_exit": 0,
     "tec_doctor_exit": 0,
     "tec_all_safe_exit": 0,
     "tec_self_tests_passed": 51,
-    "combined_offline_passed": 1152,
-    "baseline_comparison": "Matched FIN-04D1 baseline tec-20261205-080856-a2bb288 (0 regressions)"
+    "combined_offline_passed": 1154,
+    "baseline_comparison": "+2 new DEF-R2-ENCODE-BTN-01 regression tests vs 1,152 FIN-04D1 baseline (0 failures)"
   },
   "migrations_sha256": {
     "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab979de5917b170257cf722fe691c76904750b5dc823664648f",
@@ -142,13 +151,14 @@
     "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b"
   },
   "changed_files_in_repo": [
+    "frontend/src/components/admin/MovieForm.tsx",
+    "frontend/src/components/admin/MovieForm.test.tsx",
+    "docs/finalization/FIN-04/FIN-04D/FIN04D2R1_EXECUTIVE_SUMMARY.md",
     "docs/finalization/FIN-04/FIN-04D/FIN04D2_EXECUTIVE_SUMMARY.md",
     "docs/finalization/FIN-04/FIN-04D/R2_LIVE_E2E_VERIFICATION.md",
     "docs/finalization/FIN-04/FIN-04D/R2_REQUEST_LEDGER.csv",
     "docs/finalization/FIN-04/FIN-04D/R2_CLEANUP_VERIFICATION.md",
     "docs/finalization/FIN-04/FIN-04D/fin04d2_summary.json",
     "docs/finalization/FIN-02/FINALIZATION_MASTER_BACKLOG.md"
-  ],
-  "defects_discovered": [],
-  "fixes_implemented": []
+  ]
 }
