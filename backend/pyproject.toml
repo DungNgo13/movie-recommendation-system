@@ -1,0 +1,18 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["app", "scripts", "tests"]
+exclude = [
+    ".venv",
+    "__pycache__",
+    "alembic/versions",
+    "reports",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+# B008: FastAPI dependency injection uses Depends(...) and File(...) as parameter defaults by framework convention.
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict, computed_field, field_validator, model_validator
+from pydantic import BaseModel, Field, ConfigDict, computed_field, field_validator
 from typing import Any, Dict, List, Optional, Union
 from uuid import UUID
 from datetime import date

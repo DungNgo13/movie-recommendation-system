@@ -9,16 +9,13 @@ Handles:
 - Calculating cryptographic checksums for raw files and splits
 """
 
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Literal
 import csv
 import hashlib
-import json
-import os
 import ssl
 import urllib.request
 import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
 
 import certifi
 
@@ -91,8 +88,11 @@ def download_and_extract_movielens(
     extracted_dir = dest_dir / "ml-latest-small"
 
     if not zip_path.exists():
+        if not url.startswith("https://"):
+            raise ValueError(f"Only HTTPS URLs are allowed for dataset downloads: {url!r}")
         ssl_ctx = ssl.create_default_context(cafile=certifi.where())
-        with urllib.request.urlopen(url, context=ssl_ctx) as response, open(zip_path, "wb") as out_file:
+        # URL scheme is restricted to https:// immediately above.
+        with urllib.request.urlopen(url, context=ssl_ctx) as response, open(zip_path, "wb") as out_file:  # nosec B310
             while chunk := response.read(65536):
                 out_file.write(chunk)
 
