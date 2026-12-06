@@ -731,7 +731,12 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
                 onChange={handleVideoUpload}
                 disabled={uploading || r2Busy}
               />
-              {!hlsBlockedForSource && (videoStatus === 'uploaded' || videoStatus === 'failed' || videoStatus === 'ready') && (
+              {!hlsBlockedForSource && (
+                videoStatus === 'uploaded' ||
+                videoStatus === 'failed' ||
+                videoStatus === 'ready' ||
+                (isR2Source && Boolean(sourceStatus?.source_available) && videoStatus !== 'processing')
+              ) && (
                 <button
                   type="button"
                   className="btn btn--primary"

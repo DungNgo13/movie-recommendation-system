@@ -90,6 +90,8 @@
     "quality": "Quality",
     "speed": "Speed",
     "normal": "Normal",
-    "auto": "Auto"
+    "auto": "Auto",
+    "playbackError": "Unable to play this video stream. Please try again.",
+    "retry": "Retry"
   }
 }

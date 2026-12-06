@@ -1,0 +1,66 @@
+{
+  "authorization_id": "AUTH-FIN04D-INT-FIN06B-20261206",
+  "track": "TRACK_A_FIN04D_INTEGRATION",
+  "verdict": "PASS",
+  "branch": "feat/fin-04d1-local-hls-e2e",
+  "verified_implementation_sha": "dbd8c4c4d44f3d98edd86f153bdab4527fcc132d",
+  "earlier_streaming_commits": [
+    "a2bb288c2fa01597644de6109862abbd19869632",
+    "0c997efe0ff60cf8e1db67d4fc87bd442f292fd9",
+    "fa222568f9c47fe4615f14a51b0b062fbbd6b9df"
+  ],
+  "r2_authorization_closure": {
+    "previous_authorization_id": "AUTH-FIN04D2-R2-LIVE-20261205",
+    "status": "CLOSED",
+    "cumulative_limit": 25,
+    "cumulative_used": 18,
+    "unused_not_reusable": 7,
+    "remaining_objects": 0,
+    "new_r2_requests_in_track_a": 0
+  },
+  "remote_ci": {
+    "run_id": 47657243071,
+    "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47657243071",
+    "trigger_event": "workflow_dispatch",
+    "head_sha": "dbd8c4c4d44f3d98edd86f153bdab4527fcc132d",
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": {
+      "Backend Linux (3.12)": {"id": 146106408979, "conclusion": "success", "passed": 654, "skipped": 16, "coverage_pct": 78},
+      "Backend Linux (3.14)": {"id": 146106409060, "conclusion": "success", "passed": 654, "skipped": 16, "coverage_pct": 77},
+      "PostgreSQL Integration (PG 16)": {"id": 146106408773, "conclusion": "success", "tests": 21, "passed": 21, "failed": 0, "skipped": 0, "alembic_valid_head": "c9f1d4e8a723"},
+      "Frontend Verification (Node 24)": {"id": 146106408964, "conclusion": "success", "vitest_files": 29, "vitest_passed": 449},
+      "TEC Safe Verification & Self-Tests": {"id": 146106408923, "conclusion": "success", "tec_run_id": "tec-20261206-135050-dbd8c4c", "self_tests_passed": 51}
+    }
+  },
+  "local_offline_checkpoint": {
+    "tec_run_id": "tec-20261206-135151-dbd8c4c",
+    "backend_passed": 654,
+    "backend_skipped": 16,
+    "frontend_passed": 449,
+    "tec_self_tests_passed": 51,
+    "combined_passed": 1154
+  },
+  "pull_requests": {
+    "ci_security_pr": {
+      "number": 2,
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/pull/2",
+      "head": "ci/fin-06a-linux-postgres-gates",
+      "base": "main",
+      "head_sha": "a57cb8cd4e9ad14d536bc84a69869a2d0942b502",
+      "state": "open",
+      "merged": false
+    },
+    "streaming_stacked_pr": {
+      "number": 3,
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/pull/3",
+      "head": "feat/fin-04d1-local-hls-e2e",
+      "base": "ci/fin-06a-linux-postgres-gates",
+      "implementation_head_sha": "dbd8c4c4d44f3d98edd86f153bdab4527fcc132d",
+      "state": "open",
+      "merged": false,
+      "auto_merge": null
+    }
+  },
+  "migrations_preserved": 9
+}
