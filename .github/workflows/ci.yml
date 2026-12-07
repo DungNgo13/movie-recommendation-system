@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - "ci/**"
+      - "quality/**"
   pull_request:
     branches:
       - main
+      - "feat/fin-04d1-local-hls-e2e"
   workflow_dispatch:
 
 permissions:
@@ -364,14 +366,22 @@ jobs:
         run: |
           backend/.venv/bin/ruff check backend/app backend/scripts backend/tests --select E9,F63,F7,F82
 
-      - name: "[Baseline Report] Ruff configured quality & style debt audit"
+      - name: "[Baseline & Regression Ceiling] Ruff configured quality & style debt audit"
         run: |
           backend/.venv/bin/ruff check backend/app backend/scripts backend/tests \
             --config backend/pyproject.toml \
             --output-format json \
             --output-file ci-artifacts/quality/ruff-report.json \
             --exit-zero
-          backend/.venv/bin/python -c "import json, collections; d=json.load(open('ci-artifacts/quality/ruff-report.json')); print('Ruff configured findings:', len(d), dict(collections.Counter(x['code'] for x in d).most_common(10)))"
+          backend/.venv/bin/python -c "
+          import json, sys, collections
+          d = json.load(open('ci-artifacts/quality/ruff-report.json'))
+          baseline_ceiling = 871
+          print('Ruff configured findings:', len(d), f'(ceiling={baseline_ceiling})', dict(collections.Counter(x['code'] for x in d).most_common(10)))
+          if len(d) > baseline_ceiling:
+              print(f'ERROR: Ruff finding count {len(d)} exceeded FIN-06B baseline ceiling {baseline_ceiling}')
+              sys.exit(1)
+          "
 
       - name: "[Blocking] Bandit SAST gate (fail on HIGH or unapproved MEDIUM)"
         run: |
@@ -391,25 +401,6 @@ jobs:
           ]
           if highs or unexpected_med:
               print('Blocking Bandit findings:', highs + unexpected_med)
-              sys.exit(1)
-          "
-
-      - name: "[Baseline/Mitigated] Python dependency vulnerability audit (pip-audit)"
-        run: |
-          backend/.venv/bin/pip-audit -r backend/requirements.txt --format json --output ci-artifacts/quality/pip-audit-runtime.json || true
-          backend/.venv/bin/python -c "
-          import json, sys
-          data = json.load(open('ci-artifacts/quality/pip-audit-runtime.json'))
-          known_no_fix = {('python-jose', 'CVE-2026-85394'), ('python-jose', 'GHSA-3qf3-8w2g-rqmx'), ('ecdsa', 'CVE-2024-23342'), ('ecdsa', 'GHSA-wj6h-64fc-37mp')}
-          unexpected = []
-          for dep in data.get('dependencies', []):
-              for v in dep.get('vulns', []):
-                  vid = v.get('id', '')
-                  aliases = set(v.get('aliases', []) + [vid])
-                  if not any((dep['name'], a) in known_no_fix for a in aliases):
-                      unexpected.append((dep['name'], dep['version'], vid, v.get('fix_versions', [])))
-          print('pip-audit unexpected runtime vulns:', unexpected)
-          if unexpected:
               sys.exit(1)
           "
 
@@ -446,6 +437,10 @@ jobs:
           if real:
               sys.exit(1)
           "
+
+      - name: "[Blocking Pending Owner Decision] Python dependency audit (pip-audit)"
+        run: |
+          backend/.venv/bin/pip-audit -r backend/requirements.txt --format json --output ci-artifacts/quality/pip-audit-runtime.json --desc on
 
       - name: Upload FIN-06B quality & security artifacts
         if: always()
