@@ -427,14 +427,27 @@ jobs:
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           /tmp/gitleaks git . --report-format json --report-path ci-artifacts/quality/gitleaks-git.json --no-banner --exit-code 0
-          /tmp/gitleaks dir backend/app backend/scripts backend/tests frontend/src docs .github test_center --report-format json --report-path ci-artifacts/quality/gitleaks-dir.json --no-banner
+          for target in backend/app backend/scripts backend/tests frontend/src docs .github test_center; do
+            tag="${target//\//_}"
+            /tmp/gitleaks dir "$target" --report-format json --report-path "ci-artifacts/quality/gitleaks-dir-${tag}.json" --no-banner --exit-code 0
+          done
           python3 -c "
-          import json, sys
-          data = json.load(open('ci-artifacts/quality/gitleaks-git.json')) or []
-          # Only exact known SHA false positives in FIN-02 documentation matrix (no live secret).
-          real = [x for x in data if not (x.get('File') == 'docs/finalization/FIN-02/scope_matrix.csv' and x.get('RuleID') == 'generic-api-key')]
-          print('gitleaks Git history non-allowlisted findings:', len(real))
-          if real:
+          import glob, json, sys
+          raw_git = json.load(open('ci-artifacts/quality/gitleaks-git.json')) or []
+          # Only exact known commit-SHA false positives in FIN-02 documentation matrix (no live secret).
+          real_git = [
+              x for x in raw_git
+              if not (
+                  x.get('File') == 'docs/finalization/FIN-02/scope_matrix.csv'
+                  and x.get('RuleID') == 'generic-api-key'
+                  and x.get('StartLine') in (2, 5)
+              )
+          ]
+          dir_hits = []
+          for p in sorted(glob.glob('ci-artifacts/quality/gitleaks-dir-*.json')):
+              dir_hits.extend(json.load(open(p)) or [])
+          print(f'gitleaks Git history raw={len(raw_git)} non_fp={len(real_git)}; dir hits={len(dir_hits)}')
+          if real_git or dir_hits:
               sys.exit(1)
           "
 
