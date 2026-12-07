@@ -1,0 +1,119 @@
+{
+  "phase": "FIN-06B-R1",
+  "authorization_id": "AUTH-FIN06BR1-FIN03R-20261207",
+  "branch": "quality/fin-06b-quality-security-gates",
+  "base_commit_fin06b": "f4c1314d1af0766266f1de164ec682d61ed135a0",
+  "implementation_commits": [
+    "a4bc5f2",
+    "87a4b33e8affca12cfae75da0561bed410724342",
+    "8300719241f304509e8150fabd3599be4537080d"
+  ],
+  "implementation_sha": "8300719241f304509e8150fabd3599be4537080d",
+  "verdicts": {
+    "technical_implementation": "PASS",
+    "remote_verification": "REMOTE_RUN_FAILED",
+    "security_acceptance": "BLOCKED_OWNER_DECISION",
+    "overall": "BLOCKED"
+  },
+  "academic_source_status": "BLOCKED_SOURCE_ACCESS",
+  "closed_r2_authorization": {
+    "id": "AUTH-FIN04D2-R2-LIVE-20261205",
+    "status": "CLOSED",
+    "used": 18,
+    "limit": 25,
+    "new_requests_in_fin06br1": 0
+  },
+  "local_verification": {
+    "tec_run_id": "tec-20261207-062547-f4c1314",
+    "backend": {
+      "collected": 680,
+      "passed": 664,
+      "skipped": 16,
+      "failed": 0,
+      "all_statements_pct": 78.65,
+      "all_statements_covered": 7605,
+      "all_statements_total": 9669,
+      "all_branches_pct": 67.95,
+      "all_branches_covered": 1847,
+      "all_branches_total": 2718,
+      "all_combined_pct": 76.31,
+      "runtime_non_eval_statements_pct": 87.72,
+      "runtime_non_eval_statements_covered": 5914,
+      "runtime_non_eval_statements_total": 6742,
+      "runtime_non_eval_branches_pct": 74.36
+    },
+    "frontend": {
+      "test_files": 34,
+      "passed": 467,
+      "failed": 0,
+      "lines_pct": 70.06,
+      "lines_covered": 1926,
+      "lines_total": 2749,
+      "statements_pct": 67.21,
+      "branches_pct": 54.09,
+      "functions_pct": 62.92,
+      "hls_player_lines_pct": 93.22,
+      "npm_audit_vulnerabilities": 0,
+      "eslint_errors": 0,
+      "eslint_warnings": 0,
+      "tsc_errors": 0,
+      "vite_build_ms": 267
+    },
+    "tec_self_tests_passed": 51,
+    "total_offline_passed": 1182
+  },
+  "remote_ci": {
+    "archived_run": {
+      "run_id": 47763887772,
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47763887772",
+      "sha": "87a4b33e8affca12cfae75da0561bed410724342",
+      "conclusion": "failure",
+      "note": "5/5 core jobs success; Quality job failed Step 11 gitleaks multi-dir CLI invocation"
+    },
+    "verified_run": {
+      "run_id": 47764289938,
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47764289938",
+      "sha": "8300719241f304509e8150fabd3599be4537080d",
+      "attempt": 1,
+      "conclusion": "failure",
+      "jobs": {
+        "Backend Linux (3.12)": {"id": 146445760060, "conclusion": "success", "passed": 664, "skipped": 16},
+        "Backend Linux (3.14)": {"id": 146445759770, "conclusion": "success", "passed": 664, "skipped": 16},
+        "PostgreSQL Integration (PG 16)": {"id": 146445760058, "conclusion": "success", "tests": 21, "failures": 0, "skipped": 0},
+        "Frontend Verification (Node 24)": {"id": 146445760008, "conclusion": "success", "passed": 467, "lines_pct": 70.06, "branches_pct": 54.13},
+        "TEC Safe Verification & Self-Tests": {"id": 146445760150, "conclusion": "success", "tec_self_tests_passed": 51},
+        "Quality & Security Gates (FIN-06B)": {
+          "id": 146445760053,
+          "conclusion": "failure",
+          "blocking_step": "Step 12: pip-audit pending EXP-FIN06B-01 & EXP-FIN06B-02",
+          "steps_6_to_11": "success"
+        }
+      }
+    }
+  },
+  "security_exceptions": [
+    {
+      "exception_id": "EXP-FIN06B-01",
+      "package": "python-jose",
+      "version": "3.5.0",
+      "advisory_id": "PYSEC-2026-4298",
+      "aliases": ["CVE-2026-85394", "GHSA-3qf3-8w2g-rqmx"],
+      "fix_versions": [],
+      "owner_decision": "PENDING_OWNER_APPROVAL"
+    },
+    {
+      "exception_id": "EXP-FIN06B-02",
+      "package": "ecdsa",
+      "version": "0.19.2",
+      "advisory_id": "PYSEC-2026-1325",
+      "aliases": ["CVE-2024-23342", "GHSA-wj6h-64fc-37mp"],
+      "fix_versions": [],
+      "owner_decision": "PENDING_OWNER_APPROVAL"
+    }
+  ],
+  "automation_metrics": {
+    "metric_a_ac_coverage": "21/22 (95.45%)",
+    "metric_b_distinct_acceptance_ratio": "21/39 suite-level distinct cases (53.85%); 1145 automated unit/int tests + 51 TEC self-tests; 5 completed live manual E2E + 12 open manual scenarios",
+    "metric_c_executed_auto_pass_rate": "100% (1182/1182 local; 21/21 PG CI)"
+  }
+}

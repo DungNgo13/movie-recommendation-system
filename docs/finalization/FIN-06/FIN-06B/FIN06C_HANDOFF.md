@@ -11,7 +11,7 @@
 
 ## 1. Environment & Stack Alignment Checklist
 
-1. **Host OS & Disk Capacity**: Verify Ubuntu LTS version, free RAM/CPU, and available NVMe/disk capacity on `tltn.laetus.io.vn` before deploying or transcoding real HLS catalogs.
+1. **Host OS & Disk Capacity**: Verify Ubuntu LTS OS version, FFmpeg version, Node runtime, free RAM/CPU, and available NVMe/disk capacity on `tltn.laetus.io.vn` before deploying or transcoding real HLS catalogs.
 2. **Python Runtime (`P0-09`)**: Provision **Python `3.12+`** explicitly on the VPS (`backend/requirements.txt` & `requirements-research.txt` pin `numpy==2.5.1` and `scipy==1.18.0`, which require Python `>=3.12`). Verify `backend/.venv/bin/python -m pip check` passes cleanly on the VPS host.
 3. **Database Engine & Migrations (`P0-02`)**: Provision **PostgreSQL 16** and bootstrap new or empty schemas strictly via the CI-proven `Option A` sequence:
    - `python -m scripts.init_db` (verifies `VALID_HEAD = c9f1d4e8a723` / chain -> `f7c3d9a1b2e4`, `13` tables, `0` drift),
@@ -24,7 +24,7 @@
 
 - **Critical Runtime Constraint**: Current brute-force / recovery rate limiting (`P0-07` in `backend/app/core/rate_limit.py` & `routers/auth.py`) stores sliding-window counters **process-locally in memory**.
 - **Required VPS Process Policy Options** (choose explicitly in `FIN-06C`):
-  1. **Recommended Immediate Thesis/VPS Configuration**: Deploy Nginx reverse proxy + TLS in front of a **single Uvicorn worker (`--workers 1`)** behind `systemd` (`127.0.0.1:8000`) so `P0-07` process-local counters are `100%` consistent across all requests, AND configure `TRUSTED_PROXY_IPS=127.0.0.1` so `X-Forwarded-For` from Nginx is trusted while forged external `X-Forwarded-For` headers remain blocked.
+  1. **Recommended Immediate Thesis/VPS Configuration**: Deploy Nginx reverse proxy + TLS in front of a **single Uvicorn worker (`--workers 1`)** behind `systemd` (`127.0.0.1:8000`) so `P0-07` process-local counters remain consistent within one application process (this is a proposed operational policy, not yet verified on live VPS; multi-worker Nginx/app setups CANNOT share account-specific limits via Nginx IP rate-limiting alone and would require Redis under separate authorization). Configure exact implementation env var **`TRUSTED_PROXIES=127.0.0.1,::1`** (`backend/app/core/rate_limit.py:43` uses `TRUSTED_PROXIES`, not `TRUSTED_PROXY_IPS`).
   2. **Future Scale Alternative (Out of Immediate Single-Node Scope)**: If multi-worker Uvicorn/Gunicorn (`--workers N > 1`) is enabled on VPS, migrate the rate-limit backend from in-memory to **shared Redis** (`P0-07` multi-worker parity test mandatory before enabling `N > 1`).
 
 ---
@@ -32,7 +32,7 @@
 ## 3. HLS Storage & Media Disk Capacity Planning (`2.21x` Empirical Factor)
 
 - From verified `FIN-04D1` / `FIN-04D2-R1` multi-rendition FFmpeg measurements across real licensed MP4 inputs:
-  - Total HLS output size (`master.m3u8` + multiple bitrate/resolution TS variants) averaged **`~2.21x`** of the raw uploaded MP4 payload size over those two verified sample classes (actual expansion varies with source codec/CRF/resolution mix — do not treat `2.21x` as a universal constant across all aspect ratios or 4K bitrates).
+  - Across two real licensed MP4 sample inputs verified in `FIN-04D1` / `FIN-04D2-R1` (**`28,930,722` source bytes -> `64,045,185` generated HLS bytes**, observed empirical ratio **`~2.21x`**), multi-rendition HLS artifacts expand roughly twofold over raw upload size over those two verified samples (not a universal constant across arbitrary codecs, bitrates, or 4K profiles).
   - Reserve at least **`3.5x`** temporary headroom per largest active upload (`1x` transient `tmp_sources/` download + `~2.2x` HLS output + safety margin) and monitor `media/videos/tmp_sources/` after transcodes to guarantee `0` orphaned files (`finally` cleanup already proven in `video_source_resolver.py`).
 - Enforce periodic scheduled `cleanup_r2_uploads.py --dry-run` / grace-window audit (`>24h`) on `movsug-media` once production bucket operations begin (keeping test bucket `movsug-media-test` isolated and `AUTH-FIN04D2-R2-LIVE-20261205` strictly `CLOSED`).
 

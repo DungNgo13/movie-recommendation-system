@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Branch** | `quality/fin-06b-quality-security-gates` (`67bd1390cca27d7103e3a92419676add160d6fdd`, local-only) |
-| **Tools Pinned** | `ruff==0.17.6`, `bandit==1.9.4`, `pip-audit==2.10.1` (`backend/requirements-dev.txt`), `@vitest/coverage-v8@^4.1.1` (`frontend/package.json`), `gitleaks 8.30.1`, `jscpd 4.0.8` |
-| **Git Clone Check** | `git rev-parse --is-shallow-repository` = `false`; `262` commits across all refs (`258` commits scanned on full history of active branch chain) |
+| **Branch** | `quality/fin-06b-quality-security-gates` (`f4c1314d` FIN-06B base -> `87a4b33e` FIN-06B-R1 checkpoint) |
+| **Tools Pinned** | `ruff==0.17.6`, `bandit==1.9.4`, `pip-audit==2.10.1` (`backend/requirements-dev.txt`), `@vitest/coverage-v8@^4.1.1` (`4.1.12` in `frontend/package-lock.json`), `gitleaks 8.30.1`, `jscpd 4.0.8` |
+| **Git Clone Check** | `git rev-parse --is-shallow-repository` = `false`; `5` local branches (`262` commits across all refs, `259` commits scanned on `HEAD` branch history, `0` tags) |
 
 ---
 
@@ -50,8 +50,8 @@ Scanned targets: `backend/app` and `backend/scripts`.
 
 Detailed Finding Disposition:
 1. **`B324 [HIGH] — FIXED`** (`backend/app/services/recommendation/embeddings.py:278`): Non-cryptographic deterministic text vector hashing called `hashlib.md5(...)` without `usedforsecurity=False` (would raise `ValueError` on FIPS-enabled Python builds). Added `usedforsecurity=False` (vector output unchanged bit-for-bit).
-2. **`B310 [MEDIUM] — FIXED`** (`backend/app/recommendation_evaluation/dataset.py:93-97`): `urllib.request.urlopen(url)` lacked explicit scheme validation prior to `urlopen`. Enforced `if not url.startswith("https://"): raise ValueError(...)`, configured explicit `certifi.where()` TLS context, and annotated `# nosec B310` with zero parser warnings.
-3. **`B608 [MEDIUM] — VERIFIED FALSE POSITIVE (3 occurrences)`** (`backend/scripts/migrate_sqlite_to_pg.py` lines `166`, `172`, `246`): `f"SELECT COUNT(*) FROM {table}"` iterates strictly over module-level constant tuple `TABLE_ORDER` (`13` hardcoded schema table identifiers; zero user/external input). Retained untouched because `migrate_sqlite_to_pg.py` is proven cleanly in live PG 16 workflows.
+2. **`B310 [MEDIUM] — FIXED & HARDENED`** (`backend/app/recommendation_evaluation/dataset.py:76-107`): Enforced strict `url.startswith("https://")` pre-check, added `_HttpsOnlyRedirectHandler` to reject any non-`https://` HTTP redirect downgrade (`ValueError`), configured explicit `certifi.where()` TLS context via `urllib.request.build_opener(...)`, and verified with mocked HTTPS/redirect tests (`test_dataset_https_and_redirect_restrictions_mocked`). Uses scoped `# nosec B310` with zero parser warnings.
+3. **`B608 [MEDIUM] — VERIFIED FALSE POSITIVE (3 occurrences)`** (`backend/scripts/migrate_sqlite_to_pg.py` lines `165`, `171`, `245`, Bandit reports lines `166`, `172`, `246`): `text(f"SELECT COUNT(*) FROM {table_name}")` iterates strictly over hardcoded module-level constant `TABLE_ORDER` containing **`6` fixed schema identifiers** (`users`, `movies`, `ratings`, `user_favorites`, `watch_history`, `admin_audit_logs` at lines `56-63`); zero external or user-controlled input can reach this string.
 4. **`LOW [34 occurrences]`**: `try/except/pass`, standard `assert` / `subprocess` / binding patterns in offline tools & FFmpeg runner (reviewed, non-critical).
 
 ---
@@ -60,7 +60,7 @@ Detailed Finding Disposition:
 
 ### 4.1 Python (`pip-audit 2.10.1`)
 
-Checked both `backend/requirements.txt` (`runtime`) and `backend/requirements-dev.txt` (`dev`): **3 vulnerability entries across 2 packages** (`pip check`: `No broken requirements found.`):
+Checked both `backend/requirements.txt` (`runtime`) and `backend/requirements-dev.txt` (`dev`) via fresh `pip-audit 2.10.1 --desc on`: **`2` unique vulnerabilities** (`3` audit records due to duplicate `ecdsa 0.19.2` record; `pip check`: `No broken requirements found.`). Both proposed time-bounded security exceptions (`EXP-FIN06B-01`, `EXP-FIN06B-02`) remain **`PENDING_OWNER_APPROVAL`** (`SECURITY_ACCEPTANCE = BLOCKED_OWNER_DECISION`); see [SECURITY_EXCEPTION_REVIEW.md](SECURITY_EXCEPTION_REVIEW.md):
 
 | Package | Installed Version | Vulnerability IDs | Upstream `fix_versions` | Exploitability & Runtime Mitigation |
 |---|---|---|---|---|
@@ -80,20 +80,20 @@ Checked both `backend/requirements.txt` (`runtime`) and `backend/requirements-de
 
 ## 5. Secret Scan (`gitleaks 8.30.1`)
 
-- **Clone Integrity**: `git rev-parse --is-shallow-repository` = `false`; full commit graph (`262` commits across all refs, `258` commits along branch history) present and scanned (`22.55 MB` scanned in `1.54 s`).
+- **Clone Integrity**: `git rev-parse --is-shallow-repository` = `false`; `git show-ref` confirms all `5` branch heads present locally (`ci/fin-06a-linux-postgres-gates`, `feat/fin-04d1-local-hls-e2e`, `fix/tmdb-vi-fallback-provenance-20261126`, `main`, `quality/fin-06b-quality-security-gates`, `0` tags), `259` commits scanned (`22.71 MB` in `1.69 s`).
 - **Git History (`gitleaks git .`)**: `2` raw rule hits -> **BOTH verified FALSE POSITIVES**:
   - `docs/finalization/FIN-02/scope_matrix.csv` lines `2` and `5` (`commit 6bba7d0687`, rule `generic-api-key`) triggered on the 40-character commit SHA `ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0` paired with table text (`SECRET_KEY` documentation). Zero credentials present.
 - **Working Tree & Untracked Project Files (`gitleaks dir`)**: Scanned `backend/app`, `backend/scripts`, `backend/tests`, `frontend/src`, `docs`, `.github`, `test_center` -> **`0` findings**.
-- **Ignored Environment Files**: Verified `git ls-files .env` returns empty (`.env` stays strictly untracked/ignored by `.gitignore` and never printed or committed).
+- **Ignored Environment & Private Academic Files**: Verified `git ls-files .env` returns empty and `git check-ignore -v .local/...` excludes private `.local/` inputs (`.env` and `.local/` never tracked or printed).
 
 ---
 
 ## 6. Code Duplication (`jscpd 4.0.8`)
 
-Scanned `backend/app` and `frontend/src` (excluding `node_modules/`, `dist/`, `coverage/`, `*.test.*`, `*.spec.*`):
+Scanned `backend/app` and `frontend/src` (Python/TS/TSX/JS/CSS, excluding `node_modules/`, `dist/`, `coverage/`, `*.test.*`, `*.spec.*`, default `jscpd` min-tokens/min-lines):
 
-| Metric | BEFORE | AFTER | Target (`M11.03`) | Status |
+| Metric | FIN-06B Baseline (`f4c1314d`) | FIN-06B-R1 (`87a4b33e`) | Target (`M11.03`) | Status |
 |---|---:|---:|---|---|
 | **Exact Clones** | `58` | **`58`** | — | Stable |
-| **Duplicated Lines / Total** | `749 / 40,119` (**`1.8669%`**) | **`749 / 40,119`** (**`1.8669%`**) | `<= 5%` min / `<= 3%` target | **PASS** (`190` files across `7` formats) |
-| **Duplicated Tokens %** | `2.1120%` (`4,861 / 230,156`) | **`2.1120%`** | `<= 3%` | **PASS** |
+| **Duplicated Lines / Total** | `749 / 40,119` (`1.8669%`) | **`749 / 40,132`** (**`1.8663%`**) | `<= 5%` min / `<= 3%` target | **PASS** (`190` files across `7` formats) |
+| **Duplicated Tokens %** | `2.1120%` (`4,861 / 230,156`) | **`2.1112%`** | `<= 3%` | **PASS** |

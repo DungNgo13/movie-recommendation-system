@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Branch** | `quality/fin-06b-quality-security-gates` (`67bd1390cca27d7103e3a92419676add160d6fdd`, uncommitted local verification) |
+| **Branch** | `quality/fin-06b-quality-security-gates` (`67bd1390` pre-FIN06B baseline -> `f4c1314d` FIN-06B -> `87a4b33e` FIN-06B-R1) |
 | **Offline Mode** | `TEC_ALLOW_R2=false`, `R2_*=""`, `TMDB_ENABLE_LIVE_REQUESTS=false`, `SMTP_PASSWORD=""` |
 | **Backend Runner** | `pytest 9.1.1` + `pytest-cov 7.1.0` (`--cov=backend/app --cov-branch`) |
 | **Frontend Runner** | `vitest 4.1.12` + `@vitest/coverage-v8 ^4.1.1` (`4.1.12`) |
@@ -23,13 +23,13 @@
 
 | Metric Scope | BEFORE Baseline | AFTER Verified | Delta | FIN-03R Minimum / Target | FIN-06B Internal Target | Status |
 |---|---:|---:|---:|---|---|---|
-| **Collected / Executed Tests** | `670` (`654 pass, 16 skip`) | **`679`** (`663 pass, 16 skip, 0 fail`) | `+9` new risk tests | `100%` active pass | `100%` active pass | **PASS** |
-| **All `backend/app/` Statements** | `7,494 / 9,665` (`77.54%`) | **`7,579 / 9,663`** (`78.43%`) | `+0.89%` (`+85` stmts) | `>= 80%` / `>= 82%` | `>= 85%` | **PARTIAL** (cli/research eval scripts `57.00%`) |
-| **All `backend/app/` Branches** | `1,800 / 2,714` (`66.32%`) | **`1,838 / 2,716`** (`67.67%`) | `+1.35%` (`+38` branches) | Tracked | `>= 75%` | **PARTIAL** |
-| **All `backend/app/` Combined (`stmt+branch`)** | `75.08%` | **`76.07%`** | `+0.99%` | Tracked | Tracked | **PARTIAL** |
+| **Collected / Executed Tests** | `670` (`654 pass, 16 skip`) | **`680`** (`664 pass, 16 skip, 0 fail`) | `+10` new risk tests (`+1` HTTPS redirect test in R1) | `100%` active pass | `100%` active pass | **PASS** |
+| **All `backend/app/` Statements** | `7,494 / 9,665` (`77.54%`) | **`7,605 / 9,669`** (`78.65%`) | `+1.11%` (`+111` stmts) | `>= 80%` / `>= 82%` | `>= 85%` | **PARTIAL** (`cli`/`research` eval scripts `57.77%`) |
+| **All `backend/app/` Branches** | `1,800 / 2,714` (`66.32%`) | **`1,847 / 2,718`** (`67.95%`) | `+1.63%` (`+47` branches) | Tracked | `>= 75%` | **PARTIAL** |
+| **All `backend/app/` Combined (`stmt+branch`)** | `75.08%` | **`76.31%`** | `+1.23%` | Tracked | Tracked | **PARTIAL** |
 | **Runtime Non-Eval Statements** (excl. `recommendation_evaluation/`) | `5,826 / 6,743` (`86.40%`) | **`5,914 / 6,742`** (`87.72%`) | `+1.32%` (`+88` stmts) | `>= 80%` / `>= 82%` | `>= 85%` | **PASS** |
 | **Runtime Non-Eval Branches** | `1,424 / 1,966` (`72.43%`) | **`1,462 / 1,966`** (`74.36%`) | `+1.93%` (`+38` branches) | Tracked | Tracked | Improved |
-| **Offline Eval Package** (`app/recommendation_evaluation/`) | `1,668 / 2,922` (`57.08%`) | **`1,665 / 2,921`** (`57.00%`) | `-3` stmts cleaned | Excluded from runtime gate | Documented honestly | Documented (`cli.py`, `mmr_ablation.py`, `phase8c_eval.py`, `run.py` are `0%` offline CLIs) |
+| **Offline Eval Package** (`app/recommendation_evaluation/`) | `1,668 / 2,922` (`57.08%`) | **`1,691 / 2,927`** (`57.77%`) | `+0.69%` | Excluded from runtime gate | Documented honestly | Documented (`dataset.py` lifted `42.7% -> 61.0%` stmts) |
 
 ### 2.2 Frontend (`frontend/src/`)
 
@@ -91,7 +91,7 @@
 ### 4.1 New & Updated FIN-06B Test Files
 
 1. `backend/tests/test_admin_users.py` (`4` tests): admin user list RBAC (`401`/`403`), `security-audit`, promote/demote + last-admin guard, force-reset + account unlock (`DEF-07` closure).
-2. `backend/tests/test_core_services_coverage.py` (`5` tests): `history_service` save/resume/95% completion/legacy record/list/404, `avatar_service` type/size validation + stale avatar cleanup, `movie_assets` router CRUD/RBAC + `favorite_service` edge cases, `movie_service` CRUD/filter/metadata normalization, `rating_service` upsert/404 + `movie_asset_service` video replacement stale source/HLS directory scrub.
+2. `backend/tests/test_core_services_coverage.py` (`6` tests): `history_service` save/resume/95% completion/legacy record/list/404, `avatar_service` type/size validation + stale avatar cleanup, `movie_assets` router CRUD/RBAC + `favorite_service` edge cases, `movie_service` CRUD/filter/metadata normalization, `rating_service` upsert/404 + `movie_asset_service` video replacement stale source/HLS directory scrub, and `test_dataset_https_and_redirect_restrictions_mocked` (FIN-06B-R1).
 3. `frontend/src/services/coreServices.test.ts` (`6` tests): API header, auth error, and CRUD contracts across `ratingService`, `favoriteService`, `recsysService`, `recommendationService`, `adminService`, and `movieService`.
 4. `frontend/src/hooks/useFavoritesAndMovies.test.tsx` (`3` tests): `useFavorites` guest/authenticated paths and `useMovies` pagination/filter hooks.
 5. `frontend/src/pages/AuthPages.test.tsx` (`2` tests): `LoginPage` validation + guest history/favorites merge + home navigation; `RegisterPage` mismatch/validation + `/login` redirect.
