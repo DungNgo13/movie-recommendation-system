@@ -73,6 +73,15 @@ def compute_file_sha256(filepath: Path) -> str:
     return hasher.hexdigest()
 
 
+class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject HTTP redirects that attempt to downgrade an HTTPS download."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not str(newurl).startswith("https://"):
+            raise ValueError(f"Only HTTPS redirects are allowed for dataset downloads: {newurl!r}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def download_and_extract_movielens(
     dest_dir: Path,
     url: str = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip",
@@ -91,8 +100,12 @@ def download_and_extract_movielens(
         if not url.startswith("https://"):
             raise ValueError(f"Only HTTPS URLs are allowed for dataset downloads: {url!r}")
         ssl_ctx = ssl.create_default_context(cafile=certifi.where())
-        # URL scheme is restricted to https:// immediately above.
-        with urllib.request.urlopen(url, context=ssl_ctx) as response, open(zip_path, "wb") as out_file:  # nosec B310
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPSHandler(context=ssl_ctx),
+            _HttpsOnlyRedirectHandler(),
+        )
+        # Non-HTTPS URLs and redirects are explicitly rejected above; TLS verified via certifi.
+        with opener.open(url) as response, open(zip_path, "wb") as out_file:  # nosec B310
             while chunk := response.read(65536):
                 out_file.write(chunk)
 

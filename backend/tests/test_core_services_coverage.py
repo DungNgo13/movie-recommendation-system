@@ -299,3 +299,54 @@ def test_rating_service_and_movie_asset_service_cleanup(db_session: Session, tmp
     assert vid_movie.source_storage == "local"
     assert vid_movie.source_object_key is None
     assert vid_movie.processing_status == "uploaded"
+
+
+def test_dataset_https_and_redirect_restrictions_mocked(tmp_path, monkeypatch):
+    import urllib.request
+    import zipfile
+
+    from app.recommendation_evaluation import dataset as ds
+
+    with pytest.raises(ValueError, match="Only HTTPS"):
+        ds.download_and_extract_movielens(tmp_path / "d1", url="http://example.com/ml.zip")
+
+    with pytest.raises(ValueError, match="Only HTTPS"):
+        ds.download_and_extract_movielens(tmp_path / "d2", url="file:///etc/passwd")
+
+    handler = ds._HttpsOnlyRedirectHandler()
+    req = urllib.request.Request("https://files.grouplens.org/a.zip")
+    with pytest.raises(ValueError, match="HTTPS redirects"):
+        handler.redirect_request(req, None, 302, "Found", {}, "http://downgrade.example.com/a.zip")
+
+    # Mock HTTPS download without network I/O
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for fname in ("movies.csv", "ratings.csv", "tags.csv"):
+            zf.writestr(f"ml-latest-small/{fname}", "col\n1\n")
+    zip_bytes = buf.getvalue()
+
+    class _FakeResp:
+        def __init__(self, payload: bytes):
+            self._bio = io.BytesIO(payload)
+
+        def read(self, n: int = -1) -> bytes:
+            return self._bio.read(n)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    class _FakeOpener:
+        def open(self, target_url: str):
+            assert target_url.startswith("https://")
+            return _FakeResp(zip_bytes)
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *handlers: _FakeOpener())
+    extracted_dir, digest = ds.download_and_extract_movielens(
+        tmp_path / "d3",
+        url="https://files.grouplens.org/datasets/movielens/ml-latest-small.zip",
+    )
+    assert len(digest) == 64
+    assert (extracted_dir / "movies.csv").exists()
