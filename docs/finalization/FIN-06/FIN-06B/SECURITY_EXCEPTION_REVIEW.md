@@ -1,24 +1,25 @@
-# FIN-06B-R1 Security Exception Review & Pending Owner Decision Register
+# FIN-06B Security Exception Review & Closure Register
 
 | Field | Value |
 |---|---|
-| **Authorization** | `AUTH-FIN06BR1-FIN03R-20261207` (Authorizes investigation & proposal ONLY; **NO automatic acceptance**) |
-| **Security Acceptance Status** | **`BLOCKED_OWNER_DECISION`** |
+| **FIN-06B-R1 Authorization** | `AUTH-FIN06BR1-FIN03R-20261207` (Authorizes investigation & proposal ONLY; **NO automatic acceptance**) |
+| **FIN-06B-R2 Authorization** | `AUTH-FIN06BR2-JWT-20261207` (Authorizes `python-jose -> PyJWT==2.15.1` remediation; **exceptions NEVER approved**) |
+| **Security Acceptance Status** | **`CLOSED_BY_DEPENDENCY_REMOVAL`** *(transitioned from `BLOCKED_OWNER_DECISION` after actual removal + clean `pip-audit` = `0` in Run `48022331843`)* |
 | **Package Registries / Audit Source** | Fresh `pip-audit 2.10.1 --desc on` (`PYSEC` / OSV / `GHSA` advisory records) |
-| **Unique Python Vulnerabilities Found** | **`2` unique vulnerabilities** (`3` audit rows due to duplicate `ecdsa 0.19.2` OSV/NVD mapping in `pip-audit`) |
-| **Total Proposed Exceptions** | `2` (`EXP-FIN06B-01`, `EXP-FIN06B-02`) — both **`PENDING_OWNER_APPROVAL`** |
+| **Post-FIN-06B-R2 Runtime Vulnerabilities** | **`0` vulnerabilities** (`No known vulnerabilities found`, exit `0` — zero suppressions) |
+| **Historical Exception Records** | `2` (`EXP-FIN06B-01`, `EXP-FIN06B-02`) — both **`CLOSED_BY_DEPENDENCY_REMOVAL`** *(NEVER marked `APPROVED`)* |
 
 > [!IMPORTANT]
-> Per Section 6 of `AUTH-FIN06BR1-FIN03R-20261207`, CI workflow [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml) executes `pip-audit -r backend/requirements.txt --desc on` **without any allowlist suppression**. Until the project owner explicitly approves these time-bounded exceptions or approves migrating JWT tooling off `python-jose` (into `PyJWT`), the `quality-security-gates` CI job reports **`FAILED / BLOCKED`** transparently at the `pip-audit` step.
+> Per Section 6 of `AUTH-FIN06BR1-FIN03R-20261207` and Section 11 of `AUTH-FIN06BR2-JWT-20261207`, CI workflow [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml) executes `pip-audit -r backend/requirements.txt --desc on` **without any allowlist suppression**. Under `FIN-06B-R1` (`83007192`, `bb69d3cc`), Step 12 failed transparently (`BLOCKED_OWNER_DECISION`). Under `FIN-06B-R2` (`AUTH-FIN06BR2-JWT-20261207`, implementation SHA `1adb825f42822a86373255b074ab204f06f5f4d3`), migrating [security.py](../../../../backend/app/core/security.py) and [requirements.txt](../../../../backend/requirements.txt) from `python-jose[cryptography]==3.5.0` to `PyJWT==2.15.1` removed both `python-jose` and transitive `ecdsa` completely, causing CI Run [`48022331843`](https://github.com/DungNgo13/movie-recommendation-system/actions/runs/48022331843) Step 12 to exit `0` with `No known vulnerabilities found`.
 
 ---
 
-## 1. Concise Owner Decision Register
+## 1. Concise Closure Register (Prior Failed Baseline Preserved)
 
-| Exception ID | Package & Version | Primary Advisory ID | Aliases | Upstream Fix | Runtime Mitigation Summary | Proposed Expiry | Owner Decision |
+| Exception ID | Package & Version | Primary Advisory ID | Aliases | Upstream Fix | Closure Resolution (`FIN-06B-R2`) | Exception Approved? | Final Status |
 |---|---|---|---|---|---|---|---|
-| **`EXP-FIN06B-01`** | `python-jose==3.5.0` (Direct runtime) | `PYSEC-2026-4298` | `CVE-2026-85394`, `GHSA-3qf3-8w2g-rqmx` | **None** (`fix_versions=[]`) | Strict `algorithms=[ALGORITHM]` (`["HS256"]`) on all `jwt.decode` calls (`security.py:59`) | `2026-12-28` (or post-defense `2027-01-31` if migration deferred) | **`PENDING_OWNER_APPROVAL`** |
-| **`EXP-FIN06B-02`** | `ecdsa==0.19.2` (Transitive via `python-jose`) | `PYSEC-2026-1325` | `CVE-2024-23342`, `GHSA-wj6h-64fc-37mp` | **None** (`fix_versions=[]`, won't fix upstream) | MovSug uses symmetric `HS256` exclusively; `ecdsa` signing/ECDH APIs uncalled | `2026-12-28` (until `python-jose` replaced) | **`PENDING_OWNER_APPROVAL`** |
+| **`EXP-FIN06B-01`** | `python-jose==3.5.0` *(removed)* | `PYSEC-2026-4298` | `CVE-2026-85394`, `GHSA-3qf3-8w2g-rqmx` | **None** (`fix_versions=[]`) | Replaced by `PyJWT==2.15.1` (`HS256`-only, no `[crypto]`) in `1adb825f`; verified absent in clean runtime/dev/research venvs & `pip-audit` `0` in Run `48022331843` | **NO** | **`CLOSED_BY_DEPENDENCY_REMOVAL`** |
+| **`EXP-FIN06B-02`** | `ecdsa==0.19.2` *(removed)* | `PYSEC-2026-1325` | `CVE-2024-23342`, `GHSA-wj6h-64fc-37mp` | **None** (`fix_versions=[]`) | Transitive dependency removed along with `python-jose==3.5.0`; verified absent across all manifests, clean venvs, & `pip-audit` `0` in Run `48022331843` | **NO** | **`CLOSED_BY_DEPENDENCY_REMOVAL`** |
 
 ---
 
@@ -43,7 +44,7 @@
 | **Proposed expiration date** | **`2026-12-28`** *(short review window prior to thesis freeze `12-31`, extendable only to `2027-01-31` if owner defers `PyJWT` migration until post-defense)* |
 | **Review trigger** | Any change to JWT algorithms/key types, any new `python-jose` advisory, or owner authorization to replace `python-jose` with maintained `PyJWT` + `cryptography`. |
 | **Recommended remediation** | Keep scoped temporary exception ONLY with explicit owner sign-off, OR authorize a dedicated PR migrating [security.py](../../../../backend/app/core/security.py) from `python-jose` to `PyJWT` (`pyjwt`), which eliminates **both** `EXP-FIN06B-01` and `EXP-FIN06B-02` simultaneously. |
-| **Owner decision** | **`PENDING_OWNER_APPROVAL`** |
+| **Owner decision** | **`CLOSED_BY_DEPENDENCY_REMOVAL`** *(Never `APPROVED`; `python-jose==3.5.0` removed under `AUTH-FIN06BR2-JWT-20261207` on `1adb825f`, fresh `pip-audit` = `0`)* |
 
 ---
 
@@ -66,4 +67,4 @@
 | **Proposed expiration date** | **`2026-12-28`** *(coupled to `EXP-FIN06B-01`; immediately resolved if `python-jose` is replaced by `PyJWT`)* |
 | **Review trigger** | Any future use of `ES*` JWT algorithms or owner authorization to remove `python-jose`. |
 | **Recommended remediation** | Approve scoped temporary exception for `ecdsa==0.19.2` while `HS256`-only policy holds, OR authorize migrating `python-jose -> PyJWT` in a small separate change. |
-| **Owner decision** | **`PENDING_OWNER_APPROVAL`** |
+| **Owner decision** | **`CLOSED_BY_DEPENDENCY_REMOVAL`** *(Never `APPROVED`; transitive `ecdsa==0.19.2` eliminated on `1adb825f`, fresh `pip-audit` = `0`)* |
