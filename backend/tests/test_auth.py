@@ -1,13 +1,14 @@
-import pytest
-import sys
 import os
-import uuid
+import sys
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
-from jose import jwt
+from sqlalchemy.orm import Session, sessionmaker
 
 # Add the parent directory (backend) to the Python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -93,7 +94,7 @@ def test_expired_token(test_user):
         "/api/v1/auth/me",
         headers={"Authorization": f"Bearer {expired_token}"}
     )
-    # JWTError should happen, causing Invalid or expired
+    # PyJWTError should happen, causing Invalid or expired
     assert response.status_code == 401
     assert response.json()["detail"] == "Invalid or expired token"
 
