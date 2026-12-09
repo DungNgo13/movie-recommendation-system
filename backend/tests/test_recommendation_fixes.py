@@ -430,3 +430,82 @@ class TestColdStartExclusionRemediation:
 
         assert [r["id"] for r in recs_a] == [str(m_older.id), str(m_null.id)]
         assert [r["id"] for r in recs_b] == [str(m_newest.id), str(m_older.id), str(m_null.id)]
+
+
+# ─── 6. OBS-FIN05A-VEC-01: Small-Corpus Vectorizer Robustness Tests ──────────
+
+class TestSmallCorpusVectorizerRobustness:
+    """Verify tiny/shared/empty-metadata corpora do not raise unhandled ValueError."""
+
+    def test_small_corpus_shared_tokens_recovers_with_exclusions(self, db):
+        from app.services.recommendation.vectorizer import get_movie_vectors
+
+        m1 = _make_movie(db, "Limited 1", genres=["Action"], keywords=["tag"], release_date=date(2025, 1, 1))
+        m2 = _make_movie(db, "Limited 2", genres=["Action"], keywords=["tag"], release_date=date(2024, 1, 1))
+        m3 = _make_movie(db, "Limited 3", genres=["Action"], keywords=["tag"], release_date=date(2023, 1, 1))
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=m1.id, rating=1))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            matrix, movie_ids = get_movie_vectors(db)
+            recs = get_recommendations(db, user.id, top_n=5)
+
+        assert matrix is not None
+        assert len(movie_ids) == 3
+        assert [r["id"] for r in recs] == [str(m2.id), str(m3.id)]
+
+    def test_empty_metadata_corpus_falls_back_safely_with_exclusions(self, db):
+        from app.services.recommendation.vectorizer import get_movie_vectors
+
+        m_empty_disliked = Movie(
+            id=uuid.uuid4(),
+            title="",
+            overview="",
+            release_date=date(2026, 1, 1),
+            genres=[],
+            keywords=[],
+            director=None,
+            processing_status="ready",
+        )
+        m_empty_ok = Movie(
+            id=uuid.uuid4(),
+            title="",
+            overview="",
+            release_date=date(2024, 1, 1),
+            genres=[],
+            keywords=[],
+            director=None,
+            processing_status="ready",
+        )
+        db.add_all([m_empty_disliked, m_empty_ok])
+        user = _make_user(db)
+        db.commit()
+        db.add(Rating(user_id=user.id, movie_id=m_empty_disliked.id, rating=2))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            matrix, movie_ids = get_movie_vectors(db)
+            recs = get_recommendations(db, user.id, top_n=5)
+
+        assert matrix is None
+        assert movie_ids == []
+        assert [r["id"] for r in recs] == [str(m_empty_ok.id)]
+
+    def test_normal_corpus_retains_max_df_095(self, db):
+        from app.services.recommendation.vectorizer import _cache, get_movie_vectors
+
+        for i in range(10):
+            _make_movie(
+                db,
+                f"Distinct Catalog Film_{i}",
+                genres=["Drama" if i % 2 == 0 else "Sci-Fi"],
+                keywords=[f"unique_kw_{i}"],
+                release_date=date(2020 + (i % 5), 1, 1),
+            )
+
+        with patch.dict(os.environ, _env_filter_off):
+            matrix, _ = get_movie_vectors(db)
+
+        assert matrix is not None
+        assert _cache["vectorizer"].max_df == 0.95
