@@ -109,18 +109,65 @@ def revoke_pending_password_change_requests(
     return int(res.rowcount or 0)
 
 
-def record_login_success(db: Session, user: User, ip: str) -> None:
+def _is_postgresql(db: Session) -> bool:
+    try:
+        bind = db.get_bind()
+        return bind is not None and bind.dialect.name == "postgresql"
+    except Exception:
+        return False
+
+
+def _lock_user_row(db: Session, user_id: uuid.UUID) -> User | None:
     """
-    Record successful login metadata and reset failed-attempt counter.
-    Never silently unlocks non-active (e.g. suspect) accounts.
+    Fetch User by ID with populate_existing(), acquiring a PostgreSQL FOR UPDATE
+    row lock so concurrent auth state transitions serialize in canonical lock order:
+    ``users`` -> ``password_change_requests``.
+    """
+    query = db.query(User).populate_existing().filter(User.id == user_id)
+    if _is_postgresql(db):
+        query = query.with_for_update()
+    return query.first()
+
+
+def record_login_success(
+    db: Session,
+    user: User,
+    ip: str,
+    *,
+    expected_password_hash: str | None = None,
+    expected_token_version: int | None = None,
+) -> bool:
+    """
+    Atomically record successful login metadata and reset failed-attempt counter.
+    Enforces ``status == 'active'`` (and optional credential/version bindings) in
+    SQL so stale ORM state can never override a concurrent suspect lockout or
+    credential change (DEF-PG-RACE-04). Returns True on commit, False otherwise.
     """
     if user.status != "active":
         raise ValueError(f"Refusing record_login_success for non-active user status={user.status!r}")
 
-    user.last_login_at = _utc_now_naive()
-    user.last_login_ip = ip[:45] if ip else "unknown"
-    user.failed_login_attempts = 0
+    now = _utc_now_naive()
+    safe_ip = ip[:45] if ip else "unknown"
+    stmt = sa_update(User).where(User.id == user.id, User.status == "active")
+    if expected_password_hash is not None:
+        stmt = stmt.where(User.password_hash == expected_password_hash)
+    if expected_token_version is not None:
+        stmt = stmt.where(sa_func.coalesce(User.token_version, 0) == expected_token_version)
+
+    res = db.execute(
+        stmt.values(
+            last_login_at=now,
+            last_login_ip=safe_ip,
+            failed_login_attempts=0,
+        )
+    )
+    if res.rowcount != 1:
+        db.rollback()
+        return False
+
     db.commit()
+    db.refresh(user)
+    return True
 
 
 def record_login_failure(db: Session, email: str) -> bool:
@@ -202,20 +249,25 @@ def reset_password(db: Session, token: str, new_password: str) -> bool:
     if user is None:
         return False
 
+    locked_user = _lock_user_row(db, user.id)
+    if locked_user is None or locked_user.password_reset_token != token:
+        db.rollback()
+        return False
+
     now = _utc_now_naive()
-    expires = _ensure_naive(user.password_reset_expires)
+    expires = _ensure_naive(locked_user.password_reset_expires)
     expired = expires is None or expires < now
 
     if expired:
         db.execute(
             sa_update(User)
-            .where(User.id == user.id, User.password_reset_token == token)
+            .where(User.id == locked_user.id, User.password_reset_token == token)
             .values(password_reset_token=None, password_reset_expires=None)
         )
         db.commit()
         return False
 
-    was_suspect = user.status == "suspect"
+    was_suspect = locked_user.status == "suspect"
     new_hash = hash_password(new_password)
 
     upd_res = db.execute(
@@ -277,9 +329,16 @@ def create_password_change_request(
     new_hash = hash_password(new_password)
 
     try:
-        revoke_pending_password_change_requests(db, user.id, now=now)
+        # Enforce canonical lock order (users -> password_change_requests) on PostgreSQL
+        # so concurrent requests cannot leave >1 active confirmation row (DEF-PG-RACE-01).
+        locked_user = _lock_user_row(db, user.id)
+        if locked_user is None or locked_user.status != "active":
+            db.rollback()
+            raise ValueError("Cannot create password change request for inactive or missing user.")
+
+        revoke_pending_password_change_requests(db, locked_user.id, now=now)
         req = PasswordChangeRequest(
-            user_id=user.id,
+            user_id=locked_user.id,
             token_hash=nonce_hash,
             new_password_hash=new_hash,
             created_at=now,
@@ -315,8 +374,16 @@ def confirm_password_change(db: Session, user_id: str, nonce: str) -> bool:
     now = _utc_now_naive()
 
     try:
-        # Start directly with an atomic conditional UPDATE so concurrent writers
-        # serialize cleanly at the row/table write lock without read-to-write deadlocks.
+        # On PostgreSQL acquire FOR UPDATE on users first (canonical lock order
+        # users -> password_change_requests) to prevent ABBA deadlocks with reset/unlock
+        # (DEF-PG-RACE-02). On SQLite keep conditional UPDATE first to avoid DEFERRED
+        # read-to-write deadlocks; User UPDATE below still enforces status == 'active'.
+        if _is_postgresql(db):
+            locked_user = _lock_user_row(db, uid)
+            if locked_user is None or locked_user.status != "active":
+                db.rollback()
+                return False
+
         consume_res = db.execute(
             sa_update(PasswordChangeRequest)
             .where(
@@ -395,30 +462,38 @@ def change_password(db: Session, user: User, new_password_hash: str) -> None:
 
 def admin_unlock_user(db: Session, user: User, admin_email: str) -> User:
     """
-    Restore a suspect account to active, reset failed_login_attempts,
+    Restore a suspect account to active, reset failed_login_attempts, atomically
     bump token_version, revoke pending password-change requests, and audit log.
     """
     now = _utc_now_naive()
-    previous_status = user.status
-    if user.status == "suspect":
-        user.status = "active"
-    user.failed_login_attempts = 0
-    user.token_version = (user.token_version or 0) + 1
-    user.password_reset_token = None
-    user.password_reset_expires = None
-    revoke_pending_password_change_requests(db, user.id, now=now)
+    locked_user = _lock_user_row(db, user.id) or user
+    previous_status = locked_user.status
+    target_status = "active" if previous_status == "suspect" else previous_status
+
+    db.execute(
+        sa_update(User)
+        .where(User.id == locked_user.id)
+        .values(
+            status=target_status,
+            failed_login_attempts=0,
+            token_version=sa_func.coalesce(User.token_version, 0) + 1,
+            password_reset_token=None,
+            password_reset_expires=None,
+        )
+    )
+    revoke_pending_password_change_requests(db, locked_user.id, now=now)
     db.add(
         AdminAuditLog(
             admin_user_email=admin_email,
             action_type="account_unlocked",
             target_type="user",
-            target_id=str(user.id),
-            description=f"Admin unlocked user {user.email} (previous status: {previous_status})",
+            target_id=str(locked_user.id),
+            description=f"Admin unlocked user {locked_user.email} (previous status: {previous_status})",
         )
     )
     db.commit()
-    db.refresh(user)
-    return user
+    db.refresh(locked_user)
+    return locked_user
 
 
 def admin_force_reset_password(
@@ -429,30 +504,39 @@ def admin_force_reset_password(
 ) -> User:
     """
     Force-set a temporary password for a user, unlock suspect status if present,
-    invalidate existing JWT sessions and pending confirmation tokens, and audit log.
+    atomically bump token_version to invalidate existing JWT sessions, revoke
+    pending confirmation tokens, and audit log.
     """
     now = _utc_now_naive()
-    user.password_hash = hash_password(new_password)
-    user.last_password_change = now
-    user.token_version = (user.token_version or 0) + 1
-    user.password_reset_token = None
-    user.password_reset_expires = None
-    user.failed_login_attempts = 0
-    if user.status == "suspect":
-        user.status = "active"
-    revoke_pending_password_change_requests(db, user.id, now=now)
+    locked_user = _lock_user_row(db, user.id) or user
+    new_hash = hash_password(new_password)
+
+    db.execute(
+        sa_update(User)
+        .where(User.id == locked_user.id)
+        .values(
+            password_hash=new_hash,
+            last_password_change=now,
+            token_version=sa_func.coalesce(User.token_version, 0) + 1,
+            password_reset_token=None,
+            password_reset_expires=None,
+            failed_login_attempts=0,
+            status=case((User.status == "suspect", "active"), else_=User.status),
+        )
+    )
+    revoke_pending_password_change_requests(db, locked_user.id, now=now)
     db.add(
         AdminAuditLog(
             admin_user_email=admin_email,
             action_type="force_password_reset",
             target_type="user",
-            target_id=str(user.id),
-            description=f"Admin force-reset password for user {user.email}",
+            target_id=str(locked_user.id),
+            description=f"Admin force-reset password for user {locked_user.email}",
         )
     )
     db.commit()
-    db.refresh(user)
-    return user
+    db.refresh(locked_user)
+    return locked_user
 
 
 # ─── Guest history merge (Cold Start) ────────────────────────────────────────

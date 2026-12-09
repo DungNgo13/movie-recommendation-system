@@ -1,0 +1,129 @@
+{
+  "phase": "FIN-06A",
+  "title": "Linux CI, PostgreSQL Verification & Reproducible Build Gates",
+  "date": "2026-12-05",
+  "authorization_id": "AUTH-FIN06A-FIN04BR1-20261204",
+  "base_commit_main": "b71b8bec27f323aae1f69ac5e65cf0fe4c56d0e2",
+  "ci_baseline_commit": "951a8c3dde059993fac181708356dc16949b70e7",
+  "verified_code_commit": "47c4ebe5f383adc76dca20a2f6266cb32fb02ae5",
+  "working_branch": "ci/fin-06a-linux-postgres-gates",
+  "merged_to_main": false,
+  "verdict": "PASS",
+  "workflow_status": "REMOTE_RUN_PASSED",
+  "remote_run_status": "REMOTE_RUN_PASSED",
+  "cd_implemented": false,
+  "tc26_rubric_satisfied": false,
+  "remote_runs": {
+    "baseline_failed": {
+      "run_id": 47273033191,
+      "attempt": 1,
+      "commit_sha": "951a8c3dde059993fac181708356dc16949b70e7",
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47273033191",
+      "conclusion": "failure",
+      "root_causes": [
+        "backend/tests/test_movie_source_status.py r2 fixture lacked dummy R2_* env vars on clean CI without .env (2 failures in BE 3.12, BE 3.14, TEC)",
+        "backend/tests/test_postgres_integration.py used 'with TestClient(app)' triggering FastAPI lifespan asyncio.Queue cross-loop RuntimeError (1 failure in PG 16)"
+      ]
+    },
+    "remediated_passed": {
+      "run_id": 47476838078,
+      "attempt": 1,
+      "commit_sha": "47c4ebe5f383adc76dca20a2f6266cb32fb02ae5",
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47476838078",
+      "conclusion": "success",
+      "tec_run_id": "tec-20261205-040803-47c4ebe",
+      "jobs": {
+        "backend-linux-3.12": {
+          "job_id": 145538194596,
+          "conclusion": "success",
+          "tests_collected": 659,
+          "passed": 643,
+          "failed": 0,
+          "skipped": 16,
+          "line_coverage_pct": 77.3,
+          "runtime_dev_packages": 61,
+          "research_packages": 67,
+          "pip_check": "PASS"
+        },
+        "backend-linux-3.14": {
+          "job_id": 145538194550,
+          "conclusion": "success",
+          "tests_collected": 659,
+          "passed": 643,
+          "failed": 0,
+          "skipped": 16,
+          "line_coverage_pct": 77.0,
+          "runtime_dev_packages": 61,
+          "pip_check": "PASS"
+        },
+        "postgres-integration-pg16": {
+          "job_id": 145538194685,
+          "conclusion": "success",
+          "init_db_final_state": "VALID_HEAD",
+          "init_db_final_revision": "c9f1d4e8a723",
+          "init_db_tables": 13,
+          "init_db_drift": [],
+          "validate_migration_pg": "PASS (0 failed checks)",
+          "tests_collected": 21,
+          "passed": 21,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "frontend-verification-node24": {
+          "job_id": 145538194271,
+          "conclusion": "success",
+          "passed": 435,
+          "failed": 0,
+          "skipped": 0,
+          "lint_exit": 0,
+          "tsc_exit": 0,
+          "vite_build_ms": 461
+        },
+        "tec-verification": {
+          "job_id": 145538194486,
+          "conclusion": "success",
+          "tec_self_tests_passed": 51,
+          "tec_self_tests_failed": 0
+        }
+      },
+      "combined_linux_postgres_total": {
+        "backend_non_pg_passed": 643,
+        "postgres_gate_passed": 21,
+        "frontend_passed": 435,
+        "tec_self_tests_passed": 51,
+        "zero_failures": true
+      }
+    }
+  },
+  "p0_statuses_updated": {
+    "P0-02": "DONE (PostgreSQL 16 CI Verified)",
+    "P0-04": "PASS (SQLite & PostgreSQL 16 Concurrency Verified)",
+    "P0-05": "PASS (SQLite & PostgreSQL 16 Verified)",
+    "P0-06": "PASS (SQLite & PostgreSQL 16 Atomic Concurrency Verified)",
+    "P0-07": "PARTIAL (Unit/Local Pass; Nginx multi-worker VPS test open)",
+    "P0-08": "PASS (SQLite & PostgreSQL 16 FK Verified)",
+    "P0-09": "PASS on Ubuntu Python 3.12 & 3.14 CI (VPS Python runtime uninspected)"
+  },
+  "alembic": {
+    "head": "c9f1d4e8a723",
+    "application_tables": 13,
+    "migrations_modified": 0,
+    "all_9_migrations_sha256_verified": {
+      "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab979de5917b170257cf722fe691c76904750b5dc823664648f",
+      "87079e588ea0_add_cascade_deletes_and_indexes.py": "0afb626ba48239a9fffa6a1ac70511c3d4374180aefc22e29b7b177de28d55d3",
+      "a1e5c7b9d3f2_add_upload_session_cleanup_tracking.py": "275fe57cba3d91407c7a1e335677237c90a872a88a9065d83371fb3747c1bf03",
+      "b8a4e2c1d905_add_metadata_enrichment_staging.py": "fa4fd3d02accc2ded2bdea16bdd1be79b4bfcb6c9d65b371c56aeb90dd94175c",
+      "c3a1f7e9d042_add_source_license_fields.py": "21f17bd79c8d2d134c088e9263320c6c225ff0bafa2a673f4153e01a89c97e69",
+      "c9f1d4e8a723_add_auth_security_controls.py": "8fbf50b849b516dfbc44789e4502b792db7b9d520155d55c20dc9c08f79338ef",
+      "d4b2e8f1a053_create_movie_assets_table.py": "daa404c8f8e0da67ddebad32d27b8e0285ccbd958ae15a39f6fd99fa4294fb1d",
+      "e5f3a1b2c7d8_add_vietnamese_display_metadata.py": "385976505838a6cae775e053657cb8d8d64d6fbcee873f54d39cf36c7403019c",
+      "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e34d0e518f62256676b762cbf60fb5cb0918c9a3be147282b7"
+    }
+  },
+  "blockers_remaining": [
+    "Branch ci/fin-06a-linux-postgres-gates remains unmerged into main (per prohibition on autonomous merge/push to main).",
+    "UNVERIFIED_LINUX_VPS & P0-07 multi-worker Nginx/Uvicorn deployment checks remain for authorized CD/deployment verification.",
+    "FIN-04D items (P0-10 HlsPlayer/FFmpeg, P0-12 live R2 E2E) and FIN-06B remain separate future tasks."
+  ]
+}

@@ -90,6 +90,8 @@
     "quality": "Chất lượng",
     "speed": "Tốc độ",
     "normal": "Bình thường",
-    "auto": "Tự động"
+    "auto": "Tự động",
+    "playbackError": "Không thể phát luồng video này. Vui lòng thử lại.",
+    "retry": "Thử lại"
   }
 }

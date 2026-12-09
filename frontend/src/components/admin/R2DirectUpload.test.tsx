@@ -316,7 +316,7 @@ describe('R2DirectUpload', () => {
     expect(onBusyChange).toHaveBeenLastCalledWith(true);
     act(() => xhr.respond(200));
     await waitFor(() => expect(phase()).toBe('completed'));
-    expect(onBusyChange).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false));
   });
 
   it('aborts an in-flight PUT on unmount', async () => {

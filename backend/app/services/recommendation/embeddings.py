@@ -18,14 +18,15 @@ Provides:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import json
 import logging
-from pathlib import Path
 import time
 import tracemalloc
-from typing import Any, Literal, Protocol, Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -275,7 +276,7 @@ class DeterministicHashEncoder:
 
             vec = np.zeros(dim, dtype=np.float32)
             for feat in features:
-                digest = hashlib.md5(feat.encode("utf-8")).digest()
+                digest = hashlib.md5(feat.encode("utf-8"), usedforsecurity=False).digest()
                 idx = int.from_bytes(digest[:4], "little") % dim
                 sign = 1.0 if (digest[4] & 1) == 0 else -1.0
                 weight = 2.0 if feat.startswith("w:") else 0.5

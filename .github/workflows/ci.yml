@@ -1,0 +1,464 @@
+name: MovSug CI (Linux & PostgreSQL Verification)
+
+on:
+  push:
+    branches:
+      - main
+      - "ci/**"
+      - "quality/**"
+  pull_request:
+    branches:
+      - main
+      - "feat/fin-04d1-local-hls-e2e"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SECRET_KEY: "ci-ephemeral-non-production-secret-key-for-automated-tests-only-0001"
+  TMDB_ENABLE_LIVE_REQUESTS: "false"
+  TEC_ALLOW_R2: "false"
+  TEC_ALLOW_LOAD_TEST: "false"
+  TEC_ALLOW_ZAP: "false"
+
+jobs:
+  backend-linux:
+    name: Backend Linux (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Python 3.12 is the provisional Ubuntu LTS VPS target (minimum required by
+        # numpy==2.5.1 and scipy==1.18.0 >=3.12); Python 3.14 matches the local dev venv.
+        python-version: ["3.12", "3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+            backend/requirements-research.txt
+
+      - name: Install backend runtime and dev dependencies in clean venv
+        run: |
+          mkdir -p ci-artifacts
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -r backend/requirements-dev.txt
+          backend/.venv/bin/python -m pip check
+          backend/.venv/bin/pip freeze > "ci-artifacts/pip-freeze-py${{ matrix.python-version }}.txt"
+
+      - name: Verify clean isolated application import
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: "sqlite:///./ci_import_check.db"
+        run: |
+          backend/.venv/bin/python -c "from app.main import app; assert app.title == 'Mov-Sug API'"
+
+      - name: Run full backend pytest suite with coverage
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: "sqlite:///./ci_unit_test.db"
+        run: |
+          backend/.venv/bin/python -m pytest backend/tests/ \
+            --junitxml="ci-artifacts/backend-junit-py${{ matrix.python-version }}.xml" \
+            --cov=app \
+            --cov-report="xml:ci-artifacts/backend-coverage-py${{ matrix.python-version }}.xml" \
+            --cov-report=term-missing \
+            -v
+
+      - name: Verify research dependencies install cleanly on provisional VPS Python (3.12)
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m venv /tmp/movsug-research-venv
+          /tmp/movsug-research-venv/bin/python -m pip install --upgrade pip
+          /tmp/movsug-research-venv/bin/pip install -r backend/requirements-research.txt
+          /tmp/movsug-research-venv/bin/python -m pip check
+          /tmp/movsug-research-venv/bin/pip freeze > "ci-artifacts/pip-freeze-research-py3.12.txt"
+
+      - name: Upload backend Linux CI artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-linux-py${{ matrix.python-version }}
+          path: ci-artifacts/
+          if-no-files-found: warn
+
+  postgres-integration:
+    name: PostgreSQL Integration (PG 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: movsug_ci_user
+          POSTGRES_PASSWORD: ci_only_disposable_password
+          POSTGRES_DB: movsug_ci_test
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd="pg_isready -U movsug_ci_user -d movsug_ci_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      TEST_POSTGRES_URL: "postgresql://movsug_ci_user:ci_only_disposable_password@127.0.0.1:5432/movsug_ci_test"
+      MOVSUG_TEST_POSTGRES_URL: "postgresql://movsug_ci_user:ci_only_disposable_password@127.0.0.1:5432/movsug_ci_test"
+      REQUIRE_POSTGRES_TESTS: "1"
+      # Deliberately point DATABASE_URL elsewhere to prove PostgreSQL tests never fall back to it.
+      DATABASE_URL: "sqlite:///./ci_unrelated_unit.db"
+      PYTHONPATH: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (provisional Ubuntu LTS target)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend dependencies and check conflicts
+        run: |
+          mkdir -p ci-artifacts
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -r backend/requirements-dev.txt
+          backend/.venv/bin/python -m pip check
+          backend/.venv/bin/pip freeze > ci-artifacts/pip-freeze-postgres-py3.12.txt
+
+      - name: Wait for disposable PostgreSQL service readiness
+        run: |
+          backend/.venv/bin/python -c '
+          import os, sys, time, psycopg2
+          url = os.environ["TEST_POSTGRES_URL"]
+          for attempt in range(1, 31):
+              try:
+                  conn = psycopg2.connect(url)
+                  conn.close()
+                  print(f"PostgreSQL ready on attempt {attempt}")
+                  sys.exit(0)
+              except Exception as exc:
+                  print(f"Waiting for PostgreSQL ({attempt}/30): {exc.__class__.__name__}")
+                  time.sleep(2)
+          sys.exit(1)
+          '
+
+      - name: Run Option A database bootstrap CLI on isolated PostgreSQL
+        run: |
+          backend/.venv/bin/python backend/scripts/init_db.py \
+            --database-url "$TEST_POSTGRES_URL" \
+            > ci-artifacts/pg-init-db-report.json
+          cat ci-artifacts/pg-init-db-report.json
+
+      - name: Run PostgreSQL Alembic upgrade/downgrade cycle validator
+        shell: bash
+        run: |
+          set -o pipefail
+          backend/.venv/bin/python -c '
+          import os
+          from sqlalchemy import create_engine, text
+          eng = create_engine(os.environ["TEST_POSTGRES_URL"])
+          with eng.begin() as conn:
+              conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+              conn.execute(text("CREATE SCHEMA public"))
+          eng.dispose()
+          '
+          backend/.venv/bin/python backend/scripts/validate_migration_pg.py \
+            --url "$TEST_POSTGRES_URL" \
+            --confirm-disposable 2>&1 | tee ci-artifacts/pg-validate-migration.log
+
+      - name: Run mandatory PostgreSQL migration, FK and auth concurrency tests
+        run: |
+          backend/.venv/bin/python -m pytest \
+            backend/tests/test_postgres_integration.py \
+            backend/tests/test_db_bootstrap.py \
+            backend/tests/test_auth_security.py \
+            -k "postgres" \
+            --junitxml=ci-artifacts/postgres-junit.xml \
+            -v
+
+      - name: Enforce zero skipped or failed PostgreSQL tests gate
+        run: |
+          backend/.venv/bin/python -c '
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse("ci-artifacts/postgres-junit.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+          tests = sum(int(s.attrib.get("tests", 0)) for s in suites)
+          failures = sum(int(s.attrib.get("failures", 0)) for s in suites)
+          errors = sum(int(s.attrib.get("errors", 0)) for s in suites)
+          skipped = sum(int(s.attrib.get("skipped", 0)) for s in suites)
+          print(f"PostgreSQL JUnit Gate: tests={tests}, failures={failures}, errors={errors}, skipped={skipped}")
+          if tests == 0 or failures > 0 or errors > 0 or skipped > 0:
+              sys.exit(1)
+          '
+
+      - name: Upload PostgreSQL verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-integration-artifacts
+          path: ci-artifacts/
+          if-no-files-found: warn
+
+  frontend-verification:
+    name: Frontend Verification (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies cleanly
+        working-directory: frontend
+        run: |
+          mkdir -p ../ci-artifacts
+          npm ci
+
+      - name: Run ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Run TypeScript type check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Run Vitest suite with coverage and JUnit report
+        working-directory: frontend
+        run: npx vitest run --coverage --coverage.reportsDirectory=../ci-artifacts/fe-coverage --coverage.reporter=json-summary --coverage.reporter=text-summary --reporter=default --reporter=junit --outputFile=../ci-artifacts/frontend-junit.xml
+
+      - name: Build production bundle
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee ../ci-artifacts/frontend-build.log
+
+      - name: Upload frontend CI artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-verification-artifacts
+          path: ci-artifacts/
+          if-no-files-found: warn
+
+  tec-verification:
+    name: TEC Safe Verification & Self-Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Provision clean backend venv and frontend node_modules for TEC
+        run: |
+          mkdir -p ci-artifacts
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -r backend/requirements-dev.txt
+          npm --prefix frontend ci
+
+      - name: Run TEC doctor and all-safe suite
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: "sqlite:///./ci_tec_test.db"
+        run: |
+          backend/.venv/bin/python -m test_center doctor
+          backend/.venv/bin/python -m test_center run --suite all-safe
+
+      - name: Run TEC self-tests
+        run: |
+          backend/.venv/bin/python -m pytest test_center/tests/ \
+            --junitxml=ci-artifacts/tec-selftests-junit.xml \
+            -v
+
+      - name: Upload TEC reports and self-test JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tec-verification-artifacts
+          path: |
+            test_center/reports/
+            ci-artifacts/tec-selftests-junit.xml
+          if-no-files-found: warn
+
+  quality-security-gates:
+    name: Quality & Security Gates (FIN-06B)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository with full history for secret scan
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Provision backend security/lint tools and frontend modules
+        run: |
+          mkdir -p ci-artifacts/quality
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -r backend/requirements-dev.txt
+          npm --prefix frontend ci
+
+      - name: "[Blocking] Ruff critical logic & syntax gate"
+        run: |
+          backend/.venv/bin/ruff check backend/app backend/scripts backend/tests --select E9,F63,F7,F82
+
+      - name: "[Baseline & Regression Ceiling] Ruff configured quality & style debt audit"
+        run: |
+          backend/.venv/bin/ruff check backend/app backend/scripts backend/tests \
+            --config backend/pyproject.toml \
+            --output-format json \
+            --output-file ci-artifacts/quality/ruff-report.json \
+            --exit-zero
+          backend/.venv/bin/python -c "
+          import json, sys, collections
+          d = json.load(open('ci-artifacts/quality/ruff-report.json'))
+          baseline_ceiling = 871
+          print('Ruff configured findings:', len(d), f'(ceiling={baseline_ceiling})', dict(collections.Counter(x['code'] for x in d).most_common(10)))
+          if len(d) > baseline_ceiling:
+              print(f'ERROR: Ruff finding count {len(d)} exceeded FIN-06B baseline ceiling {baseline_ceiling}')
+              sys.exit(1)
+          "
+
+      - name: "[Blocking] Bandit SAST gate (fail on HIGH or unapproved MEDIUM)"
+        run: |
+          backend/.venv/bin/bandit -r backend/app backend/scripts \
+            -f json -o ci-artifacts/quality/bandit-report.json --exit-zero
+          backend/.venv/bin/python -c "
+          import json, sys, collections
+          data = json.load(open('ci-artifacts/quality/bandit-report.json'))
+          results = data.get('results', [])
+          counts = collections.Counter(r['issue_severity'] for r in results)
+          print('Bandit severity counts:', dict(counts))
+          highs = [r for r in results if r['issue_severity'] == 'HIGH']
+          unexpected_med = [
+              r for r in results
+              if r['issue_severity'] == 'MEDIUM'
+              and not (r['test_id'] == 'B608' and r['filename'].endswith('migrate_sqlite_to_pg.py'))
+          ]
+          if highs or unexpected_med:
+              print('Blocking Bandit findings:', highs + unexpected_med)
+              sys.exit(1)
+          "
+
+      - name: "[Blocking] Frontend npm runtime & critical dependency audit"
+        working-directory: frontend
+        run: |
+          npm audit --json > ../ci-artifacts/quality/npm-audit.json || true
+          npm audit --omit=dev --audit-level=high
+          npm audit --audit-level=critical
+
+      - name: "[Blocking] Code duplication gate (jscpd <= 3%)"
+        working-directory: frontend
+        run: |
+          npx --yes jscpd@4.0.8 ../backend/app ../frontend/src \
+            --ignore "**/node_modules/**,**/dist/**,**/coverage/**,**/*.test.*,**/*.spec.*" \
+            --threshold 3 \
+            --reporters json \
+            --output ../ci-artifacts/quality/jscpd
+
+      - name: "[Blocking] Git history & working-tree secret scan (gitleaks)"
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git . --report-format json --report-path ci-artifacts/quality/gitleaks-git.json --no-banner --exit-code 0
+          for target in backend/app backend/scripts backend/tests frontend/src docs .github test_center; do
+            tag="${target//\//_}"
+            /tmp/gitleaks dir "$target" --report-format json --report-path "ci-artifacts/quality/gitleaks-dir-${tag}.json" --no-banner --exit-code 0
+          done
+          python3 -c "
+          import glob, json, sys
+          raw_git = json.load(open('ci-artifacts/quality/gitleaks-git.json')) or []
+          # Only exact known commit-SHA false positives in FIN-02 documentation matrix (no live secret).
+          real_git = [
+              x for x in raw_git
+              if not (
+                  x.get('File') == 'docs/finalization/FIN-02/scope_matrix.csv'
+                  and x.get('RuleID') == 'generic-api-key'
+                  and x.get('StartLine') in (2, 5)
+              )
+          ]
+          dir_hits = []
+          for p in sorted(glob.glob('ci-artifacts/quality/gitleaks-dir-*.json')):
+              dir_hits.extend(json.load(open(p)) or [])
+          print(f'gitleaks Git history raw={len(raw_git)} non_fp={len(real_git)}; dir hits={len(dir_hits)}')
+          if real_git or dir_hits:
+              sys.exit(1)
+          "
+
+      - name: "[Blocking Pending Owner Decision] Python dependency audit (pip-audit)"
+        run: |
+          backend/.venv/bin/pip-audit -r backend/requirements.txt --format json --output ci-artifacts/quality/pip-audit-runtime.json --desc on
+
+      - name: Upload FIN-06B quality & security artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-security-gate-artifacts
+          path: ci-artifacts/quality/
+          if-no-files-found: warn

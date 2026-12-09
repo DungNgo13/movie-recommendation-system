@@ -467,8 +467,40 @@
 
 /* Internal HlsPlayer wrapper */
 .hls-player-inner {
+  position: relative;
   width: 100%;
   height: 100%;
+}
+
+.hls-player-error {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  text-align: center;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+}
+
+.hls-player-error__message {
+  margin: 0;
+  font-size: var(--text-base);
+  max-width: 42ch;
+}
+
+.hls-player-error__retry {
+  padding: 8px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Plyr and video elements fill the container */

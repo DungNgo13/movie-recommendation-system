@@ -1,0 +1,131 @@
+{
+  "provenance": {
+    "generator_package": "python-jose==3.5.0",
+    "algorithm": "HS256",
+    "generated_at_utc": "2026-12-08T08:34:31.726398+00:00",
+    "isolated_hmac_digest_prefix": "a3967d244ea29951",
+    "test_user_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "test_nonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "storage_note": "JWT segments stored split (header_b64, payload_b64, signature_b64) with full-token SHA-256 so secret scanners do not trigger on raw test JWT literals."
+  },
+  "fixtures": {
+    "valid_access": {
+      "name": "valid_access",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjowLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0",
+      "signature_b64": "YzkPIofYGZCbc8BLqgtppt-tDVVS_Q6tlqORijDKknI",
+      "sha256": "b532b3d23e4f9872f7c6262685a5c679c8cead6107462326d31b866dd34ef61a",
+      "expected": {
+        "valid_raw": true,
+        "purpose": "access",
+        "sub": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+        "ver": 0
+      }
+    },
+    "valid_change_password": {
+      "name": "valid_change_password",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJqdGkiOiJhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhIiwicHVycG9zZSI6ImNoYW5nZV9wYXNzd29yZCIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjo0MTAyNDQ0ODAwfQ",
+      "signature_b64": "5iyZa4aTNqhigCZLWybaugNVRCM3-_Qy7bLMJZ82SdE",
+      "sha256": "5d911b043084982d0ba27102376fef6a106bf186bb3dd412d00804d503da96d2",
+      "expected": {
+        "valid_raw": true,
+        "purpose": "change_password",
+        "sub": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+        "jti": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "expired_access": {
+      "name": "expired_access",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjowLCJpYXQiOjE1Nzc4MzY4MDAsImV4cCI6MTU3Nzg0MDQwMH0",
+      "signature_b64": "P6UslYe2McDPxQeSCk_c2B61fv8KkRtxH6H5WouFU9M",
+      "sha256": "c471f587b95f8360117a559b785cdcb4ede0bdb1a56e55390fdff5921f8fd63e",
+      "expected": {
+        "valid_raw": false,
+        "reason": "expired"
+      }
+    },
+    "wrong_purpose_access": {
+      "name": "wrong_purpose_access",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoibXlzdGVyeSIsInZlciI6MCwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9",
+      "signature_b64": "MRhi2Oe07ZtUb-sWNj9iOeGpUd_WcStbCwpjvfuu2e4",
+      "sha256": "0a47ea615391f176d09207582603c4aa9dbe5c4fbc46ad98748e267c64711b3e",
+      "expected": {
+        "valid_raw": true,
+        "valid_access": false,
+        "purpose": "mystery"
+      }
+    },
+    "missing_purpose_legacy": {
+      "name": "missing_purpose_legacy",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJ2ZXIiOjAsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjo0MTAyNDQ0ODAwfQ",
+      "signature_b64": "uPgLrdrNX_Ze5MNmVCTcJK9Z7CNN9WBufRKgx1EVdZE",
+      "sha256": "4f7db3d3417f75fc81a966f8789bafe5d1ccef96de5fcbd5c6eb59de44d1cc8d",
+      "expected": {
+        "valid_raw": true,
+        "valid_access": false,
+        "purpose": null
+      }
+    },
+    "wrong_version_access": {
+      "name": "wrong_version_access",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjo5OSwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9",
+      "signature_b64": "X0NT04TdmQRytTq1WARsy0OdpckmCMfu2NzrIXmbSw4",
+      "sha256": "6d611c38e65b9fe067b952a6f97179cdfeb1a5dcef4f022c16ea112ac1b15e58",
+      "expected": {
+        "valid_raw": true,
+        "purpose": "access",
+        "ver": 99,
+        "reason": "revoked_ver"
+      }
+    },
+    "invalid_sub_empty": {
+      "name": "invalid_sub_empty",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiIiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjowLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0",
+      "signature_b64": "_f5ahLuUDHH6clC76kFK7Ng1E7s3itd_gr5tD67OzrE",
+      "sha256": "377d5850e1f892a26c37b3a10cc407880869357f4b2355ee90353427e69fee9d",
+      "expected": {
+        "valid_raw": true,
+        "reason": "empty_sub"
+      }
+    },
+    "invalid_iat_string": {
+      "name": "invalid_iat_string",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjowLCJpYXQiOiJub3QtYS10aW1lc3RhbXAiLCJleHAiOjQxMDI0NDQ4MDB9",
+      "signature_b64": "v6V8jyPELllM7gJf2102dI-eU3APd8dWIbcWaM1brAk",
+      "sha256": "0320e3bb8cd3ba8b30ee9807303bf268f7f6e8ae3f7461a57028fb51c40bb376",
+      "expected": {
+        "valid_raw": false,
+        "reason": "invalid_iat"
+      }
+    },
+    "wrong_key_signature": {
+      "name": "wrong_key_signature",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjowLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0",
+      "signature_b64": "KU3NXIR1ICJ-Qp0tb4o7BmQ-H0UZSDTr1Myv0mvLfME",
+      "sha256": "1bf525b20710cd9762892fac3fa985d8e66e26647e3afd5a5f2b39db432761f0",
+      "expected": {
+        "valid_raw": false,
+        "reason": "wrong_signature"
+      }
+    },
+    "tampered_signature": {
+      "name": "tampered_signature",
+      "header_b64": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+      "payload_b64": "eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQiLCJwdXJwb3NlIjoiYWNjZXNzIiwidmVyIjowLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0",
+      "signature_b64": "AzkPIofYGZCbc8BLqgtppt-tDVVS_Q6tlqORijDKknI",
+      "sha256": "2a575dcabf3944af73face9484b7e9bc0f6a2b5a51546e54e71d5999dd97c327",
+      "expected": {
+        "valid_raw": false,
+        "reason": "tampered_signature"
+      }
+    }
+  }
+}

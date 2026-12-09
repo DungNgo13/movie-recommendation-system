@@ -193,7 +193,7 @@ def upload_video(
     )
     return db_movie
 
-from ..services.hls_service import process_hls_conversion, cancel_encode_task, queue_encode_task, queue_size
+from ..services.hls_service import cancel_encode_task, queue_encode_task
 
 @router.post("/{movie_id}/process-hls", status_code=202)
 def process_video_hls(
