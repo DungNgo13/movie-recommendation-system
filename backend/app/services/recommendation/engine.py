@@ -150,7 +150,7 @@ def get_recommendations(
         )
         if not sem_info.get("fallback", False):
             if sem_info.get("is_cold_start", False):
-                return _cold_start_fallback(db, top_n)
+                return _cold_start_fallback(db, top_n, exclude_ids=exclude_ids)
             if sem_movies is not None:
                 from ...schemas.movie import normalize_url
                 _, pool_ids_sem = get_movie_vectors(db)
@@ -197,7 +197,7 @@ def get_recommendations(
 
     if user_vector is None:
         # Cold start → return deterministic recent movies as fallback (R3 fix)
-        return _cold_start_fallback(db, top_n)
+        return _cold_start_fallback(db, top_n, exclude_ids=exclude_ids)
 
     # Get all movie vectors
     matrix, movie_ids = get_movie_vectors(db)
@@ -291,19 +291,36 @@ def get_recommendations(
     return results
 
 
-def _cold_start_fallback(db: Session, top_n: int) -> list[dict]:
+def _cold_start_fallback(
+    db: Session,
+    top_n: int,
+    exclude_ids: set[str] | None = None,
+) -> list[dict]:
     """
     Fallback for cold-start users: return the most recent movies
-    from the candidate pool (respects RECOMMEND_ONLY_UPLOADED_MOVIES).
+    from the candidate pool (respects RECOMMEND_ONLY_UPLOADED_MOVIES
+    and caller-supplied ``exclude_ids``).
 
     TF-IDF v1.1 (R3 Fix):
+      - Enforces user exclusion rules before LIMIT so excluded items never leak
+        or consume Top-N slots (DEF-FIN05A-CS02).
       - Handles NULL release dates consistently across SQLite and PostgreSQL (NULLS LAST).
       - Deterministic tie-breaking on Movie.id ASC.
       - Accurate reason label ('Recently released movie').
     """
+    query = _candidate_query(db)
+    if exclude_ids:
+        excluded_uuids: list[UUID] = []
+        for raw_id in exclude_ids:
+            try:
+                excluded_uuids.append(raw_id if isinstance(raw_id, UUID) else UUID(str(raw_id)))
+            except ValueError:
+                continue
+        if excluded_uuids:
+            query = query.filter(Movie.id.notin_(excluded_uuids))
+
     movies = (
-        _candidate_query(db)
-        .order_by(Movie.release_date.desc().nulls_last(), Movie.id.asc())
+        query.order_by(Movie.release_date.desc().nulls_last(), Movie.id.asc())
         .limit(top_n)
         .all()
     )

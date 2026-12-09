@@ -327,3 +327,106 @@ class TestAdminExplainerSynchronization:
         hated_ctx = next(x for x in diag["user_context"] if x["movie_id"] == str(m1.id) and x["signal_type"] == "watch")
         assert hated_ctx["calculated_weight"] == 0.0
         assert "suppressed" in hated_ctx["weight_breakdown"].lower()
+
+
+# ─── 5. DEF-FIN05A-CS02: Cold-Start Exclusion Remediation Tests ─────────────
+
+class TestColdStartExclusionRemediation:
+    """Verify cold-start fallback preserves R1/R2 exclusion rules & user isolation."""
+
+    @pytest.mark.parametrize("bad_rating", [1, 2])
+    def test_negative_only_rating_excluded_from_fallback(self, db, bad_rating):
+        disliked_newest = _make_movie(
+            db,
+            f"Disliked {bad_rating}-Star Newest",
+            genres=["Horror"],
+            release_date=date(2026, 2, 1),
+        )
+        eligible_a = _make_movie(
+            db,
+            "Eligible 2025",
+            genres=["Drama"],
+            release_date=date(2025, 6, 1),
+        )
+        eligible_b = _make_movie(
+            db,
+            "Eligible 2024",
+            genres=["Action"],
+            release_date=date(2024, 3, 1),
+        )
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=disliked_newest.id, rating=bad_rating))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            # Request top_n=2 to verify excluded newest movie does not consume a Top-N slot
+            recs = get_recommendations(db, user.id, top_n=2)
+
+        rec_ids = [r["id"] for r in recs]
+        assert len(recs) == 2
+        assert str(disliked_newest.id) not in rec_ids
+        assert rec_ids == [str(eligible_a.id), str(eligible_b.id)]
+        assert all(r["score"] == 0.0 for r in recs)
+        assert all(r["explanation"]["is_cold_start"] is True for r in recs)
+        assert all("recently released" in r["reason"].lower() for r in recs)
+        assert all(r["explanation"]["reference_movies"] == [] for r in recs)
+
+    def test_other_r1_exclusions_survive_fallback_and_semantic_cold_start(self, db):
+        disliked = _make_movie(db, "Disliked Film", genres=["Horror"], release_date=date(2026, 1, 1))
+        watched_done = _make_movie(db, "Watched Completed", genres=["Drama"], release_date=date(2025, 10, 1))
+        watched_pct = _make_movie(db, "Watched 90 Percent", genres=["Sci-Fi"], release_date=date(2025, 8, 1))
+        favorited_unseen_date = _make_movie(db, "Favorited + Disliked Overlap", genres=["Comedy"], release_date=date(2025, 5, 1))
+        eligible = _make_movie(db, "Truly Eligible Pick", genres=["Action"], release_date=date(2023, 1, 1))
+
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=disliked.id, rating=1))
+        db.add(WatchHistory(user_id=user.id, movie_id=watched_done.id, progress_percent=0, is_completed=True))
+        db.add(WatchHistory(user_id=user.id, movie_id=watched_pct.id, progress_percent=90))
+        db.add(UserFavorite(user_id=user.id, movie_id=favorited_unseen_date.id))
+        db.add(Rating(user_id=user.id, movie_id=favorited_unseen_date.id, rating=1))
+        # Ensure user has zero net positive signals when vectorizing by having watched movies rated 2-star too
+        db.add(Rating(user_id=user.id, movie_id=watched_done.id, rating=2))
+        db.add(Rating(user_id=user.id, movie_id=watched_pct.id, rating=2))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            recs_tfidf = get_recommendations(db, user.id, top_n=5)
+
+        assert [r["id"] for r in recs_tfidf] == [str(eligible.id)]
+
+        with patch.dict(os.environ, {**_env_filter_off, "RECOMMENDATION_STRATEGY": "semantic_en"}):
+            with patch(
+                "app.services.recommendation.semantic_engine.try_get_semantic_recommendations",
+                return_value=([], {"fallback": False, "is_cold_start": True}),
+            ):
+                recs_sem = get_recommendations(db, user.id, top_n=5)
+
+        assert [r["id"] for r in recs_sem] == [str(eligible.id)]
+
+    def test_all_candidates_excluded_in_fallback_returns_empty(self, db):
+        only_movie = _make_movie(db, "Only Movie", genres=["Drama"], release_date=date(2025, 1, 1))
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=only_movie.id, rating=1))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            recs = get_recommendations(db, user.id, top_n=5)
+
+        assert recs == []
+
+    def test_cross_user_exclusion_isolation_and_new_user_unchanged(self, db):
+        m_newest = _make_movie(db, "Newest 2026", genres=["Action"], release_date=date(2026, 3, 1))
+        m_older = _make_movie(db, "Older 2024", genres=["Drama"], release_date=date(2024, 1, 1))
+        m_null = _make_movie(db, "Null Release", genres=["Comedy"], release_date=None)
+
+        user_a = _make_user(db)
+        user_b = _make_user(db)
+        db.add(Rating(user_id=user_a.id, movie_id=m_newest.id, rating=1))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            recs_a = get_recommendations(db, user_a.id, top_n=5)
+            recs_b = get_recommendations(db, user_b.id, top_n=5)
+
+        assert [r["id"] for r in recs_a] == [str(m_older.id), str(m_null.id)]
+        assert [r["id"] for r in recs_b] == [str(m_newest.id), str(m_older.id), str(m_null.id)]
