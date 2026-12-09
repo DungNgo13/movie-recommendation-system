@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - "ci/**"
+      - "quality/**"
   pull_request:
     branches:
       - main
+      - "feat/fin-04d1-local-hls-e2e"
   workflow_dispatch:
 
 permissions:
@@ -249,9 +251,9 @@ jobs:
         working-directory: frontend
         run: npx tsc --noEmit
 
-      - name: Run Vitest suite with JUnit report
+      - name: Run Vitest suite with coverage and JUnit report
         working-directory: frontend
-        run: npx vitest run --reporter=default --reporter=junit --outputFile=../ci-artifacts/frontend-junit.xml
+        run: npx vitest run --coverage --coverage.reportsDirectory=../ci-artifacts/fe-coverage --coverage.reporter=json-summary --coverage.reporter=text-summary --reporter=default --reporter=junit --outputFile=../ci-artifacts/frontend-junit.xml
 
       - name: Build production bundle
         working-directory: frontend
@@ -323,4 +325,140 @@ jobs:
           path: |
             test_center/reports/
             ci-artifacts/tec-selftests-junit.xml
+          if-no-files-found: warn
+
+  quality-security-gates:
+    name: Quality & Security Gates (FIN-06B)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository with full history for secret scan
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Provision backend security/lint tools and frontend modules
+        run: |
+          mkdir -p ci-artifacts/quality
+          python -m venv backend/.venv
+          backend/.venv/bin/python -m pip install --upgrade pip
+          backend/.venv/bin/pip install -r backend/requirements-dev.txt
+          npm --prefix frontend ci
+
+      - name: "[Blocking] Ruff critical logic & syntax gate"
+        run: |
+          backend/.venv/bin/ruff check backend/app backend/scripts backend/tests --select E9,F63,F7,F82
+
+      - name: "[Baseline & Regression Ceiling] Ruff configured quality & style debt audit"
+        run: |
+          backend/.venv/bin/ruff check backend/app backend/scripts backend/tests \
+            --config backend/pyproject.toml \
+            --output-format json \
+            --output-file ci-artifacts/quality/ruff-report.json \
+            --exit-zero
+          backend/.venv/bin/python -c "
+          import json, sys, collections
+          d = json.load(open('ci-artifacts/quality/ruff-report.json'))
+          baseline_ceiling = 871
+          print('Ruff configured findings:', len(d), f'(ceiling={baseline_ceiling})', dict(collections.Counter(x['code'] for x in d).most_common(10)))
+          if len(d) > baseline_ceiling:
+              print(f'ERROR: Ruff finding count {len(d)} exceeded FIN-06B baseline ceiling {baseline_ceiling}')
+              sys.exit(1)
+          "
+
+      - name: "[Blocking] Bandit SAST gate (fail on HIGH or unapproved MEDIUM)"
+        run: |
+          backend/.venv/bin/bandit -r backend/app backend/scripts \
+            -f json -o ci-artifacts/quality/bandit-report.json --exit-zero
+          backend/.venv/bin/python -c "
+          import json, sys, collections
+          data = json.load(open('ci-artifacts/quality/bandit-report.json'))
+          results = data.get('results', [])
+          counts = collections.Counter(r['issue_severity'] for r in results)
+          print('Bandit severity counts:', dict(counts))
+          highs = [r for r in results if r['issue_severity'] == 'HIGH']
+          unexpected_med = [
+              r for r in results
+              if r['issue_severity'] == 'MEDIUM'
+              and not (r['test_id'] == 'B608' and r['filename'].endswith('migrate_sqlite_to_pg.py'))
+          ]
+          if highs or unexpected_med:
+              print('Blocking Bandit findings:', highs + unexpected_med)
+              sys.exit(1)
+          "
+
+      - name: "[Blocking] Frontend npm runtime & critical dependency audit"
+        working-directory: frontend
+        run: |
+          npm audit --json > ../ci-artifacts/quality/npm-audit.json || true
+          npm audit --omit=dev --audit-level=high
+          npm audit --audit-level=critical
+
+      - name: "[Blocking] Code duplication gate (jscpd <= 3%)"
+        working-directory: frontend
+        run: |
+          npx --yes jscpd@4.0.8 ../backend/app ../frontend/src \
+            --ignore "**/node_modules/**,**/dist/**,**/coverage/**,**/*.test.*,**/*.spec.*" \
+            --threshold 3 \
+            --reporters json \
+            --output ../ci-artifacts/quality/jscpd
+
+      - name: "[Blocking] Git history & working-tree secret scan (gitleaks)"
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git . --report-format json --report-path ci-artifacts/quality/gitleaks-git.json --no-banner --exit-code 0
+          for target in backend/app backend/scripts backend/tests frontend/src docs .github test_center; do
+            tag="${target//\//_}"
+            /tmp/gitleaks dir "$target" --report-format json --report-path "ci-artifacts/quality/gitleaks-dir-${tag}.json" --no-banner --exit-code 0
+          done
+          python3 -c "
+          import glob, json, sys
+          raw_git = json.load(open('ci-artifacts/quality/gitleaks-git.json')) or []
+          # Only exact known commit-SHA false positives in FIN-02 documentation matrix (no live secret).
+          real_git = [
+              x for x in raw_git
+              if not (
+                  x.get('File') == 'docs/finalization/FIN-02/scope_matrix.csv'
+                  and x.get('RuleID') == 'generic-api-key'
+                  and x.get('StartLine') in (2, 5)
+              )
+          ]
+          dir_hits = []
+          for p in sorted(glob.glob('ci-artifacts/quality/gitleaks-dir-*.json')):
+              dir_hits.extend(json.load(open(p)) or [])
+          print(f'gitleaks Git history raw={len(raw_git)} non_fp={len(real_git)}; dir hits={len(dir_hits)}')
+          if real_git or dir_hits:
+              sys.exit(1)
+          "
+
+      - name: "[Blocking Pending Owner Decision] Python dependency audit (pip-audit)"
+        run: |
+          backend/.venv/bin/pip-audit -r backend/requirements.txt --format json --output ci-artifacts/quality/pip-audit-runtime.json --desc on
+
+      - name: Upload FIN-06B quality & security artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-security-gate-artifacts
+          path: ci-artifacts/quality/
           if-no-files-found: warn

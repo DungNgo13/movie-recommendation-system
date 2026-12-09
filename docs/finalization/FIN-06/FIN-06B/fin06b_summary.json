@@ -1,0 +1,203 @@
+{
+  "phase": "FIN-06B",
+  "authorization_id": "AUTH-FIN04D-INT-FIN06B-20261206",
+  "academic_source_status": "BLOCKED_SOURCE_ACCESS",
+  "previous_r2_authorization": {
+    "id": "AUTH-FIN04D2-R2-LIVE-20261205",
+    "status": "CLOSED",
+    "cumulative_attempts_used": 18,
+    "hard_limit": 25,
+    "unused_reusable": false,
+    "fin06b_live_r2_calls": 0
+  },
+  "git_state": {
+    "branch": "quality/fin-06b-quality-security-gates",
+    "head_commit": "67bd1390cca27d7103e3a92419676add160d6fdd",
+    "commits_on_fin06b_branch": 0,
+    "pushed_to_remote": false,
+    "remote_ci_triggered": false,
+    "is_shallow_repository": false,
+    "total_reachable_commits": 262,
+    "branch_history_commits_scanned": 258
+  },
+  "track_a_prs": {
+    "pr_2": {
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/pull/2",
+      "head": "ci/fin-06a-linux-postgres-gates",
+      "base": "main",
+      "expected_state": "open_unmerged"
+    },
+    "pr_3": {
+      "url": "https://github.com/DungNgo13/movie-recommendation-system/pull/3",
+      "head": "feat/fin-04d1-local-hls-e2e",
+      "base": "ci/fin-06a-linux-postgres-gates",
+      "expected_state": "open_unmerged"
+    },
+    "track_a_remote_ci_run": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/47657243071"
+  },
+  "alembic_migrations": {
+    "count": 9,
+    "unchanged_sha256": {
+      "1780d0eefc59_initial_baseline.py": "5b940cc6830b1ab9",
+      "87079e588ea0_add_cascade_deletes_and_indexes.py": "0afb626ba48239a9",
+      "a1e5c7b9d3f2_add_upload_session_cleanup_tracking.py": "275fe57cba3d9140",
+      "b8a4e2c1d905_add_metadata_enrichment_staging.py": "fa4fd3d02accc2de",
+      "c3a1f7e9d042_add_source_license_fields.py": "21f17bd79c8d2d13",
+      "c9f1d4e8a723_add_auth_security_controls.py": "8fbf50b849b516df",
+      "d4b2e8f1a053_create_movie_assets_table.py": "daa404c8f8e0da67",
+      "e5f3a1b2c7d8_add_vietnamese_display_metadata.py": "385976505838a6ca",
+      "f7c3d9a1b2e4_add_r2_upload_sessions.py": "242dda482011e1e3"
+    }
+  },
+  "offline_regression": {
+    "tec_run_id": "tec-20261206-141226-67bd139",
+    "backend_pytest": {
+      "collected": 679,
+      "passed": 663,
+      "failed": 0,
+      "skipped": 16,
+      "skip_reason": "14 TEST_POSTGRES_URL-gated PG tests (21/21 pass in CI PG 16) + 2 optional env tests"
+    },
+    "frontend_vitest": {
+      "test_files": 34,
+      "passed": 467,
+      "failed": 0,
+      "eslint_errors": 0,
+      "eslint_warnings": 0,
+      "tsc_errors": 0,
+      "vite_build_ms": 277
+    },
+    "tec_self_tests": {
+      "passed": 51,
+      "failed": 0
+    },
+    "total_offline_passed": 1181
+  },
+  "coverage": {
+    "backend_before": {
+      "all_statements_covered": 7494,
+      "all_statements_total": 9665,
+      "all_statements_pct": 77.54,
+      "all_branches_covered": 1800,
+      "all_branches_total": 2714,
+      "all_branches_pct": 66.32,
+      "all_combined_pct": 75.08,
+      "runtime_non_eval_statements_covered": 5826,
+      "runtime_non_eval_statements_total": 6743,
+      "runtime_non_eval_statements_pct": 86.4,
+      "runtime_non_eval_branches_pct": 72.43
+    },
+    "backend_after": {
+      "all_statements_covered": 7579,
+      "all_statements_total": 9663,
+      "all_statements_pct": 78.43,
+      "all_branches_covered": 1838,
+      "all_branches_total": 2716,
+      "all_branches_pct": 67.67,
+      "all_combined_pct": 76.07,
+      "runtime_non_eval_statements_covered": 5914,
+      "runtime_non_eval_statements_total": 6742,
+      "runtime_non_eval_statements_pct": 87.72,
+      "runtime_non_eval_branches_pct": 74.36
+    },
+    "frontend_before": {
+      "lines_covered": 1444,
+      "lines_total": 2749,
+      "lines_pct": 52.52,
+      "statements_pct": 50.41,
+      "functions_pct": 45.69,
+      "branches_pct": 45.64
+    },
+    "frontend_after": {
+      "lines_covered": 1926,
+      "lines_total": 2749,
+      "lines_pct": 70.06,
+      "statements_covered": 2048,
+      "statements_total": 3047,
+      "statements_pct": 67.21,
+      "functions_covered": 387,
+      "functions_total": 615,
+      "functions_pct": 62.92,
+      "branches_covered": 1216,
+      "branches_total": 2248,
+      "branches_pct": 54.09,
+      "hls_player_lines_pct": 93.22,
+      "r2_direct_upload_lines_pct": 100.0
+    }
+  },
+  "quality_and_security": {
+    "ruff": {
+      "version": "0.17.6",
+      "python_loc": 44511,
+      "raw_pre_config": 951,
+      "configured_before": 889,
+      "configured_before_per_kloc": 19.97,
+      "configured_after": 871,
+      "configured_after_per_kloc": 19.57,
+      "critical_blocking_e9_f63_f7_f82": 0
+    },
+    "bandit": {
+      "version": "1.9.4",
+      "before": {"total": 39, "high": 1, "medium": 4, "low": 34},
+      "after": {"total": 37, "high": 0, "medium": 3, "low": 34},
+      "medium_disposition": "3 B608 in backend/scripts/migrate_sqlite_to_pg.py verified FALSE_POSITIVE over constant TABLE_ORDER"
+    },
+    "pip_audit": {
+      "version": "2.10.1",
+      "entries": 3,
+      "packages_affected": 2,
+      "findings": [
+        {
+          "package": "python-jose",
+          "version": "3.5.0",
+          "ids": ["PYSEC-2026-4298", "CVE-2026-85394", "GHSA-3qf3-8w2g-rqmx"],
+          "fix_versions": [],
+          "mitigation": "Strict algorithms=[ALGORITHM] (HS256) enforced in backend/app/core/security.py:59"
+        },
+        {
+          "package": "ecdsa",
+          "version": "0.19.2",
+          "ids": ["PYSEC-2026-1325", "CVE-2024-23342", "GHSA-wj6h-64fc-37mp"],
+          "fix_versions": [],
+          "mitigation": "Transitive via python-jose; ECDSA signing/verification not used at runtime (HS256 only)"
+        }
+      ]
+    },
+    "npm_audit": {
+      "before": {"total": 24, "critical": 1, "high": 11, "moderate": 12, "low": 0},
+      "after": {"total": 0, "critical": 0, "high": 0, "moderate": 0, "low": 0},
+      "remediation": "Non-breaking npm audit fix with @vitest/coverage-v8 ^4.1.1 (0 --force)"
+    },
+    "gitleaks": {
+      "version": "8.30.1",
+      "commits_scanned": 258,
+      "git_history_raw_hits": 2,
+      "git_history_real_secrets": 0,
+      "working_tree_real_secrets": 0,
+      "false_positives": "docs/finalization/FIN-02/scope_matrix.csv L2 & L5 (commit SHA ee6b7f7ec32ac22a2b25674fc1d392ee6d5315c0)"
+    },
+    "jscpd": {
+      "clones": 58,
+      "duplicated_lines": 749,
+      "total_lines": 40119,
+      "percentage": 1.8669,
+      "files_scanned": 190
+    }
+  },
+  "ci_workflow": {
+    "file": ".github/workflows/ci.yml",
+    "local_yaml_valid": true,
+    "jobs": [
+      "backend-linux",
+      "postgres-integration",
+      "frontend-verification",
+      "tec-verification",
+      "quality-security-gates"
+    ],
+    "remote_run_triggered_for_fin06b": false
+  },
+  "deferred_to_next_phases": [
+    "FIN-06C: Live VPS inspection (OS/RAM/disk), single-worker vs Redis P0-07 deployment policy, /api/v1/health implementation (FIN4-09), HTTPS CD deployment, rollback drill <=15m, M10 live HTTP load test",
+    "Hoang / FIN-05: Execute manual business QA test checklist and N=15 repeated-measures real-user usability study"
+  ]
+}
