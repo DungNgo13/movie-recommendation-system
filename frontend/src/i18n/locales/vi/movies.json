@@ -26,7 +26,22 @@
     "cast": "Diễn viên",
     "genres": "Thể loại",
     "keywords": "Từ khóa",
-    "posterAlt": "Áp phích phim {{title}}"
+    "posterAlt": "Áp phích phim {{title}}",
+    "releaseYear": "Năm phát hành",
+    "continueFrom": "Tiếp tục từ {{time}}?",
+    "resume": "Tiếp tục",
+    "startOver": "Xem từ đầu",
+    "yourRating": "Đánh giá của bạn",
+    "loginToRate": "Đăng nhập để đánh giá phim",
+    "notFound": "Không tìm thấy phim.",
+    "fetchError": "Không thể tải thông tin phim.",
+    "processingLabel": "Đang xử lý:",
+    "processingDesc": "Video độ phân giải cao đang được tạo. Vui lòng quay lại sau!",
+    "errorLabel": "Lỗi:",
+    "processingFailed": "Chuyển đổi luồng video thất bại. Vui lòng liên hệ quản trị viên.",
+    "directorAria": "Xem các phim của đạo diễn {{director}}",
+    "castAria": "Xem các phim có diễn viên {{actor}}",
+    "keywordAria": "Xem các phim gắn thẻ {{keyword}}"
   },
   "continueWatching": {
     "title": "Tiếp tục xem",
@@ -50,7 +65,12 @@
     "featuringCast": "Phim có {{cast}} tham gia",
     "taggedKeyword": "Phim có từ khóa #{{keyword}}",
     "backToRecommendations": "Quay lại gợi ý dành cho bạn",
-    "noOtherMovies": "Không tìm thấy phim khác."
+    "noOtherMovies": "Không tìm thấy phim khác.",
+    "removeFilter": "Xóa bộ lọc",
+    "loadError": "Không thể tải danh sách phim cho {{value}}.",
+    "directorMatch": "Đạo diễn: {{value}}",
+    "castMatch": "Cùng diễn viên: {{value}}",
+    "keywordMatch": "Cùng từ khóa: #{{value}}"
   },
   "home": {
     "moviesByGenre": "Phim theo Thể loại",
@@ -75,22 +95,41 @@
     "backdropAlt": "Ảnh nền phim {{title}}"
   },
   "sourceAttribution": {
-    "title": "Nguồn và Giấy phép",
+    "title": "Nguồn và giấy phép",
     "source": "Nguồn",
     "license": "Giấy phép",
     "attribution": "Ghi công",
     "publicDomain": "Phạm vi Công cộng (Public Domain)",
-    "tmdbDisclaimer": "Sản phẩm này sử dụng TMDB API nhưng không được TMDB xác nhận hay chứng nhận."
+    "tmdbDisclaimer": "Sản phẩm này sử dụng TMDB API nhưng không được TMDB xác nhận hay chứng nhận.",
+    "assetSource": "{{assetType}} — Nguồn"
   },
   "starRating": {
     "rate": "Đánh giá {{star}} trên 5",
     "outOf": "{{star}} trên 5"
   },
   "plyr": {
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "rewind": "Tua lùi {seektime} giây",
+    "fastForward": "Tua tới {seektime} giây",
+    "seek": "Tua",
+    "seekLabel": "{currentTime} trên {duration}",
+    "currentTime": "Thời gian hiện tại",
+    "duration": "Thời lượng",
+    "volume": "Âm lượng",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "settings": "Cài đặt",
+    "menuBack": "Quay lại menu trước",
     "quality": "Chất lượng",
-    "speed": "Tốc độ",
+    "speed": "Tốc độ phát",
     "normal": "Bình thường",
     "auto": "Tự động",
+    "captions": "Phụ đề",
+    "disabled": "Tắt",
+    "enabled": "Bật",
+    "enterFullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
     "playbackError": "Không thể phát luồng video này. Vui lòng thử lại.",
     "retry": "Thử lại"
   }

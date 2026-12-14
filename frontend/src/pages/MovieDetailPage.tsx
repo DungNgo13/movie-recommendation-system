@@ -318,7 +318,7 @@ const MovieDetailPage: React.FC = () => {
         // The watch_progress save during actual playback already creates/updates
         // the history record via the upsert in save_watch_progress.
       } catch {
-        setError('Failed to fetch movie details.');
+        setError('movies:detail.fetchError');
       } finally {
         setLoading(false);
       }
@@ -364,22 +364,26 @@ const MovieDetailPage: React.FC = () => {
   };
 
   if (loading) return <LoadingSpinner />;
-  if (error)   return <ErrorMessage message={error} />;
-  if (!movie)  return <div>Movie not found.</div>;
+  if (error)   return <ErrorMessage message={t(error, 'Failed to fetch movie details.')} />;
+  if (!movie)  return <div>{t('movies:detail.notFound', 'Movie not found.')}</div>;
+
+  const formattedSavedTime = formatPlaybackTime(savedPosition);
 
   return (
     <div className="movie-detail-page">
 
       {/* Resume prompt banner */}
       {showResumePrompt && (
-        <div className="resume-prompt">
-          <span>Continue from <strong>{formatPlaybackTime(savedPosition)}</strong>?</span>
-          <button onClick={handleResume} className="resume-prompt__btn-primary">
-            Resume
-          </button>
-          <button onClick={handleRestart} className="resume-prompt__btn-secondary">
-            Start over
-          </button>
+        <div className="resume-prompt" role="region" aria-label={t('movies:detail.resume', 'Resume')}>
+          <span>{t('movies:detail.continueFrom', 'Continue from {{time}}?', { time: formattedSavedTime })}</span>
+          <div className="resume-prompt__actions">
+            <button type="button" onClick={handleResume} className="resume-prompt__btn-primary">
+              {t('movies:detail.resume', 'Resume')}
+            </button>
+            <button type="button" onClick={handleRestart} className="resume-prompt__btn-secondary">
+              {t('movies:detail.startOver', 'Start over')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -417,13 +421,14 @@ const MovieDetailPage: React.FC = () => {
           </div>
           {movie.video_status === 'processing' && (
             <div className="video-status-banner video-status-banner--processing">
-              <strong>Processing:</strong> High-Definition video is currently being generated. Check back shortly!
+              <strong>{t('movies:detail.processingLabel', 'Processing:')}</strong>{' '}
+              {t('movies:detail.processingDesc', 'High-Definition video is currently being generated. Check back shortly!')}
             </div>
           )}
           {movie.video_status === 'failed' && (
             <div className="video-status-banner video-status-banner--failed">
-              <strong>Error:</strong>{' '}
-              {movie.processing_error ?? 'Video stream conversion failed. Please contact an administrator.'}
+              <strong>{t('movies:detail.errorLabel', 'Error:')}</strong>{' '}
+              {movie.processing_error ?? t('movies:detail.processingFailed', 'Video stream conversion failed. Please contact an administrator.')}
             </div>
           )}
         </>
@@ -437,7 +442,7 @@ const MovieDetailPage: React.FC = () => {
 
         {/* Release year — plain text */}
         <p className="movie-meta-row">
-          <span className="movie-meta-label">Release Year</span>
+          <span className="movie-meta-label">{t('movies:detail.releaseYear', 'Release Year')}</span>
           <span>{movie.release_date ? movie.release_date.split('-')[0] : 'N/A'}</span>
         </p>
 
@@ -449,7 +454,7 @@ const MovieDetailPage: React.FC = () => {
               type="button"
               className="movie-metadata-button"
               onClick={() => handleMetadataFilter('director', movie.director!)}
-              aria-label={`Show movies directed by ${movie.director}`}
+              aria-label={t('movies:detail.directorAria', 'Show movies directed by {{director}}', { director: movie.director })}
             >
               {movie.director}
             </button>
@@ -469,7 +474,7 @@ const MovieDetailPage: React.FC = () => {
                   type="button"
                   className="movie-metadata-chip detail-cast-badge"
                   onClick={() => handleMetadataFilter('cast', actor)}
-                  aria-label={`Show movies featuring ${actor}`}
+                  aria-label={t('movies:detail.castAria', 'Show movies featuring {{actor}}', { actor })}
                 >
                   {actor}
                 </button>
@@ -491,7 +496,7 @@ const MovieDetailPage: React.FC = () => {
                     type="button"
                     className="movie-metadata-chip detail-keyword-badge"
                     onClick={() => handleMetadataFilter('keyword', kw)}
-                    aria-label={`Show movies tagged ${localizedKw}`}
+                    aria-label={t('movies:detail.keywordAria', 'Show movies tagged {{keyword}}', { keyword: localizedKw })}
                   >
                     #{localizedKw}
                   </button>
@@ -508,18 +513,22 @@ const MovieDetailPage: React.FC = () => {
 
       {/* Per-asset attribution (only shown for assets with source data) */}
       {assets.filter(a => a.source_name || a.attribution || a.license_type).map(a => (
-        <SourceAttribution key={a.id} asset={a} label={`${a.asset_type} — Source`} />
+        <SourceAttribution
+          key={a.id}
+          asset={a}
+          label={t('movies:sourceAttribution.assetSource', '{{assetType}} — Source', { assetType: a.asset_type })}
+        />
       ))}
 
       <div className="rating-section">
-        <h3>Your Rating</h3>
+        <h3>{t('movies:detail.yourRating', 'Your Rating')}</h3>
         {user ? (
           <>
             <StarRating currentRating={myRating} onRate={handleRate} />
             {myRating && <span className="rating-label">{myRating}/5</span>}
           </>
         ) : (
-          <p className="rating-login-hint">Login to rate this movie</p>
+          <p className="rating-login-hint">{t('movies:detail.loginToRate', 'Login to rate this movie')}</p>
         )}
       </div>
 
@@ -542,7 +551,7 @@ const MovieDetailPage: React.FC = () => {
                     type="button"
                     className="recommendation-filter-chip__dismiss"
                     onClick={clearMetadataFilter}
-                    aria-label="Remove filter"
+                    aria-label={t('movies:metadata.removeFilter', 'Remove filter')}
                   >
                     ×
                   </button>
@@ -566,9 +575,13 @@ const MovieDetailPage: React.FC = () => {
               {metadataLoading && <LoadingSpinner />}
               {metadataError && (
                 <div className="metadata-error-state">
-                  <p>Unable to load movies for {activeMetadataFilter.type === 'keyword' ? `#${activeMetadataFilter.value}` : activeMetadataFilter.value}.</p>
+                  <p>
+                    {t('movies:metadata.loadError', 'Unable to load movies for {{value}}.', {
+                      value: activeMetadataFilter.type === 'keyword' ? `#${activeMetadataFilter.value}` : activeMetadataFilter.value,
+                    })}
+                  </p>
                   <button type="button" className="btn btn--secondary" onClick={clearMetadataFilter}>
-                    Back to personalized recommendations
+                    {t("movies:metadata.backToRecommendations", "Back to Recommendations")}
                   </button>
                 </div>
               )}
@@ -590,9 +603,9 @@ const MovieDetailPage: React.FC = () => {
                         onToggleFavorite={toggleFavorite}
                       />
                       <span className="metadata-match-label">
-                        {activeMetadataFilter.type === 'director' && `Director: ${activeMetadataFilter.value}`}
-                        {activeMetadataFilter.type === 'cast' && `Cast match: ${activeMetadataFilter.value}`}
-                        {activeMetadataFilter.type === 'keyword' && `Keyword match: #${activeMetadataFilter.value}`}
+                        {activeMetadataFilter.type === 'director' && t('movies:metadata.directorMatch', 'Director: {{value}}', { value: activeMetadataFilter.value })}
+                        {activeMetadataFilter.type === 'cast' && t('movies:metadata.castMatch', 'Cast match: {{value}}', { value: activeMetadataFilter.value })}
+                        {activeMetadataFilter.type === 'keyword' && t('movies:metadata.keywordMatch', 'Keyword match: #{{value}}', { value: activeMetadataFilter.value })}
                       </span>
                     </div>
                   ))}

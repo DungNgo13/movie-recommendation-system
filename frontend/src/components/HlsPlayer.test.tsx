@@ -445,4 +445,48 @@ describe('HlsPlayer component tests (mocked media APIs)', () => {
     expect(onPause).toHaveBeenCalledWith(16.25, 40);
     expect(onEnded).toHaveBeenCalledWith(40);
   });
+
+  it('configures localized Plyr labels and omits captions control when subtitles are unsupported (UI-T26)', () => {
+    render(<HlsPlayer src="/media/videos/hls/movie_1/master.m3u8" />);
+    const hls = hlsMockState.instances[0];
+    hls.levels = SAMPLE_LEVELS.slice(0, 2);
+
+    act(() => {
+      hls.emit('hlsManifestParsed', { levels: hls.levels });
+    });
+
+    const plyr = plyrMockState.instances[0];
+    const controls = plyr.options.controls as string[];
+    const settings = plyr.options.settings as string[];
+    const i18nOpts = plyr.options.i18n as Record<string, unknown>;
+
+    expect(controls).not.toContain('captions');
+    expect(settings).not.toContain('captions');
+    expect(i18nOpts).toMatchObject({
+      quality: 'Quality',
+      speed: 'Playback speed',
+      normal: 'Normal',
+      captions: 'Subtitles',
+      disabled: 'Off',
+      enterFullscreen: 'Fullscreen',
+    });
+  });
+
+  it('does not destroy or re-init Hls or Plyr on re-render (UI-T12)', () => {
+    const { rerender } = render(<HlsPlayer src="/media/videos/hls/movie_1/master.m3u8" />);
+    const hls = hlsMockState.instances[0];
+    hls.levels = SAMPLE_LEVELS.slice(0, 2);
+
+    act(() => {
+      hls.emit('hlsManifestParsed', { levels: hls.levels });
+    });
+    const plyr = plyrMockState.instances[0];
+
+    rerender(<HlsPlayer src="/media/videos/hls/movie_1/master.m3u8" poster="/new-poster.jpg" />);
+
+    expect(hls.destroy).not.toHaveBeenCalled();
+    expect(plyr.destroy).not.toHaveBeenCalled();
+    expect(hlsMockState.instances).toHaveLength(1);
+    expect(plyrMockState.instances).toHaveLength(1);
+  });
 });

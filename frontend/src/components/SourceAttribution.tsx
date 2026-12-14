@@ -19,6 +19,23 @@ interface SourceAttributionProps {
   label?: string;
 }
 
+const ExternalLinkIcon: React.FC = () => (
+  <svg
+    className="source-attribution__external-icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" />
+    <path d="M9.5 2.5h4v4" />
+    <path d="M13.5 2.5L7.5 8.5" />
+  </svg>
+);
+
 /**
  * Displays source, license, and attribution information.
  * Accepts either a Movie or a MovieAsset — renders nothing if all source fields are empty.
@@ -45,7 +62,7 @@ const SourceAttribution: React.FC<SourceAttributionProps> = ({ movie, asset, lab
 
   return (
     <aside className="source-attribution" id="source-attribution">
-      <h3 className="source-attribution__heading">{label || t("movies:sourceAttribution.title", "Source and License")}</h3>
+      <h3 className="source-attribution__heading">{label || t("movies:sourceAttribution.title", "Source and license")}</h3>
 
       <dl className="source-attribution__list">
         {source_name && (
@@ -59,7 +76,8 @@ const SourceAttribution: React.FC<SourceAttributionProps> = ({ movie, asset, lab
                   rel="noopener noreferrer"
                   className="source-attribution__link"
                 >
-                  {source_name}
+                  <span>{source_name}</span>
+                  <ExternalLinkIcon />
                 </a>
               ) : (
                 source_name
@@ -79,7 +97,8 @@ const SourceAttribution: React.FC<SourceAttributionProps> = ({ movie, asset, lab
                   rel="noopener noreferrer"
                   className="source-attribution__link"
                 >
-                  {license_type}
+                  <span>{license_type}</span>
+                  <ExternalLinkIcon />
                 </a>
               ) : (
                 license_type

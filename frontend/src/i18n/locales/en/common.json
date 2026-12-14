@@ -1,4 +1,8 @@
 {
+  "app": {
+    "brand": "MovSug",
+    "title": "MovSug — Movie Recommendation System"
+  },
   "language": {
     "title": "Language settings",
     "en": "Use English",
@@ -29,7 +33,7 @@
   },
   "footer": {
     "ariaLabel": "Site footer",
-    "disclaimer": "Laetus is an academic project created for research, learning, and educational demonstration purposes. This website is not operated for business or commercial purposes. Rights to third-party content, images, and videos remain with their respective owners."
+    "disclaimer": "MovSug is an academic project created for research, learning, and educational demonstration purposes. This website is not operated for business or commercial purposes. Rights to third-party content, images, and videos remain with their respective owners."
   },
   "loading": "Loading...",
   "errorPrefix": "Error:",

@@ -3,9 +3,128 @@ import Hls from 'hls.js';
 import Plyr from 'plyr';
 import 'plyr/dist/plyr.css';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 const MAX_NETWORK_RETRIES = 2;
 const MAX_MEDIA_RETRIES = 1;
+
+function buildPlyrI18n(t: TFunction) {
+  return {
+    play: t('movies:plyr.play', 'Play'),
+    pause: t('movies:plyr.pause', 'Pause'),
+    rewind: t('movies:plyr.rewind', 'Rewind {seektime}s'),
+    fastForward: t('movies:plyr.fastForward', 'Forward {seektime}s'),
+    seek: t('movies:plyr.seek', 'Seek'),
+    seekLabel: t('movies:plyr.seekLabel', '{currentTime} of {duration}'),
+    currentTime: t('movies:plyr.currentTime', 'Current time'),
+    duration: t('movies:plyr.duration', 'Duration'),
+    volume: t('movies:plyr.volume', 'Volume'),
+    mute: t('movies:plyr.mute', 'Mute'),
+    unmute: t('movies:plyr.unmute', 'Unmute'),
+    settings: t('movies:plyr.settings', 'Settings'),
+    menuBack: t('movies:plyr.menuBack', 'Go back to previous menu'),
+    quality: t('movies:plyr.quality', 'Quality'),
+    qualityLabel: { 0: t('movies:plyr.auto', 'Auto') },
+    speed: t('movies:plyr.speed', 'Playback speed'),
+    normal: t('movies:plyr.normal', 'Normal'),
+    captions: t('movies:plyr.captions', 'Subtitles'),
+    disabled: t('movies:plyr.disabled', 'Off'),
+    enabled: t('movies:plyr.enabled', 'On'),
+    enterFullscreen: t('movies:plyr.enterFullscreen', 'Fullscreen'),
+    exitFullscreen: t('movies:plyr.exitFullscreen', 'Exit fullscreen'),
+  };
+}
+
+function updateLivePlyrLabels(player: Plyr | null, t: TFunction, isAuto: boolean): void {
+  const container = player?.elements?.container;
+  if (!container) return;
+  const labels = buildPlyrI18n(t);
+
+  const setButtonLabel = (selector: string, text: string) => {
+    container.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+      el.setAttribute('aria-label', text);
+      const tip = el.querySelector<HTMLElement>('.plyr__tooltip, .plyr__sr-only');
+      if (tip) tip.textContent = text;
+    });
+  };
+
+  setButtonLabel('button[data-plyr="rewind"]', labels.rewind.replace('{seektime}', '10'));
+  setButtonLabel('button[data-plyr="fast-forward"]', labels.fastForward.replace('{seektime}', '10'));
+  setButtonLabel('button[data-plyr="settings"]', labels.settings);
+  setButtonLabel('button.plyr__control--overlaid[data-plyr="play"]', labels.play);
+
+  const playBtn = container.querySelector<HTMLElement>('.plyr__controls button[data-plyr="play"]');
+  if (playBtn) {
+    const pTip = playBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = playBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.pause;
+    if (uTip) uTip.textContent = labels.play;
+  }
+
+  const muteBtn = container.querySelector<HTMLElement>('button[data-plyr="mute"]');
+  if (muteBtn) {
+    const pTip = muteBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = muteBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.unmute;
+    if (uTip) uTip.textContent = labels.mute;
+  }
+
+  const fsBtn = container.querySelector<HTMLElement>('button[data-plyr="fullscreen"]');
+  if (fsBtn) {
+    const pTip = fsBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = fsBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.exitFullscreen;
+    if (uTip) uTip.textContent = labels.enterFullscreen;
+  }
+
+  // Update menu headings & option labels in place via Plyr's settings element refs
+  const settingsEls = (
+    player.elements as unknown as {
+      settings?: {
+        buttons?: Record<string, HTMLElement>;
+        panels?: Record<string, HTMLElement>;
+      };
+    }
+  )?.settings;
+
+  const qualityBtnSpan = settingsEls?.buttons?.quality?.querySelector('span');
+  if (qualityBtnSpan?.firstChild) {
+    qualityBtnSpan.firstChild.textContent = labels.quality;
+    const valSpan = qualityBtnSpan.querySelector('.plyr__menu__value');
+    if (valSpan && isAuto && (player as unknown as { quality?: number }).quality === 0) {
+      valSpan.textContent = labels.qualityLabel[0];
+    }
+  }
+
+  const speedBtnSpan = settingsEls?.buttons?.speed?.querySelector('span');
+  if (speedBtnSpan?.firstChild) {
+    speedBtnSpan.firstChild.textContent = labels.speed;
+    const valSpan = speedBtnSpan.querySelector('.plyr__menu__value');
+    if (valSpan && (player as unknown as { speed?: number }).speed === 1) {
+      valSpan.textContent = labels.normal;
+    }
+  }
+
+  const qualityPane = settingsEls?.panels?.quality ?? container.querySelector<HTMLElement>('[id$="-quality"]');
+  if (qualityPane) {
+    const backSpan = qualityPane.querySelector<HTMLElement>('.plyr__control--back span[aria-hidden="true"]');
+    if (backSpan) backSpan.textContent = labels.quality;
+    const backSr = qualityPane.querySelector<HTMLElement>('.plyr__control--back .plyr__sr-only');
+    if (backSr) backSr.textContent = labels.menuBack;
+    const autoOption = qualityPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="0"] span');
+    if (autoOption) autoOption.textContent = labels.qualityLabel[0];
+  }
+
+  const speedPane = settingsEls?.panels?.speed ?? container.querySelector<HTMLElement>('[id$="-speed"]');
+  if (speedPane) {
+    const backSpan = speedPane.querySelector<HTMLElement>('.plyr__control--back span[aria-hidden="true"]');
+    if (backSpan) backSpan.textContent = labels.speed;
+    const backSr = speedPane.querySelector<HTMLElement>('.plyr__control--back .plyr__sr-only');
+    if (backSr) backSr.textContent = labels.menuBack;
+    const normalOption = speedPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="1"] span');
+    if (normalOption) normalOption.textContent = labels.normal;
+  }
+}
 
 interface HlsPlayerProps {
   src: string;
@@ -27,7 +146,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   const videoRef  = useRef<HTMLVideoElement>(null);
   const hlsRef    = useRef<Hls | null>(null);
   const playerRef = useRef<Plyr | null>(null);
-  const { t } = useTranslation(['movies']);
+  const { t, i18n } = useTranslation(['movies']);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [activeHeight, setActiveHeight] = useState<number>(0);
@@ -190,12 +309,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
             fallback:  true,   // CSS pseudo-fullscreen if native API fails
             iosNative: true,   // use iOS native FS instead of pseudo-FS
           },
-          i18n: { 
-            qualityLabel: { 0: tRef.current('movies:plyr.auto', 'Auto') },
-            quality: tRef.current('movies:plyr.quality', 'Quality'),
-            speed: tRef.current('movies:plyr.speed', 'Speed'),
-            normal: tRef.current('movies:plyr.normal', 'Normal'),
-          },
+          i18n: buildPlyrI18n(tRef.current),
         });
 
         playerRef.current = player;
@@ -305,7 +419,14 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       // iOS Safari — native HLS, Plyr without quality API
       video.src = src;
       const player = new Plyr(video, {
+        controls: [
+          'play-large', 'play', 'rewind', 'fast-forward',
+          'progress', 'current-time', 'duration',
+          'mute', 'volume', 'settings', 'fullscreen',
+        ],
+        settings: ['speed'],
         fullscreen: { enabled: true, fallback: true, iosNative: true },
+        i18n: buildPlyrI18n(tRef.current),
       });
       playerRef.current = player;
       video.addEventListener('loadedmetadata', () => {
@@ -435,6 +556,16 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
     window.addEventListener('mousemove', handleWindowMouseMove);
     return () => window.removeEventListener('mousemove', handleWindowMouseMove);
   }, []);
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Effect 4 — update Plyr UI labels in place when language changes
+  // without destroying Hls or Plyr or resetting playback position.
+  // ─────────────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    updateLivePlyrLabels(player, t, isAutoMode);
+  }, [i18n.language, isAutoMode, t]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effect 2 — seek when parent updates initialTime (user clicks "Resume")

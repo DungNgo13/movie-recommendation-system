@@ -553,3 +553,48 @@ describe('MovieDetailPage — Metadata Discovery', () => {
     expect(mockGetRecommendations).not.toHaveBeenCalled();
   });
 });
+
+describe('MovieDetailPage — FIN-04F Playback UI, Resume, Rating & Deferrals', () => {
+  beforeEach(() => {
+    mockUser = null;
+    vi.clearAllMocks();
+    mockGetMoviesByMetadata.mockResolvedValue([]);
+    mockGetRecommendations.mockResolvedValue([]);
+  });
+
+  it('renders localized release year, guest rating prompt, and omits fabricated PG-16/PG-18 UI (UI-T24, UI-T29, UI-T38)', async () => {
+    mockGetMovieById.mockResolvedValue(movieWithMetadata);
+    renderPage();
+
+    await screen.findByText('Test Movie');
+    expect(screen.getByText('Release Year')).toBeInTheDocument();
+    expect(screen.getByText('Your Rating')).toBeInTheDocument();
+    expect(screen.getByText('Login to rate this movie')).toBeInTheDocument();
+    expect(screen.queryByText(/PG-16|PG-18|16\+|18\+/i)).not.toBeInTheDocument();
+  });
+
+  it('renders resume banner with dynamic time and handles Resume and Start over (UI-T14, UI-T15)', async () => {
+    const { getGuestWatchProgressForMovie } = await import('../services/continueWatchingService');
+    (getGuestWatchProgressForMovie as ReturnType<typeof vi.fn>).mockReturnValue({
+      movie_id: 'movie-1',
+      playback_position_seconds: 67,
+      duration_seconds: 600,
+      progress_percent: 11.17,
+      is_completed: false,
+      updated_at: '2026-12-14T15:00:00.000Z',
+    });
+    mockGetMovieById.mockResolvedValue(movieWithMetadata);
+
+    const { unmount } = renderPage();
+    await screen.findByText('Continue from 01:07?');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(screen.queryByText('Continue from 01:07?')).not.toBeInTheDocument();
+    unmount();
+
+    renderPage();
+    await screen.findByText('Continue from 01:07?');
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.queryByText('Continue from 01:07?')).not.toBeInTheDocument();
+  });
+});
