@@ -12,6 +12,7 @@ without a running PostgreSQL server.
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 import threading
@@ -28,16 +29,20 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
+from starlette.datastructures import UploadFile
 
 _BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
+from alembic import command  # noqa: E402
 from app.core import api_errors, security  # noqa: E402
+from app.core.api_errors import CodedHTTPException  # noqa: E402
 from app.database import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.admin_audit_log import AdminAuditLog  # noqa: E402
 from app.models.movie import Movie  # noqa: E402
+from app.models.movie_subtitle import MovieSubtitle  # noqa: E402
 from app.models.password_change_request import PasswordChangeRequest  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.services import (  # noqa: E402
@@ -45,9 +50,9 @@ from app.services import (  # noqa: E402
     favorite_service,
     history_service,
     rating_service,
+    subtitle_service,
 )
 from app.services.movie_lookup import MovieNotFoundError  # noqa: E402
-from alembic import command  # noqa: E402
 from scripts.init_db import (  # noqa: E402
     DatabaseBootstrapError,
     DatabaseState,
@@ -229,7 +234,7 @@ def test_postgres_fresh_bootstrap_schema_parity_and_constraints():
     assert report.dialect == "postgresql"
     assert report.initial_state == DatabaseState.EMPTY.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "d7e2a4b9c106"
+    assert report.final_revision == "e4b8c3f1a907"
     assert report.schema_drift == []
     assert len(report.business_tables) == 14
 
@@ -342,7 +347,7 @@ def test_postgres_pre_1780_baseline_upgrade_preserves_data():
     report = bootstrap_database(pg_url)
     assert report.initial_state == DatabaseState.VALID_PRE_1780_BASELINE.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "d7e2a4b9c106"
+    assert report.final_revision == "e4b8c3f1a907"
     assert report.schema_drift == []
 
     eng = create_engine(pg_url)
@@ -381,7 +386,7 @@ def test_postgres_intermediate_and_b8a4_upgrades_preserve_data():
 
     report1 = bootstrap_database(pg_url)
     assert report1.final_state == DatabaseState.VALID_HEAD.value
-    assert report1.final_revision == "d7e2a4b9c106"
+    assert report1.final_revision == "e4b8c3f1a907"
     assert report1.schema_drift == []
 
     # Case 2: b8a4e2c1d905 -> c9f1d4e8a723 preserving user with token_version=0
@@ -450,7 +455,7 @@ def test_postgres_c9f1_to_d7e2_upgrade_constraints_and_cascade():
     report = bootstrap_database(pg_url)
     assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "d7e2a4b9c106"
+    assert report.final_revision == "e4b8c3f1a907"
     assert report.schema_drift == []
 
     eng = create_engine(pg_url)
@@ -471,6 +476,26 @@ def test_postgres_c9f1_to_d7e2_upgrade_constraints_and_cascade():
                     ),
                     {"id": uuid.uuid4()},
                 )
+
+        # Verify FK ON DELETE CASCADE for movie_subtitles
+        sid = uuid.uuid4()
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movie_subtitles "
+                    "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                    "VALUES (:id, :mid, 'vi', 'VI', :sk, true, 12, :sha, NOW(), NOW())"
+                ),
+                {"id": sid, "mid": mid, "sk": f"movie_{mid}/cascade.vtt", "sha": "a" * 64},
+            )
+        with eng.begin() as conn:
+            conn.execute(text("DELETE FROM movies WHERE id = :id"), {"id": mid})
+        with eng.connect() as conn:
+            remaining = conn.execute(
+                text("SELECT COUNT(*) FROM movie_subtitles WHERE id = :sid"),
+                {"sid": sid},
+            ).scalar()
+            assert remaining == 0
     finally:
         eng.dispose()
 
@@ -1084,4 +1109,377 @@ def test_postgres_race03_concurrent_admin_unlock_and_force_reset_atomic_version(
         assert u.token_version == 2
     finally:
         s_check.close()
+        eng.dispose()
+
+
+_PG_VTT_SAMPLE = b"WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nPostgreSQL subtitle fixture.\n"
+_PG_VTT_ALT = b"WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nReplaced PostgreSQL subtitle.\n"
+
+
+def _make_vtt_upload(filename: str = "sub.vtt", payload: bytes = _PG_VTT_SAMPLE) -> UploadFile:
+    return UploadFile(file=io.BytesIO(payload), filename=filename)
+
+
+def test_postgres_subtitles_conc01_02_default_selection_and_upload_atomicity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """CONC-01 & CONC-02: Concurrent default selection/uploads yield at most 1 default."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    monkeypatch.setenv("SUBTITLE_STORAGE_DIR", str(tmp_path / "subs"))
+    monkeypatch.setenv("SUBTITLE_STAGING_DIR", str(tmp_path / "stage"))
+
+    eng = create_engine(pg_url, pool_size=10, max_overflow=5)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+
+    s_seed = SessionLocal()
+    try:
+        m1 = Movie(title="PG Conc01 Movie")
+        m2 = Movie(title="PG Conc02 Movie")
+        s_seed.add_all([m1, m2])
+        s_seed.commit()
+        s_seed.refresh(m1)
+        s_seed.refresh(m2)
+        sub_vi = subtitle_service.create_subtitle(
+            s_seed, m1.id, _make_vtt_upload("vi.vtt"), "vi", "Tiếng Việt", is_default=False
+        )
+        sub_en = subtitle_service.create_subtitle(
+            s_seed, m1.id, _make_vtt_upload("en.vtt"), "en", "English", is_default=False
+        )
+        m1_id, m2_id = m1.id, m2.id
+        vi_id, en_id = sub_vi.id, sub_en.id
+    finally:
+        s_seed.close()
+
+    # CONC-01: 2 independent sessions race to set different existing tracks as default (0 defaults prior)
+    barrier1 = threading.Barrier(2)
+
+    def _set_default(sub_id: uuid.UUID) -> bool:
+        s = SessionLocal()
+        try:
+            barrier1.wait(timeout=15)
+            subtitle_service.update_subtitle(s, m1_id, sub_id, is_default=True)
+            return True
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        r1 = pool.submit(_set_default, vi_id)
+        r2 = pool.submit(_set_default, en_id)
+        assert r1.result(timeout=20) is True
+        assert r2.result(timeout=20) is True
+
+    # CONC-02: 2 independent sessions upload distinct languages both requesting is_default=True
+    barrier2 = threading.Barrier(2)
+
+    def _upload_default(lang: str) -> uuid.UUID:
+        s = SessionLocal()
+        try:
+            up = _make_vtt_upload(f"{lang}.vtt")
+            barrier2.wait(timeout=15)
+            created = subtitle_service.create_subtitle(
+                s, m2_id, up, lang, lang.upper(), is_default=True
+            )
+            return created.id
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        u1 = pool.submit(_upload_default, "fr")
+        u2 = pool.submit(_upload_default, "de")
+        assert u1.result(timeout=20) != u2.result(timeout=20)
+
+    s_check = SessionLocal()
+    try:
+        m1_subs = s_check.query(MovieSubtitle).filter_by(movie_id=m1_id).all()
+        assert len(m1_subs) == 2
+        assert sum(1 for row in m1_subs if row.is_default) == 1
+
+        m2_subs = s_check.query(MovieSubtitle).filter_by(movie_id=m2_id).all()
+        assert len(m2_subs) == 2
+        assert sum(1 for row in m2_subs if row.is_default) == 1
+        assert len(list((tmp_path / "subs").rglob("*.vtt"))) == 4
+    finally:
+        s_check.close()
+        eng.dispose()
+
+
+def test_postgres_subtitles_conc03_concurrent_ten_track_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """CONC-03: Two concurrent uploads at 9 existing tracks never exceed 10."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    monkeypatch.setenv("SUBTITLE_STORAGE_DIR", str(tmp_path / "subs"))
+    monkeypatch.setenv("SUBTITLE_STAGING_DIR", str(tmp_path / "stage"))
+
+    eng = create_engine(pg_url, pool_size=10, max_overflow=5)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+
+    s_seed = SessionLocal()
+    try:
+        movie = Movie(title="PG Limit Movie")
+        s_seed.add(movie)
+        s_seed.commit()
+        s_seed.refresh(movie)
+        for lang in ("vi", "en", "fr", "de", "es", "it", "pt", "ja", "ko"):
+            subtitle_service.create_subtitle(
+                s_seed, movie.id, _make_vtt_upload(f"{lang}.vtt"), lang, lang.upper()
+            )
+        mid = movie.id
+    finally:
+        s_seed.close()
+
+    barrier = threading.Barrier(2)
+
+    def _race_upload(lang: str) -> str:
+        s = SessionLocal()
+        try:
+            up = _make_vtt_upload(f"{lang}.vtt")
+            barrier.wait(timeout=15)
+            subtitle_service.create_subtitle(s, mid, up, lang, lang.upper())
+            return "created"
+        except CodedHTTPException as exc:
+            return exc.code or f"http_{exc.status_code}"
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(_race_upload, "zh")
+        f2 = pool.submit(_race_upload, "nl")
+        outcomes = sorted([f1.result(timeout=20), f2.result(timeout=20)])
+
+    assert outcomes == ["created", "subtitle_limit_exceeded"]
+    s_check = SessionLocal()
+    try:
+        rows = s_check.query(MovieSubtitle).filter_by(movie_id=mid).all()
+        assert len(rows) == 10
+        assert len(list((tmp_path / "subs").rglob("*.vtt"))) == 10
+        assert len(list((tmp_path / "stage").rglob("*"))) == 0
+    finally:
+        s_check.close()
+        eng.dispose()
+
+
+def test_postgres_subtitles_conc04_05_06_constraint_replace_delete_and_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """CONC-04/05/06: Partial unique constraint, replace vs delete/default race, and failure safety."""
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    monkeypatch.setenv("SUBTITLE_STORAGE_DIR", str(tmp_path / "subs"))
+    monkeypatch.setenv("SUBTITLE_STAGING_DIR", str(tmp_path / "stage"))
+
+    eng = create_engine(pg_url, pool_size=10, max_overflow=5)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+
+    s_seed = SessionLocal()
+    try:
+        movie = Movie(title="PG Race Replace Delete")
+        s_seed.add(movie)
+        s_seed.commit()
+        s_seed.refresh(movie)
+        sub_vi = subtitle_service.create_subtitle(
+            s_seed, movie.id, _make_vtt_upload("vi.vtt"), "vi", "Tiếng Việt", is_default=True
+        )
+        sub_en = subtitle_service.create_subtitle(
+            s_seed, movie.id, _make_vtt_upload("en.vtt"), "en", "English", is_default=False
+        )
+        mid, vi_id, en_id = movie.id, sub_vi.id, sub_en.id
+        vi_key_before = sub_vi.storage_key
+    finally:
+        s_seed.close()
+
+    # CONC-04: Direct DB insert of second default rejected by uq_movie_subtitles_one_default
+    with pytest.raises(IntegrityError):
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movie_subtitles "
+                    "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                    "VALUES (:id, :mid, 'es', 'ES', :sk, true, 10, :sha, NOW(), NOW())"
+                ),
+                {"id": uuid.uuid4(), "mid": mid, "sk": f"movie_{mid}/dup.vtt", "sha": "d" * 64},
+            )
+
+    # CONC-06: Failed replacement leaves existing file & hash intact
+    s_bad = SessionLocal()
+    try:
+        with pytest.raises(CodedHTTPException):
+            subtitle_service.replace_subtitle_file(
+                s_bad, mid, vi_id, _make_vtt_upload("bad.vtt", b"INVALID CONTENT")
+            )
+        row_after_bad = s_bad.query(MovieSubtitle).filter_by(id=vi_id).one()
+        assert row_after_bad.storage_key == vi_key_before
+        assert (tmp_path / "subs" / vi_key_before).is_file()
+    finally:
+        s_bad.close()
+
+    # CONC-05a: Concurrent replace on en + default switch on en
+    barrier_a = threading.Barrier(2)
+
+    def _replace_en() -> str:
+        s = SessionLocal()
+        try:
+            up = _make_vtt_upload("en_new.vtt", _PG_VTT_ALT)
+            barrier_a.wait(timeout=15)
+            updated = subtitle_service.replace_subtitle_file(s, mid, en_id, up)
+            return updated.storage_key
+        finally:
+            s.close()
+
+    def _default_en() -> bool:
+        s = SessionLocal()
+        try:
+            barrier_a.wait(timeout=15)
+            updated = subtitle_service.update_subtitle(s, mid, en_id, is_default=True)
+            return updated.is_default
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_rep = pool.submit(_replace_en)
+        f_def = pool.submit(_default_en)
+        new_en_key = f_rep.result(timeout=20)
+        assert f_def.result(timeout=20) is True
+
+    # CONC-05b: Concurrent replace vs delete on en_id -> deterministic clean state
+    barrier_b = threading.Barrier(2)
+
+    def _replace_en_2() -> str:
+        s = SessionLocal()
+        try:
+            up = _make_vtt_upload("en_r2.vtt", _PG_VTT_ALT)
+            barrier_b.wait(timeout=15)
+            subtitle_service.replace_subtitle_file(s, mid, en_id, up)
+            return "replaced"
+        except CodedHTTPException as exc:
+            return exc.code or f"http_{exc.status_code}"
+        finally:
+            s.close()
+
+    def _delete_en() -> bool:
+        s = SessionLocal()
+        try:
+            barrier_b.wait(timeout=15)
+            ok, _ = subtitle_service.delete_subtitle(s, mid, en_id)
+            return ok
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        fr = pool.submit(_replace_en_2)
+        fd = pool.submit(_delete_en)
+        rep_out = fr.result(timeout=20)
+        assert fd.result(timeout=20) is True
+        assert rep_out in ("replaced", "subtitle_not_found")
+
+    s_check = SessionLocal()
+    try:
+        remaining = s_check.query(MovieSubtitle).filter_by(movie_id=mid).all()
+        assert [r.language_code for r in remaining] == ["vi"]
+        # Old pre-replacement en key and final deleted en file must not exist
+        assert not (tmp_path / "subs" / new_en_key).exists()
+        assert (tmp_path / "subs" / vi_key_before).is_file()
+        assert len(list((tmp_path / "subs").rglob("*.vtt"))) == 1
+    finally:
+        s_check.close()
+        eng.dispose()
+
+
+def test_postgres_subtitles_conc07_08_d7e2_to_e4b8_upgrade_and_precondition():
+    """CONC-07 & CONC-08: PG d7e2 -> e4b8 preserves valid tracks and fails closed on duplicates."""
+    pg_url = resolve_test_postgres_url()
+
+    # CONC-07: valid tracks preserved + partial unique index created
+    reset_postgres_public_schema(pg_url)
+    eng = create_engine(pg_url)
+    mid = uuid.uuid4()
+    try:
+        pre_md = build_pre_1780_metadata("postgresql")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+        cfg = get_alembic_config(database_url=pg_url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "d7e2a4b9c106")
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movies (id, title, is_public_domain, media_rights_status, age_rating) "
+                    "VALUES (:id, 'PG Sub Upgrade', false, 'unknown', 'PG18')"
+                ),
+                {"id": mid},
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO movie_subtitles "
+                    "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                    "VALUES (:id, :mid, 'vi', 'Tieng Viet', :sk, true, 25, :sha, NOW(), NOW())"
+                ),
+                {"id": uuid.uuid4(), "mid": mid, "sk": f"movie_{mid}/vi.vtt", "sha": "a" * 64},
+            )
+    finally:
+        eng.dispose()
+
+    rep = bootstrap_database(pg_url)
+    assert rep.final_revision == "e4b8c3f1a907"
+    assert rep.schema_drift == []
+
+    # CONC-08: duplicate defaults at d7e2a4b9c106 fail closed cleanly on PG
+    reset_postgres_public_schema(pg_url)
+    eng = create_engine(pg_url)
+    bad_mid = uuid.uuid4()
+    try:
+        pre_md = build_pre_1780_metadata("postgresql")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+        cfg = get_alembic_config(database_url=pg_url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "d7e2a4b9c106")
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movies (id, title, is_public_domain, media_rights_status) "
+                    "VALUES (:id, 'PG Dup Default', false, 'unknown')"
+                ),
+                {"id": bad_mid},
+            )
+            for idx, lang in enumerate(("vi", "en")):
+                conn.execute(
+                    text(
+                        "INSERT INTO movie_subtitles "
+                        "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                        "VALUES (:id, :mid, :lang, :lang, :sk, true, 25, :sha, NOW(), NOW())"
+                    ),
+                    {
+                        "id": uuid.uuid4(),
+                        "mid": bad_mid,
+                        "lang": lang,
+                        "sk": f"movie_{bad_mid}/{lang}_{idx}.vtt",
+                        "sha": "e" * 64,
+                    },
+                )
+    finally:
+        eng.dispose()
+
+    with pytest.raises(RuntimeError, match="duplicate default"):
+        bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url)
+    try:
+        with eng.connect() as conn:
+            cnt = conn.execute(
+                text("SELECT COUNT(*) FROM movie_subtitles WHERE movie_id = :mid"),
+                {"mid": bad_mid},
+            ).scalar()
+            assert cnt == 2
+    finally:
         eng.dispose()

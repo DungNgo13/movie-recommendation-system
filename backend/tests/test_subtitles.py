@@ -16,6 +16,7 @@ from app.models.user import User
 from app.services import subtitle_service
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -431,3 +432,51 @@ def test_subtitle_movie_deletion_and_commit_compensation(isolated_env):
     assert res_fail.status_code == 500
     assert len(list(storage_dir.rglob("*.vtt"))) == 0
     assert subtitle_service._resolve_contained_path(storage_dir, f"movie_{movie2.id}/ok.vtt").parent.parent == storage_dir.resolve()
+
+
+def test_subtitle_partial_unique_index_blocks_second_default_allows_non_defaults(isolated_env):
+    """CONC-04: uq_movie_subtitles_one_default rejects a second default row at DB layer."""
+    db, _, _ = isolated_env
+    movie = _create_movie(db, "Constraint Movie")
+
+    s1 = MovieSubtitle(
+        movie_id=movie.id,
+        language_code="vi",
+        label="Tiếng Việt",
+        storage_key=f"movie_{movie.id}/s1.vtt",
+        is_default=True,
+        file_size=10,
+        content_sha256="a" * 64,
+    )
+    db.add(s1)
+    db.commit()
+
+    # Multiple non-default tracks are allowed
+    for lang, sk in (("en", "s2.vtt"), ("ja", "s3.vtt")):
+        db.add(
+            MovieSubtitle(
+                movie_id=movie.id,
+                language_code=lang,
+                label=lang.upper(),
+                storage_key=f"movie_{movie.id}/{sk}",
+                is_default=False,
+                file_size=10,
+                content_sha256="b" * 64,
+            )
+        )
+    db.commit()
+
+    # Second default track for same movie is rejected by partial unique index
+    dup_default = MovieSubtitle(
+        movie_id=movie.id,
+        language_code="fr",
+        label="Français",
+        storage_key=f"movie_{movie.id}/s4.vtt",
+        is_default=True,
+        file_size=10,
+        content_sha256="c" * 64,
+    )
+    db.add(dup_default)
+    with pytest.raises(IntegrityError):
+        db.commit()
+    db.rollback()
