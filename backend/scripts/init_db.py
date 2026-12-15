@@ -506,6 +506,14 @@ def verify_schema_parity(engine: Engine) -> list[str]:
                 if "age_rating" not in sqls or "pg16" not in sqls or "pg18" not in sqls:
                     diffs.append(f"{tname}: age_rating check constraint mismatch ({sqls!r})")
 
+        if tname == "movie_subtitles":
+            one_def_ix = [
+                ix for ix in insp.get_indexes(tname)
+                if ix.get("name") == "uq_movie_subtitles_one_default" and ix.get("unique")
+            ]
+            if not one_def_ix:
+                diffs.append("movie_subtitles: missing unique partial index uq_movie_subtitles_one_default")
+
     return diffs
 
 

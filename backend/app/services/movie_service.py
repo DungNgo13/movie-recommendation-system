@@ -226,7 +226,10 @@ def delete_movie(db: Session, movie_id: UUID):
     Also removes persisted subtitle WebVTT files on disk after commit.
     Returns True if deleted, False if not found.
     """
-    db_movie = get_movie(db, movie_id)
+    query = db.query(movie_model.Movie).filter(movie_model.Movie.id == movie_id)
+    if db.bind is not None and db.bind.dialect.name.startswith("postgres"):
+        query = query.with_for_update()
+    db_movie = query.first()
     if db_movie is None:
         return False
 

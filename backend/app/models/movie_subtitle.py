@@ -17,6 +17,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import UUID
 
@@ -55,4 +56,11 @@ class MovieSubtitle(Base):
         UniqueConstraint("movie_id", "language_code", name="uq_movie_subtitles_movie_lang"),
         UniqueConstraint("storage_key", name="uq_movie_subtitles_storage_key"),
         Index("ix_movie_subtitles_movie_default", "movie_id", "is_default"),
+        Index(
+            "uq_movie_subtitles_one_default",
+            "movie_id",
+            unique=True,
+            postgresql_where=text("is_default IS TRUE"),
+            sqlite_where=text("is_default = 1"),
+        ),
     )

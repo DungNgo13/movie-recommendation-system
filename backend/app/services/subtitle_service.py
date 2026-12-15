@@ -414,6 +414,28 @@ def _ensure_movie_exists(db: Session, movie_id: UUID) -> Movie:
     return movie
 
 
+def _lock_movie_for_subtitle_mutation(db: Session, movie_id: UUID) -> Movie:
+    """
+    Acquire a row-level lock on the parent Movie before mutating subtitles.
+
+    Consistent lock order (Movie parent row -> MovieSubtitle child rows)
+    prevents PostgreSQL READ COMMITTED race conditions and deadlocks when
+    toggling defaults, counting toward MAX_SUBTITLES_PER_MOVIE, or replacing
+    tracks concurrently.
+    """
+    query = db.query(Movie).filter(Movie.id == movie_id)
+    if db.bind is not None and db.bind.dialect.name.startswith("postgres"):
+        query = query.with_for_update()
+    movie = query.first()
+    if movie is None:
+        raise CodedHTTPException(
+            status_code=404,
+            detail="Movie not found.",
+            code=MOVIE_NOT_FOUND,
+        )
+    return movie
+
+
 def _clear_default_tracks(db: Session, movie_id: UUID, exclude_id: UUID | None = None) -> None:
     query = db.query(MovieSubtitle).filter(
         MovieSubtitle.movie_id == movie_id,
@@ -423,8 +445,14 @@ def _clear_default_tracks(db: Session, movie_id: UUID, exclude_id: UUID | None =
         query = query.filter(MovieSubtitle.id != exclude_id)
     if db.bind is not None and db.bind.dialect.name.startswith("postgres"):
         query = query.with_for_update()
+    cleared = False
     for row in query.all():
         row.is_default = False
+        cleared = True
+    if cleared:
+        # Flush UPDATE before inserting/updating a new default track so partial
+        # unique index uq_movie_subtitles_one_default sees 0 active defaults.
+        db.flush()
 
 
 def list_subtitles(db: Session, movie_id: UUID) -> list[MovieSubtitle]:
@@ -437,18 +465,7 @@ def list_subtitles(db: Session, movie_id: UUID) -> list[MovieSubtitle]:
     )
 
 
-def create_subtitle(
-    db: Session,
-    movie_id: UUID,
-    file: UploadFile,
-    language_code: str,
-    label: str,
-    is_default: bool = False,
-) -> MovieSubtitle:
-    _ensure_movie_exists(db, movie_id)
-    norm_lang = normalize_language_code(language_code)
-    clean_label = validate_label(label)
-
+def _check_create_preconditions(db: Session, movie_id: UUID, norm_lang: str) -> None:
     existing_count = db.query(MovieSubtitle).filter(MovieSubtitle.movie_id == movie_id).count()
     if existing_count >= MAX_SUBTITLES_PER_MOVIE:
         raise CodedHTTPException(
@@ -472,36 +489,57 @@ def create_subtitle(
             code=SUBTITLE_DUPLICATE_LANGUAGE,
         )
 
+
+def create_subtitle(
+    db: Session,
+    movie_id: UUID,
+    file: UploadFile,
+    language_code: str,
+    label: str,
+    is_default: bool = False,
+) -> MovieSubtitle:
+    _ensure_movie_exists(db, movie_id)
+    norm_lang = normalize_language_code(language_code)
+    clean_label = validate_label(label)
+    _check_create_preconditions(db, movie_id, norm_lang)
+
+    # Read, validate, and stage outside the critical parent row lock.
     raw_bytes = _read_upload_bounded(file)
     norm_bytes, sha256_hex, _cue_count = validate_webvtt_bytes(raw_bytes, file.filename)
-
     storage_key = _stage_and_publish(movie_id, norm_bytes)
 
-    now = datetime.now(UTC)
-    subtitle = MovieSubtitle(
-        movie_id=movie_id,
-        language_code=norm_lang,
-        label=clean_label,
-        storage_key=storage_key,
-        is_default=bool(is_default),
-        file_size=len(norm_bytes),
-        content_sha256=sha256_hex,
-        created_at=now,
-        updated_at=now,
-    )
-
     try:
+        _lock_movie_for_subtitle_mutation(db, movie_id)
+        _check_create_preconditions(db, movie_id, norm_lang)
+
+        now = datetime.now(UTC)
+        subtitle = MovieSubtitle(
+            movie_id=movie_id,
+            language_code=norm_lang,
+            label=clean_label,
+            storage_key=storage_key,
+            is_default=bool(is_default),
+            file_size=len(norm_bytes),
+            content_sha256=sha256_hex,
+            created_at=now,
+            updated_at=now,
+        )
+
         if is_default:
             _clear_default_tracks(db, movie_id)
         db.add(subtitle)
         db.commit()
+    except CodedHTTPException:
+        db.rollback()
+        _cleanup_storage_key(storage_key)
+        raise
     except IntegrityError as exc:
         db.rollback()
         _cleanup_storage_key(storage_key)
         if is_unique_violation(exc):
             raise CodedHTTPException(
                 status_code=409,
-                detail=f"A subtitle track for language '{norm_lang}' already exists on this movie.",
+                detail=f"Subtitle constraint conflict for language '{norm_lang}' on this movie.",
                 code=SUBTITLE_DUPLICATE_LANGUAGE,
             ) from exc
         raise CodedHTTPException(
@@ -527,6 +565,7 @@ def _get_owned_subtitle(db: Session, movie_id: UUID, subtitle_id: UUID) -> Movie
     sub = (
         db.query(MovieSubtitle)
         .filter(MovieSubtitle.id == subtitle_id, MovieSubtitle.movie_id == movie_id)
+        .populate_existing()
         .first()
     )
     if sub is None:
@@ -546,10 +585,13 @@ def update_subtitle(
     label: str | None = None,
     is_default: bool | None = None,
 ) -> MovieSubtitle:
+    clean_label = validate_label(label) if label is not None else None
+
+    _lock_movie_for_subtitle_mutation(db, movie_id)
     sub = _get_owned_subtitle(db, movie_id, subtitle_id)
 
-    if label is not None:
-        sub.label = validate_label(label)
+    if clean_label is not None:
+        sub.label = clean_label
 
     if is_default is not None:
         if is_default:
@@ -559,6 +601,13 @@ def update_subtitle(
     sub.updated_at = datetime.now(UTC)
     try:
         db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise CodedHTTPException(
+            status_code=409,
+            detail="Concurrent default subtitle conflict.",
+            code=SUBTITLE_DUPLICATE_LANGUAGE,
+        ) from exc
     except Exception as exc:
         db.rollback()
         raise CodedHTTPException(
@@ -577,21 +626,28 @@ def replace_subtitle_file(
     subtitle_id: UUID,
     file: UploadFile,
 ) -> MovieSubtitle:
-    sub = _get_owned_subtitle(db, movie_id, subtitle_id)
-    old_storage_key = sub.storage_key
+    _get_owned_subtitle(db, movie_id, subtitle_id)
 
+    # Validate & publish new file outside parent lock.
     raw_bytes = _read_upload_bounded(file)
     norm_bytes, sha256_hex, _cue_count = validate_webvtt_bytes(raw_bytes, file.filename)
-
     new_storage_key = _stage_and_publish(movie_id, norm_bytes)
 
-    sub.storage_key = new_storage_key
-    sub.file_size = len(norm_bytes)
-    sub.content_sha256 = sha256_hex
-    sub.updated_at = datetime.now(UTC)
-
     try:
+        _lock_movie_for_subtitle_mutation(db, movie_id)
+        sub = _get_owned_subtitle(db, movie_id, subtitle_id)
+        old_storage_key = sub.storage_key
+
+        sub.storage_key = new_storage_key
+        sub.file_size = len(norm_bytes)
+        sub.content_sha256 = sha256_hex
+        sub.updated_at = datetime.now(UTC)
+
         db.commit()
+    except CodedHTTPException:
+        db.rollback()
+        _cleanup_storage_key(new_storage_key)
+        raise
     except Exception as exc:
         db.rollback()
         _cleanup_storage_key(new_storage_key)
@@ -609,6 +665,7 @@ def replace_subtitle_file(
 
 
 def delete_subtitle(db: Session, movie_id: UUID, subtitle_id: UUID) -> tuple[bool, bool]:
+    _lock_movie_for_subtitle_mutation(db, movie_id)
     sub = _get_owned_subtitle(db, movie_id, subtitle_id)
     storage_key = sub.storage_key
     db.delete(sub)
