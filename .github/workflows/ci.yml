@@ -434,15 +434,39 @@ jobs:
           python3 -c "
           import glob, json, sys
           raw_git = json.load(open('ci-artifacts/quality/gitleaks-git.json')) or []
-          # Only exact known commit-SHA false positives in FIN-02 documentation matrix (no live secret).
-          real_git = [
-              x for x in raw_git
-              if not (
+          # Proven public Alembic migration revision identifier; not an authentication secret.
+          exact_alembic_fps = {
+              (
+                  '53608899312f1008c89d5312dd44d7a2e8e717a1',
+                  'backend/scripts/validate_migration_pg.py',
+                  'generic-api-key',
+                  40,
+                  '53608899312f1008c89d5312dd44d7a2e8e717a1:backend/scripts/validate_migration_pg.py:generic-api-key:40',
+              ),
+              (
+                  '53608899312f1008c89d5312dd44d7a2e8e717a1',
+                  'backend/tests/test_migration_validator.py',
+                  'generic-api-key',
+                  62,
+                  '53608899312f1008c89d5312dd44d7a2e8e717a1:backend/tests/test_migration_validator.py:generic-api-key:62',
+              ),
+          }
+          def is_known_historical_fp(x):
+              if (
                   x.get('File') == 'docs/finalization/FIN-02/scope_matrix.csv'
                   and x.get('RuleID') == 'generic-api-key'
                   and x.get('StartLine') in (2, 5)
+              ):
+                  return True
+              key = (
+                  x.get('Commit'),
+                  x.get('File'),
+                  x.get('RuleID'),
+                  x.get('StartLine'),
+                  x.get('Fingerprint'),
               )
-          ]
+              return all(v is not None and v != '' for v in key) and key in exact_alembic_fps
+          real_git = [x for x in raw_git if not is_known_historical_fp(x)]
           dir_hits = []
           for p in sorted(glob.glob('ci-artifacts/quality/gitleaks-dir-*.json')):
               dir_hits.extend(json.load(open(p)) or [])
