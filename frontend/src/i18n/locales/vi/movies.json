@@ -28,6 +28,7 @@
     "keywords": "Từ khóa",
     "posterAlt": "Áp phích phim {{title}}",
     "releaseYear": "Năm phát hành",
+    "ageClassification": "Phân loại độ tuổi",
     "continueFrom": "Tiếp tục từ {{time}}?",
     "resume": "Tiếp tục",
     "startOver": "Xem từ đầu",
@@ -131,6 +132,27 @@
     "enterFullscreen": "Toàn màn hình",
     "exitFullscreen": "Thoát toàn màn hình",
     "playbackError": "Không thể phát luồng video này. Vui lòng thử lại.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "enableCaptions": "Bật phụ đề",
+    "disableCaptions": "Tắt phụ đề"
+  },
+  "ageRating": {
+    "badgeGeneral": "Mọi độ tuổi",
+    "badgePg16": "16+",
+    "badgePg18": "18+",
+    "badgeUnclassified": "Chưa phân loại",
+    "ariaGeneral": "Phù hợp mọi độ tuổi",
+    "ariaPg16": "Phân loại 16+ — Nội dung dành cho người từ 16 tuổi trở lên",
+    "ariaPg18": "Phân loại 18+ — Nội dung dành cho người từ 18 tuổi trở lên",
+    "ariaUnclassified": "Phim chưa phân loại độ tuổi",
+    "warningTitlePg16": "Cảnh báo nội dung — 16+",
+    "warningTitlePg18": "Cảnh báo nội dung — 18+",
+    "warningBodyPg16": "Nội dung dành cho người từ 16 tuổi trở lên.",
+    "warningBodyPg18": "Nội dung dành cho người từ 18 tuổi trở lên.",
+    "customWarningLabel": "Ghi chú nội dung:",
+    "selfDeclarationNote": "Đây là cảnh báo nội dung và xác nhận tự khai báo — không thay thế xác minh độ tuổi hợp pháp.",
+    "confirmPg16": "Tôi đủ 16 tuổi — Tiếp tục xem",
+    "confirmPg18": "Tôi đủ 18 tuổi — Tiếp tục xem",
+    "goBack": "Quay lại"
   }
 }

@@ -81,6 +81,7 @@ def create_movie(
     return new_movie
 
 @router.put("/{movie_id}", response_model=movie_schema.MovieDetailSchema)
+@router.patch("/{movie_id}", response_model=movie_schema.MovieDetailSchema)
 def update_movie(
     movie_id: UUID,
     movie: movie_schema.MovieUpdateSchema,

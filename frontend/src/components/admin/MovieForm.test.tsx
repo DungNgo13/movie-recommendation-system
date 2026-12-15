@@ -4,6 +4,16 @@ import MovieForm from './MovieForm';
 import type { Movie } from '../../models';
 import type { MovieSourceStatus } from '../../services/movieSourceService';
 
+const getAdminSubtitlesMock = vi.fn();
+vi.mock('../../services/subtitleService', () => ({
+  SubtitleApiError: class extends Error {},
+  getAdminSubtitles: (...args: unknown[]) => getAdminSubtitlesMock(...args),
+  uploadAdminSubtitle: vi.fn(),
+  updateAdminSubtitle: vi.fn(),
+  replaceAdminSubtitleFile: vi.fn(),
+  deleteAdminSubtitle: vi.fn(),
+}));
+
 const uploadMovieVideoMock = vi.fn();
 const processMovieVideoMock = vi.fn();
 vi.mock('../../services/movieService', () => ({
@@ -84,6 +94,7 @@ beforeEach(() => {
   lastStubProps = null;
   serverSource = sourceStatus();
   getMovieSourceStatusMock.mockReset().mockImplementation(async () => serverSource);
+  getAdminSubtitlesMock.mockReset().mockResolvedValue([]);
 });
 
 describe('MovieForm video section', () => {
@@ -240,5 +251,39 @@ describe('MovieForm source storage persistence', () => {
     await waitFor(() => expect(storage()).toBe('r2'));
     expect(screen.getByText('admin:sourceStatus.hlsUnsupported', { selector: '.admin-form-error' })).toBeInTheDocument();
     expect(startEncodingButton()).not.toBeInTheDocument();
+  });
+});
+
+describe('MovieForm FIN-04G age classification & subtitle management integration', () => {
+  it('shows save-first subtitle instruction when creating a new movie and submits age_rating/content_warning', async () => {
+    const onSubmit = vi.fn();
+    render(<MovieForm movie={null} onSubmit={onSubmit} onCancel={vi.fn()} />);
+
+    expect(screen.getByTestId('subtitle-create-first')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Title \(English\)/i), { target: { value: 'Rated Film' } });
+    fireEvent.change(screen.getByLabelText(/Age Classification/i), { target: { value: 'PG18' } });
+    fireEvent.change(screen.getByLabelText(/Content Warning/i), { target: { value: 'Intense drama' } });
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Create Movie' }).closest('form')!);
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      title: 'Rated Film',
+      age_rating: 'PG18',
+      content_warning: 'Intense drama',
+    });
+  });
+
+  it('hydrates existing age_rating & content_warning and renders SubtitleManager for existing movie', async () => {
+    const existing = makeMovie({
+      age_rating: 'PG16',
+      content_warning: 'Mild peril',
+    });
+    renderForm(existing);
+
+    await waitFor(() => expect(getAdminSubtitlesMock).toHaveBeenCalledWith('movie-1', expect.any(AbortSignal)));
+    expect((screen.getByLabelText(/Age Classification/i) as HTMLSelectElement).value).toBe('PG16');
+    expect((screen.getByLabelText(/Content Warning/i) as HTMLTextAreaElement).value).toBe('Mild peril');
   });
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import HeartIcon from './HeartIcon';
+import { AgeRatingBadge } from './AgeRatingBadge';
 import type { RecommendedMovie } from '../services/recommendationService';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedTitle } from '../utils/localizedMovie';
@@ -61,6 +62,7 @@ const RecommendationCard: React.FC<RecommendationCardProps> = ({
               e.currentTarget.src = '/placeholder-poster.svg';
             }}
           />
+          <AgeRatingBadge ageRating={movie.age_rating} className="movie-card__age-badge" />
           {/* Favorite Heart Button — inside poster area so it stays positioned correctly */}
           <button
             type="button"

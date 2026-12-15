@@ -15,11 +15,14 @@ import { MemoryRouter } from 'react-router-dom';
 // ── Mocks ─────────────────────────────────────────────────────────────
 
 // Mock react-router-dom
+let mockMovieId = 'movie-1';
+const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return {
     ...actual,
-    useParams: () => ({ id: 'movie-1' }),
+    useParams: () => ({ id: mockMovieId }),
+    useNavigate: () => mockNavigate,
   };
 });
 
@@ -43,6 +46,11 @@ vi.mock('../hooks/useFavorites', () => ({
 vi.mock('../services/movieService', () => ({
   getMovieById: vi.fn(),
   getMoviesByMetadata: vi.fn(),
+}));
+
+const mockGetPublicSubtitles = vi.fn().mockResolvedValue([]);
+vi.mock('../services/subtitleService', () => ({
+  getPublicSubtitles: (...args: unknown[]) => mockGetPublicSubtitles(...args),
 }));
 
 vi.mock('../services/ratingService', () => ({
@@ -72,8 +80,14 @@ vi.mock('../services/continueWatchingService', () => ({
 
 // Mock HlsPlayer — renders a simple div so we can verify props
 vi.mock('../components/HlsPlayer', () => ({
-  default: (props: { src: string; poster?: string }) => (
-    <div data-testid="mock-hls-player" data-src={props.src} data-poster={props.poster} />
+  default: (props: { src: string; poster?: string; initialTime?: number; subtitles?: unknown[] }) => (
+    <div
+      data-testid="mock-hls-player"
+      data-src={props.src}
+      data-poster={props.poster}
+      data-initial-time={props.initialTime ?? 0}
+      data-subtitles-count={props.subtitles?.length ?? 0}
+    />
   ),
 }));
 
@@ -557,9 +571,11 @@ describe('MovieDetailPage — Metadata Discovery', () => {
 describe('MovieDetailPage — FIN-04F Playback UI, Resume, Rating & Deferrals', () => {
   beforeEach(() => {
     mockUser = null;
+    mockMovieId = 'movie-1';
     vi.clearAllMocks();
     mockGetMoviesByMetadata.mockResolvedValue([]);
     mockGetRecommendations.mockResolvedValue([]);
+    mockGetPublicSubtitles.mockResolvedValue([]);
   });
 
   it('renders localized release year, guest rating prompt, and omits fabricated PG-16/PG-18 UI (UI-T24, UI-T29, UI-T38)', async () => {
@@ -596,5 +612,114 @@ describe('MovieDetailPage — FIN-04F Playback UI, Resume, Rating & Deferrals', 
     await screen.findByText('Continue from 01:07?');
     await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
     expect(screen.queryByText('Continue from 01:07?')).not.toBeInTheDocument();
+  });
+});
+
+describe('MovieDetailPage — FIN-04G Content Classification & Subtitle Integration', () => {
+  beforeEach(async () => {
+    mockUser = null;
+    mockMovieId = 'movie-1';
+    vi.clearAllMocks();
+    mockGetMoviesByMetadata.mockResolvedValue([]);
+    mockGetRecommendations.mockResolvedValue([]);
+    mockGetPublicSubtitles.mockResolvedValue([]);
+    const { getGuestWatchProgressForMovie } = await import('../services/continueWatchingService');
+    (getGuestWatchProgressForMovie as ReturnType<typeof vi.fn>).mockReturnValue(null);
+  });
+
+  it('blocks player and resume banner behind AgeWarningGate for PG-18 until acknowledged, passing subtitles after confirm (FG-E10, FG-E11, FG-F01)', async () => {
+    const { getGuestWatchProgressForMovie } = await import('../services/continueWatchingService');
+    (getGuestWatchProgressForMovie as ReturnType<typeof vi.fn>).mockReturnValue({
+      movie_id: 'movie-1',
+      playback_position_seconds: 67,
+      duration_seconds: 600,
+      progress_percent: 11.17,
+      is_completed: false,
+      updated_at: '2026-12-14T15:00:00.000Z',
+    });
+    mockGetPublicSubtitles.mockResolvedValue([
+      { id: 's1', language_code: 'vi', label: 'Tiếng Việt', url: '/subs/vi.vtt', is_default: true },
+    ]);
+    mockGetMovieById.mockResolvedValue({
+      ...movieWithVideo,
+      age_rating: 'PG18',
+      content_warning: 'Adult themes',
+    });
+
+    renderPage();
+
+    await screen.findByTestId('age-warning-gate');
+    expect(screen.queryByTestId('mock-hls-player')).not.toBeInTheDocument();
+    expect(screen.queryByText('Continue from 01:07?')).not.toBeInTheDocument();
+    expect(screen.getByTestId('age-warning-custom')).toHaveTextContent('Adult themes');
+
+    await userEvent.click(screen.getByTestId('age-warning-confirm'));
+
+    const player = await screen.findByTestId('mock-hls-player');
+    expect(player).toHaveAttribute('data-subtitles-count', '1');
+    expect(screen.getByText('Continue from 01:07?')).toBeInTheDocument();
+  });
+
+  it('navigates back on Cancel without mounting HlsPlayer (FG-E14)', async () => {
+    mockGetMovieById.mockResolvedValue({
+      ...movieWithVideo,
+      age_rating: 'PG16',
+    });
+
+    renderPage();
+    await screen.findByTestId('age-warning-gate');
+    await userEvent.click(screen.getByTestId('age-warning-cancel'));
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('mock-hls-player')).not.toBeInTheDocument();
+  });
+
+  it('resets age warning acknowledgment when switching to another movie (FG-E13)', async () => {
+    mockGetMovieById.mockResolvedValue({
+      ...movieWithVideo,
+      id: 'movie-1',
+      title: 'Movie One',
+      age_rating: 'PG16',
+    });
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <MovieDetailPage />
+      </MemoryRouter>,
+    );
+
+    await screen.findByTestId('age-warning-gate');
+    await userEvent.click(screen.getByTestId('age-warning-confirm'));
+    await screen.findByTestId('mock-hls-player');
+
+    mockMovieId = 'movie-2';
+    mockGetMovieById.mockResolvedValue({
+      ...movieWithVideo,
+      id: 'movie-2',
+      title: 'Movie Two',
+      age_rating: 'PG18',
+    });
+
+    rerender(
+      <MemoryRouter>
+        <MovieDetailPage />
+      </MemoryRouter>,
+    );
+
+    const nextGate = await screen.findByTestId('age-warning-gate');
+    expect(nextGate).toHaveAttribute('data-age-rating', 'PG18');
+    expect(screen.queryByTestId('mock-hls-player')).not.toBeInTheDocument();
+  });
+
+  it('renders General badge and starts unclassified/General playback without warning gate (FG-E09)', async () => {
+    mockGetMovieById.mockResolvedValue({
+      ...movieWithVideo,
+      age_rating: 'GENERAL',
+    });
+
+    renderPage();
+    await screen.findByTestId('mock-hls-player');
+    expect(screen.queryByTestId('age-warning-gate')).not.toBeInTheDocument();
+    expect(screen.getByText('General')).toBeInTheDocument();
   });
 });

@@ -23,6 +23,7 @@ from .models import watch_history as watch_history_model
 from .models import rating as rating_model
 from .models import admin_audit_log as admin_audit_log_model
 from .models import movie_asset as movie_asset_model  # noqa: F401
+from .models import movie_subtitle as movie_subtitle_model  # noqa: F401
 from .models import upload_session as upload_session_model  # noqa: F401
 from .models import metadata_enrichment as metadata_enrichment_model  # noqa: F401
 from .models import password_change_request as password_change_request_model  # noqa: F401
@@ -39,6 +40,7 @@ from .routers import admin_recommendations
 from .routers import watch_progress
 from .routers import users
 from .routers import movie_assets
+from .routers import movie_subtitles
 from .routers import admin_uploads
 from .routers import admin_movie_source
 from .routers import admin_metadata_enrichment
@@ -81,9 +83,10 @@ app = FastAPI(title="Mov-Sug API", version="0.1.0", lifespan=lifespan)
 app.add_exception_handler(CodedHTTPException, coded_http_exception_handler)
 
 
-# Register explicit HLS MIME types before mounting StaticFiles (Windows maps .ts to TypeScript otherwise).
+# Register explicit HLS and WebVTT MIME types before mounting StaticFiles.
 mimetypes.add_type("application/vnd.apple.mpegurl", ".m3u8")
 mimetypes.add_type("video/mp2t", ".ts")
+mimetypes.add_type("text/vtt", ".vtt")
 
 # Legacy mount mapping for historical files strictly ensuring backwards-parsing safely
 os.makedirs("uploads", exist_ok=True)
@@ -95,6 +98,7 @@ os.makedirs("media/images/backdrops", exist_ok=True)
 os.makedirs("media/videos/source", exist_ok=True)
 os.makedirs("media/videos/hls", exist_ok=True)
 os.makedirs("media/images/avatars", exist_ok=True)
+os.makedirs("media/subtitles", exist_ok=True)
 app.mount("/media", StaticFiles(directory="media"), name="media")
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
@@ -125,6 +129,7 @@ app.include_router(admin_logs.router)
 app.include_router(admin_recommendations.router)
 app.include_router(users.router)
 app.include_router(movie_assets.router)
+app.include_router(movie_subtitles.router)
 app.include_router(admin_uploads.router)
 app.include_router(admin_movie_source.router)
 app.include_router(admin_metadata_enrichment.router)

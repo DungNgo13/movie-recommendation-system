@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedTitle, getLocalizedOverview, getLocalizedKeywordLabel } from '../utils/localizedMovie';
 import type { AppLanguage } from '../i18n/languageStorage';
-import type { Movie, MovieAsset, MovieListItem } from '../models';
+import type { Movie, MovieAsset, MovieListItem, SubtitleTrack } from '../models';
 import { getMovieById, getMoviesByMetadata } from '../services/movieService';
 import type { MetadataFilterType } from '../services/movieService';
+import { getPublicSubtitles } from '../services/subtitleService';
 import { API_BASE_URL, resolveMediaUrl } from '../config';
 import {
   saveWatchProgress,
@@ -28,6 +29,8 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import HlsPlayer from '../components/HlsPlayer';
 import SourceAttribution from '../components/SourceAttribution';
+import { AgeRatingBadge } from '../components/AgeRatingBadge';
+import { AgeWarningGate } from '../components/AgeWarningGate';
 
 interface ActiveMetadataFilter {
   type: MetadataFilterType;
@@ -43,6 +46,7 @@ const MIN_RESUME_SECONDS = 3;
 
 const MovieDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { t, i18n } = useTranslation(['movies', 'recommendation']);
   const [movie, setMovie] = useState<Movie | null>(null);
@@ -52,6 +56,8 @@ const MovieDetailPage: React.FC = () => {
   const [myRating, setMyRating] = useState<number | null>(null);
   const [personalizedRecs, setPersonalizedRecs] = useState<RecommendedMovie[]>([]);
   const [assets, setAssets] = useState<MovieAsset[]>([]);
+  const [subtitles, setSubtitles] = useState<SubtitleTrack[]>([]);
+  const [acknowledgedKey, setAcknowledgedKey] = useState<string | null>(null);
 
   // ── Metadata discovery mode ──────────────────────────────────────
   const [activeMetadataFilter, setActiveMetadataFilter] = useState<ActiveMetadataFilter | null>(null);
@@ -191,13 +197,20 @@ const MovieDetailPage: React.FC = () => {
     getRecommendations(4).then(setPersonalizedRecs).catch(() => {});
   }, [user]);
 
-  // Reset metadata mode when navigating to a different movie
+  // Reset movie-specific metadata, subtitle & age-gate state when navigating to a different movie
   useEffect(() => {
     setActiveMetadataFilter(null);
     setMetadataMovies([]);
     setMetadataError(null);
     setMetadataLoading(false);
     metadataAbortRef.current?.abort();
+    setAcknowledgedKey(null);
+    setSubtitles([]);
+    setShowResumePrompt(false);
+    setSavedPosition(0);
+    setInitialTime(0);
+    lastSavedTimeRef.current = 0;
+    lastDurationRef.current = 0;
   }, [id]);
 
   // Fetch metadata movies when filter changes
@@ -260,26 +273,29 @@ const MovieDetailPage: React.FC = () => {
         setMovie(data);
         setImageSrc(resolveMediaUrl(data.backdrop_url) || resolveMediaUrl(data.poster_url) || PLACEHOLDER_IMAGE);
 
-        // Fetch per-asset license data
-        try {
-          const assetRes = await fetch(`${API_BASE_URL}/movies/${id}/assets`);
-          if (assetRes.ok) {
-            const assetData = await assetRes.json();
-            setAssets(assetData.items || []);
-            // Use asset poster/backdrop if available and not blocked/unknown
-            const posterAsset = (assetData.items || []).find(
-              (a: MovieAsset) => a.asset_type === 'poster' && a.media_rights_status !== 'blocked' && a.media_rights_status !== 'unknown' && a.url
-            );
-            const backdropAsset = (assetData.items || []).find(
-              (a: MovieAsset) => a.asset_type === 'backdrop' && a.media_rights_status !== 'blocked' && a.media_rights_status !== 'unknown' && a.url
-            );
-            if (backdropAsset?.url || posterAsset?.url) {
-              setImageSrc(backdropAsset?.url || posterAsset?.url || data.backdrop_url || data.poster_url || PLACEHOLDER_IMAGE);
-            }
-          }
-        } catch {
-          // Non-blocking — assets endpoint is optional
-        }
+        // Fetch per-asset license data and public WebVTT subtitles concurrently (non-blocking)
+        const [, loadedSubtitles] = await Promise.all([
+          fetch(`${API_BASE_URL}/movies/${id}/assets`)
+            .then(async (assetRes) => {
+              if (!assetRes.ok) return;
+              const assetData = await assetRes.json();
+              setAssets(assetData.items || []);
+              const posterAsset = (assetData.items || []).find(
+                (a: MovieAsset) => a.asset_type === 'poster' && a.media_rights_status !== 'blocked' && a.media_rights_status !== 'unknown' && a.url
+              );
+              const backdropAsset = (assetData.items || []).find(
+                (a: MovieAsset) => a.asset_type === 'backdrop' && a.media_rights_status !== 'blocked' && a.media_rights_status !== 'unknown' && a.url
+              );
+              if (backdropAsset?.url || posterAsset?.url) {
+                setImageSrc(backdropAsset?.url || posterAsset?.url || data.backdrop_url || data.poster_url || PLACEHOLDER_IMAGE);
+              }
+            })
+            .catch(() => {
+              // Non-blocking — assets endpoint is optional
+            }),
+          getPublicSubtitles(id).catch(() => []),
+        ]);
+        setSubtitles(loadedSubtitles);
 
         if (user) {
           try {
@@ -368,12 +384,25 @@ const MovieDetailPage: React.FC = () => {
   if (!movie)  return <div>{t('movies:detail.notFound', 'Movie not found.')}</div>;
 
   const formattedSavedTime = formatPlaybackTime(savedPosition);
+  const localizedMovieTitle = getLocalizedTitle(movie, i18n.language as AppLanguage);
+  const restrictedRating: 'PG16' | 'PG18' | null =
+    movie.age_rating === 'PG16' || movie.age_rating === 'PG18' ? movie.age_rating : null;
+  const expectedAckKey = restrictedRating ? `${movie.id}:${restrictedRating}` : null;
+  const isAgeGateBlocking = Boolean(restrictedRating && acknowledgedKey !== expectedAckKey);
+
+  const handleAgeGateCancel = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   return (
     <div className="movie-detail-page">
 
-      {/* Resume prompt banner */}
-      {showResumePrompt && (
+      {/* Resume prompt banner (deferred until PG-16/PG-18 warning is acknowledged) */}
+      {showResumePrompt && !isAgeGateBlocking && (
         <div className="resume-prompt" role="region" aria-label={t('movies:detail.resume', 'Resume')}>
           <span>{t('movies:detail.continueFrom', 'Continue from {{time}}?', { time: formattedSavedTime })}</span>
           <div className="resume-prompt__actions">
@@ -395,14 +424,25 @@ const MovieDetailPage: React.FC = () => {
               : 'movie-player-container--portrait-poster'
           }`}
         >
-          <HlsPlayer
-            src={resolveMediaUrl(movie.hls_playlist_url) || movie.hls_playlist_url}
-            poster={imageSrc}
-            initialTime={initialTime}
-            onTimeUpdate={handleTimeUpdate}
-            onPause={handlePause}
-            onEnded={handleEnded}
-          />
+          {isAgeGateBlocking && restrictedRating ? (
+            <AgeWarningGate
+              ageRating={restrictedRating}
+              movieTitle={localizedMovieTitle}
+              contentWarning={movie.content_warning}
+              onConfirm={() => setAcknowledgedKey(expectedAckKey)}
+              onCancel={handleAgeGateCancel}
+            />
+          ) : (
+            <HlsPlayer
+              src={resolveMediaUrl(movie.hls_playlist_url) || movie.hls_playlist_url}
+              poster={imageSrc}
+              initialTime={initialTime}
+              subtitles={subtitles}
+              onTimeUpdate={handleTimeUpdate}
+              onPause={handlePause}
+              onEnded={handleEnded}
+            />
+          )}
         </div>
       ) : (
         <>
@@ -434,11 +474,17 @@ const MovieDetailPage: React.FC = () => {
         </>
       )}
 
-      <h1>{getLocalizedTitle(movie, i18n.language as AppLanguage)}</h1>
+      <h1>{localizedMovieTitle}</h1>
       <p>{getLocalizedOverview(movie, i18n.language as AppLanguage)}</p>
 
       {/* ── Metadata block ────────────────────────────────────────────── */}
       <div className="movie-meta-block">
+
+        {/* Content Classification — neutral Unclassified if unset */}
+        <p className="movie-meta-row">
+          <span className="movie-meta-label">{t('movies:detail.ageClassification', 'Classification')}</span>
+          <AgeRatingBadge ageRating={movie.age_rating} showUnclassified />
+        </p>
 
         {/* Release year — plain text */}
         <p className="movie-meta-row">

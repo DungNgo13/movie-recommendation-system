@@ -1,4 +1,4 @@
-import type { Movie, PaginatedMovies } from '../models';
+import type { AgeRating, Movie, PaginatedMovies } from '../models';
 import { getToken } from './authService';
 
 import { API_BASE_URL } from '../config';
@@ -27,6 +27,10 @@ export interface MovieFormData {
   attribution?: string | null;
   media_rights_status?: string | null;
   is_public_domain?: boolean | null;
+
+  // Content classification & warning (FIN-04G)
+  age_rating?: AgeRating | null;
+  content_warning?: string | null;
 }
 
 export interface MovieFilters {

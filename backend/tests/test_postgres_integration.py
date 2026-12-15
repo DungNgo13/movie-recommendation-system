@@ -229,9 +229,9 @@ def test_postgres_fresh_bootstrap_schema_parity_and_constraints():
     assert report.dialect == "postgresql"
     assert report.initial_state == DatabaseState.EMPTY.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "c9f1d4e8a723"
+    assert report.final_revision == "d7e2a4b9c106"
     assert report.schema_drift == []
-    assert len(report.business_tables) == 13
+    assert len(report.business_tables) == 14
 
     eng = create_engine(pg_url)
     try:
@@ -342,7 +342,7 @@ def test_postgres_pre_1780_baseline_upgrade_preserves_data():
     report = bootstrap_database(pg_url)
     assert report.initial_state == DatabaseState.VALID_PRE_1780_BASELINE.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "c9f1d4e8a723"
+    assert report.final_revision == "d7e2a4b9c106"
     assert report.schema_drift == []
 
     eng = create_engine(pg_url)
@@ -381,7 +381,7 @@ def test_postgres_intermediate_and_b8a4_upgrades_preserve_data():
 
     report1 = bootstrap_database(pg_url)
     assert report1.final_state == DatabaseState.VALID_HEAD.value
-    assert report1.final_revision == "c9f1d4e8a723"
+    assert report1.final_revision == "d7e2a4b9c106"
     assert report1.schema_drift == []
 
     # Case 2: b8a4e2c1d905 -> c9f1d4e8a723 preserving user with token_version=0
@@ -419,6 +419,58 @@ def test_postgres_intermediate_and_b8a4_upgrades_preserve_data():
                 {"id": uid},
             ).fetchone()
             assert row == ("pg-b8a4@example.com", 0)
+    finally:
+        eng.dispose()
+
+
+def test_postgres_c9f1_to_d7e2_upgrade_constraints_and_cascade():
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    eng = create_engine(pg_url)
+    mid = uuid.uuid4()
+    try:
+        pre_md = build_pre_1780_metadata("postgresql")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+        cfg = get_alembic_config(database_url=pg_url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "c9f1d4e8a723")
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movies (id, title, is_public_domain, media_rights_status) "
+                    "VALUES (:id, 'PG c9f1 Sentinel', false, 'unknown')"
+                ),
+                {"id": mid},
+            )
+    finally:
+        eng.dispose()
+
+    report = bootstrap_database(pg_url)
+    assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
+    assert report.final_state == DatabaseState.VALID_HEAD.value
+    assert report.final_revision == "d7e2a4b9c106"
+    assert report.schema_drift == []
+
+    eng = create_engine(pg_url)
+    try:
+        with eng.connect() as conn:
+            row = conn.execute(
+                text("SELECT title, age_rating, content_warning FROM movies WHERE id = :id"),
+                {"id": mid},
+            ).fetchone()
+            assert row == ("PG c9f1 Sentinel", None, None)
+
+        with pytest.raises(IntegrityError):
+            with eng.begin() as conn:
+                conn.execute(
+                    text(
+                        "INSERT INTO movies (id, title, is_public_domain, media_rights_status, age_rating) "
+                        "VALUES (:id, 'PG Invalid Rating', false, 'unknown', 'X99')"
+                    ),
+                    {"id": uuid.uuid4()},
+                )
     finally:
         eng.dispose()
 

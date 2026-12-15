@@ -91,4 +91,15 @@ AUTH_INVALID_CREDENTIALS = "auth_invalid_credentials"
 AUTH_INVALID_CONFIRMATION_TOKEN = "auth_invalid_confirmation_token"
 AUTH_RATE_LIMITED = "auth_rate_limited"
 
+# WebVTT Subtitles (FIN-04G)
+SUBTITLE_NOT_FOUND = "subtitle_not_found"
+SUBTITLE_INVALID_EXTENSION = "subtitle_invalid_extension"
+SUBTITLE_TOO_LARGE = "subtitle_too_large"
+SUBTITLE_INVALID_CONTENT = "subtitle_invalid_content"
+SUBTITLE_INVALID_ENCODING = "subtitle_invalid_encoding"
+SUBTITLE_DUPLICATE_LANGUAGE = "subtitle_duplicate_language"
+SUBTITLE_LIMIT_EXCEEDED = "subtitle_limit_exceeded"
+SUBTITLE_INVALID_METADATA = "subtitle_invalid_metadata"
+SUBTITLE_STORAGE_ERROR = "subtitle_storage_error"
+
 

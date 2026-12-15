@@ -216,6 +216,7 @@ def get_user_history(db: Session, user_id: UUID, limit: int = 10) -> list[dict]:
             "title": movie.title,
             "poster_url": normalize_url(movie.poster_path),
             "release_year": release_year,
+            "age_rating": getattr(movie, "age_rating", None),
             "watched_at": history.watched_at,
             "playback_position_seconds": history.playback_position_seconds or 0,
             "progress_percent": history.progress_percent or 0,

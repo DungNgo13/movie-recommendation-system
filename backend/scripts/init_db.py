@@ -74,6 +74,7 @@ from app.models import admin_audit_log as _m_audit  # noqa: E402, F401
 from app.models import metadata_enrichment as _m_enrich  # noqa: E402, F401
 from app.models import movie as _m_movie  # noqa: E402, F401
 from app.models import movie_asset as _m_asset  # noqa: E402, F401
+from app.models import movie_subtitle as _m_subtitle  # noqa: E402, F401
 from app.models import password_change_request as _m_pwd_req  # noqa: E402, F401
 from app.models import rating as _m_rating  # noqa: E402, F401
 from app.models import upload_session as _m_upload  # noqa: E402, F401
@@ -490,7 +491,7 @@ def verify_schema_parity(engine: Engine) -> list[str]:
                 f"{tname}: missing_indexes={sorted(exp_indexes - act_indexes)}"
             )
 
-        # Check constraints (specifically ck_rating_range on ratings)
+        # Check constraints (ratings ck_rating_range and movies ck_movies_age_rating)
         exp_checks = [c for c in orm_table.constraints if isinstance(c, CheckConstraint)]
         if exp_checks:
             act_checks = insp.get_check_constraints(tname)
@@ -500,6 +501,10 @@ def verify_schema_parity(engine: Engine) -> list[str]:
                 sqls = " ".join((c.get("sqltext") or "").lower() for c in act_checks)
                 if "rating" not in sqls or "1" not in sqls or "5" not in sqls:
                     diffs.append(f"{tname}: check constraint mismatch ({sqls!r})")
+            elif tname == "movies":
+                sqls = " ".join((c.get("sqltext") or "").lower() for c in act_checks)
+                if "age_rating" not in sqls or "pg16" not in sqls or "pg18" not in sqls:
+                    diffs.append(f"{tname}: age_rating check constraint mismatch ({sqls!r})")
 
     return diffs
 

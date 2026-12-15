@@ -28,6 +28,7 @@
     "keywords": "Tags",
     "posterAlt": "{{title}} poster",
     "releaseYear": "Release Year",
+    "ageClassification": "Classification",
     "continueFrom": "Continue from {{time}}?",
     "resume": "Resume",
     "startOver": "Start over",
@@ -131,6 +132,27 @@
     "enterFullscreen": "Fullscreen",
     "exitFullscreen": "Exit fullscreen",
     "playbackError": "Unable to play this video stream. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "enableCaptions": "Enable subtitles",
+    "disableCaptions": "Disable subtitles"
+  },
+  "ageRating": {
+    "badgeGeneral": "General",
+    "badgePg16": "16+",
+    "badgePg18": "18+",
+    "badgeUnclassified": "Unclassified",
+    "ariaGeneral": "General audiences",
+    "ariaPg16": "Rated 16+ — Content intended for viewers aged 16 and above",
+    "ariaPg18": "Rated 18+ — Content intended for viewers aged 18 and above",
+    "ariaUnclassified": "Unclassified movie",
+    "warningTitlePg16": "Age Advisory — 16+",
+    "warningTitlePg18": "Age Advisory — 18+",
+    "warningBodyPg16": "Content intended for viewers aged 16 and above.",
+    "warningBodyPg18": "Content intended for viewers aged 18 and above.",
+    "customWarningLabel": "Content note:",
+    "selfDeclarationNote": "Advisory notice only — continuing confirms self-declared viewer eligibility and does not verify legal age.",
+    "confirmPg16": "I am 16 or older — Continue",
+    "confirmPg18": "I am 18 or older — Continue",
+    "goBack": "Go back"
   }
 }

@@ -489,4 +489,87 @@ describe('HlsPlayer component tests (mocked media APIs)', () => {
     expect(hlsMockState.instances).toHaveLength(1);
     expect(plyrMockState.instances).toHaveLength(1);
   });
+
+  it('attaches WebVTT <track> elements, enables Plyr captions when tracks exist, and cleans up on unmount (FG-D02..D13)', () => {
+    const subs = [
+      {
+        id: 'sub-vi',
+        language_code: 'vi',
+        label: 'Tiếng Việt',
+        url: '/api/v1/movies/m1/subtitles/sub-vi/file?v=1',
+        is_default: true,
+      },
+      {
+        id: 'sub-en',
+        language_code: 'en',
+        label: 'English',
+        url: '/api/v1/movies/m1/subtitles/sub-en/file?v=2',
+        is_default: false,
+      },
+    ];
+
+    const { container, unmount } = render(
+      <HlsPlayer src="/media/videos/hls/movie_1/master.m3u8" subtitles={subs} />,
+    );
+    const hls = hlsMockState.instances[0];
+    hls.levels = SAMPLE_LEVELS.slice(0, 2);
+
+    act(() => {
+      hls.emit('hlsManifestParsed', { levels: hls.levels });
+    });
+
+    const tracks = container.querySelectorAll('video track');
+    expect(tracks).toHaveLength(2);
+    expect(tracks[0]).toHaveAttribute('kind', 'subtitles');
+    expect(tracks[0]).toHaveAttribute('srclang', 'vi');
+    expect(tracks[0]).toHaveAttribute('label', 'Tiếng Việt');
+    expect((tracks[0] as HTMLTrackElement).default).toBe(true);
+    expect(tracks[1]).toHaveAttribute('srclang', 'en');
+    expect((tracks[1] as HTMLTrackElement).default).toBe(false);
+
+    const plyr = plyrMockState.instances[0];
+    expect(plyr.options.controls).toContain('captions');
+    expect(plyr.options.settings).toContain('captions');
+    expect(plyr.options.captions).toMatchObject({
+      active: true,
+      update: true,
+      language: 'vi',
+    });
+
+    const video = container.querySelector('video') as HTMLVideoElement;
+    expect(video.hasAttribute('crossorigin')).toBe(false);
+
+    unmount();
+    expect(video.querySelectorAll('track')).toHaveLength(0);
+  });
+
+  it('sets crossorigin="anonymous" when subtitle URL resolves cross-origin and keeps captions Off when none default', () => {
+    const subs = [
+      {
+        id: 'sub-ext',
+        language_code: 'en',
+        label: 'English',
+        url: 'https://cdn.example.com/subtitles/en.vtt',
+        is_default: false,
+      },
+    ];
+
+    const { container } = render(
+      <HlsPlayer src="/media/videos/hls/movie_1/master.m3u8" subtitles={subs} />,
+    );
+    const hls = hlsMockState.instances[0];
+    hls.levels = SAMPLE_LEVELS.slice(0, 1);
+
+    act(() => {
+      hls.emit('hlsManifestParsed', { levels: hls.levels });
+    });
+
+    const video = container.querySelector('video') as HTMLVideoElement;
+    expect(video.getAttribute('crossorigin')).toBe('anonymous');
+    expect(plyrMockState.instances[0].options.captions).toMatchObject({
+      active: false,
+      update: true,
+      language: 'auto',
+    });
+  });
 });

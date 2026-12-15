@@ -4,6 +4,8 @@ import Plyr from 'plyr';
 import 'plyr/dist/plyr.css';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import type { SubtitleTrack } from '../models';
+import { resolveMediaUrl } from '../config';
 
 const MAX_NETWORK_RETRIES = 2;
 const MAX_MEDIA_RETRIES = 1;
@@ -30,6 +32,8 @@ function buildPlyrI18n(t: TFunction) {
     captions: t('movies:plyr.captions', 'Subtitles'),
     disabled: t('movies:plyr.disabled', 'Off'),
     enabled: t('movies:plyr.enabled', 'On'),
+    enableCaptions: t('movies:plyr.enableCaptions', 'Enable subtitles'),
+    disableCaptions: t('movies:plyr.disableCaptions', 'Disable subtitles'),
     enterFullscreen: t('movies:plyr.enterFullscreen', 'Fullscreen'),
     exitFullscreen: t('movies:plyr.exitFullscreen', 'Exit fullscreen'),
   };
@@ -77,6 +81,14 @@ function updateLivePlyrLabels(player: Plyr | null, t: TFunction, isAuto: boolean
     if (uTip) uTip.textContent = labels.enterFullscreen;
   }
 
+  const captionsBtn = container.querySelector<HTMLElement>('button[data-plyr="captions"]');
+  if (captionsBtn) {
+    const pTip = captionsBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = captionsBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.disableCaptions;
+    if (uTip) uTip.textContent = labels.enableCaptions;
+  }
+
   // Update menu headings & option labels in place via Plyr's settings element refs
   const settingsEls = (
     player.elements as unknown as {
@@ -86,6 +98,16 @@ function updateLivePlyrLabels(player: Plyr | null, t: TFunction, isAuto: boolean
       };
     }
   )?.settings;
+
+  const captionsBtnSpan = settingsEls?.buttons?.captions?.querySelector('span');
+  if (captionsBtnSpan?.firstChild) {
+    captionsBtnSpan.firstChild.textContent = labels.captions;
+    const valSpan = captionsBtnSpan.querySelector('.plyr__menu__value');
+    const captionsActive = (player as unknown as { captions?: { active?: boolean } }).captions?.active;
+    if (valSpan && !captionsActive) {
+      valSpan.textContent = labels.disabled;
+    }
+  }
 
   const qualityBtnSpan = settingsEls?.buttons?.quality?.querySelector('span');
   if (qualityBtnSpan?.firstChild) {
@@ -124,12 +146,23 @@ function updateLivePlyrLabels(player: Plyr | null, t: TFunction, isAuto: boolean
     const normalOption = speedPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="1"] span');
     if (normalOption) normalOption.textContent = labels.normal;
   }
+
+  const captionsPane = settingsEls?.panels?.captions ?? container.querySelector<HTMLElement>('[id$="-captions"]');
+  if (captionsPane) {
+    const backSpan = captionsPane.querySelector<HTMLElement>('.plyr__control--back span[aria-hidden="true"]');
+    if (backSpan) backSpan.textContent = labels.captions;
+    const backSr = captionsPane.querySelector<HTMLElement>('.plyr__control--back .plyr__sr-only');
+    if (backSr) backSr.textContent = labels.menuBack;
+    const offOption = captionsPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="-1"] span');
+    if (offOption) offOption.textContent = labels.disabled;
+  }
 }
 
 interface HlsPlayerProps {
   src: string;
   poster?: string;
   initialTime?: number;
+  subtitles?: SubtitleTrack[];
   onTimeUpdate?: (currentTime: number, duration: number) => void;
   onPause?: (currentTime: number, duration: number) => void;
   onEnded?: (duration: number) => void;
@@ -139,6 +172,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   src,
   poster,
   initialTime = 0,
+  subtitles = [],
   onTimeUpdate,
   onPause,
   onEnded,
@@ -160,6 +194,10 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   const onEndedRef = useRef(onEnded);
   const initialTimeRef = useRef(initialTime);
   const tRef = useRef(t);
+  const subtitlesRef = useRef(subtitles);
+  const subtitlesKey = subtitles
+    .map((s) => `${s.id}|${s.url}|${s.language_code}|${s.label}|${s.is_default}`)
+    .join(';');
 
   // Sync refs in a layout-safe effect (runs after every render).
   useEffect(() => {
@@ -168,14 +206,65 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
     onEndedRef.current = onEnded;
     initialTimeRef.current = initialTime;
     tRef.current = t;
+    subtitlesRef.current = subtitles;
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Effect 1 — init HLS + Plyr whenever the stream URL changes
+  // Effect 1 — init HLS + Plyr whenever the stream URL or subtitle tracks change
   // ─────────────────────────────────────────────────────────────────────────
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    const activeSubtitles = subtitlesRef.current;
+    const hasSubtitles = activeSubtitles.length > 0;
+    const defaultSub = activeSubtitles.find((s) => s.is_default) ?? null;
+
+    // Attach external WebVTT tracks cleanly prior to Plyr initialization
+    Array.from(video.querySelectorAll('track')).forEach((tr) => tr.remove());
+    let needsCrossOrigin = false;
+    for (const sub of activeSubtitles) {
+      const resolvedSubUrl = resolveMediaUrl(sub.url) || sub.url;
+      if (typeof window !== 'undefined') {
+        try {
+          const parsedUrl = new URL(resolvedSubUrl, window.location.origin);
+          if (parsedUrl.origin !== window.location.origin) {
+            needsCrossOrigin = true;
+          }
+        } catch {
+          // Safe fallback for malformed relative paths
+        }
+      }
+      const trackEl = document.createElement('track');
+      trackEl.kind = 'subtitles';
+      trackEl.src = resolvedSubUrl;
+      trackEl.srclang = sub.language_code;
+      trackEl.label = sub.label;
+      if (sub.is_default) {
+        trackEl.default = true;
+      }
+      video.appendChild(trackEl);
+    }
+    if (needsCrossOrigin) {
+      video.crossOrigin = 'anonymous';
+    } else {
+      video.removeAttribute('crossorigin');
+    }
+
+    const baseControls = [
+      'play-large', 'play', 'rewind', 'fast-forward',
+      'progress', 'current-time', 'duration',
+      'mute', 'volume',
+      ...(hasSubtitles ? ['captions'] : []),
+      'settings', 'fullscreen',
+    ];
+    const captionsConfig = hasSubtitles
+      ? {
+          active: Boolean(defaultSub),
+          update: true,
+          language: defaultSub?.language_code ?? 'auto',
+        }
+      : { active: false, update: false };
 
     // ── STEP 1: Mounted flag ─────────────────────────────────────────────
     // Declared at the very top of the effect so the async MANIFEST_PARSED
@@ -238,12 +327,9 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
         const qualityOptions = [0, ...heights]; // 0 = Auto
 
         const player = new Plyr(video, {
-          controls: [
-            'play-large', 'play', 'rewind', 'fast-forward',
-            'progress', 'current-time', 'duration',
-            'mute', 'volume', 'settings', 'fullscreen',
-          ],
-          settings: ['quality', 'speed'],
+          controls: baseControls,
+          settings: hasSubtitles ? ['captions', 'quality', 'speed'] : ['quality', 'speed'],
+          captions: captionsConfig,
           hideControls: true,
           clickToPlay: true,
           storage: { enabled: false },
@@ -419,12 +505,9 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       // iOS Safari — native HLS, Plyr without quality API
       video.src = src;
       const player = new Plyr(video, {
-        controls: [
-          'play-large', 'play', 'rewind', 'fast-forward',
-          'progress', 'current-time', 'duration',
-          'mute', 'volume', 'settings', 'fullscreen',
-        ],
-        settings: ['speed'],
+        controls: baseControls,
+        settings: hasSubtitles ? ['captions', 'speed'] : ['speed'],
+        captions: captionsConfig,
         fullscreen: { enabled: true, fallback: true, iosNative: true },
         i18n: buildPlyrI18n(tRef.current),
       });
@@ -515,8 +598,10 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       playerRef.current = null;
       hlsRef.current?.destroy();
       hlsRef.current = null;
+      Array.from(video.querySelectorAll('track')).forEach((tr) => tr.remove());
+      video.removeAttribute('crossorigin');
     };
-  }, [src, retryNonce]); // re-init on stream URL change or explicit user retry
+  }, [src, retryNonce, subtitlesKey]); // re-init on stream URL, explicit retry, or subtitle track metadata change
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effect 3 — Fullscreen bottom-edge event forwarding

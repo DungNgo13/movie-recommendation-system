@@ -1,4 +1,5 @@
 import { getToken } from './authService';
+import type { AgeRating } from '../models';
 
 import { API_BASE_URL } from '../config';
 
@@ -24,6 +25,7 @@ export interface RecommendedMovie {
   title_vi?: string | null;
   poster_url: string | null;
   release_year: number | null;
+  age_rating?: AgeRating | null;
   score: number;
   reason: string;
   explanation?: RecommendationExplanation | null;
