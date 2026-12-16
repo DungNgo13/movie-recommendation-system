@@ -25,6 +25,7 @@ class RecommendedMovieSchema(BaseModel):
     title_vi: Optional[str] = None
     poster_url: Optional[str] = None
     release_year: Optional[int] = None
+    age_rating: str | None = None
     score: float
     reason: str
     explanation: Optional[RecommendationExplanationSchema] = None

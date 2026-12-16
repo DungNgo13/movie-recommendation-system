@@ -3,14 +3,166 @@ import Hls from 'hls.js';
 import Plyr from 'plyr';
 import 'plyr/dist/plyr.css';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import type { SubtitleTrack } from '../models';
+import { resolveMediaUrl } from '../config';
 
 const MAX_NETWORK_RETRIES = 2;
 const MAX_MEDIA_RETRIES = 1;
+
+function buildPlyrI18n(t: TFunction) {
+  return {
+    play: t('movies:plyr.play', 'Play'),
+    pause: t('movies:plyr.pause', 'Pause'),
+    rewind: t('movies:plyr.rewind', 'Rewind {seektime}s'),
+    fastForward: t('movies:plyr.fastForward', 'Forward {seektime}s'),
+    seek: t('movies:plyr.seek', 'Seek'),
+    seekLabel: t('movies:plyr.seekLabel', '{currentTime} of {duration}'),
+    currentTime: t('movies:plyr.currentTime', 'Current time'),
+    duration: t('movies:plyr.duration', 'Duration'),
+    volume: t('movies:plyr.volume', 'Volume'),
+    mute: t('movies:plyr.mute', 'Mute'),
+    unmute: t('movies:plyr.unmute', 'Unmute'),
+    settings: t('movies:plyr.settings', 'Settings'),
+    menuBack: t('movies:plyr.menuBack', 'Go back to previous menu'),
+    quality: t('movies:plyr.quality', 'Quality'),
+    qualityLabel: { 0: t('movies:plyr.auto', 'Auto') },
+    speed: t('movies:plyr.speed', 'Playback speed'),
+    normal: t('movies:plyr.normal', 'Normal'),
+    captions: t('movies:plyr.captions', 'Subtitles'),
+    disabled: t('movies:plyr.disabled', 'Off'),
+    enabled: t('movies:plyr.enabled', 'On'),
+    enableCaptions: t('movies:plyr.enableCaptions', 'Enable subtitles'),
+    disableCaptions: t('movies:plyr.disableCaptions', 'Disable subtitles'),
+    enterFullscreen: t('movies:plyr.enterFullscreen', 'Fullscreen'),
+    exitFullscreen: t('movies:plyr.exitFullscreen', 'Exit fullscreen'),
+  };
+}
+
+function updateLivePlyrLabels(player: Plyr | null, t: TFunction, isAuto: boolean): void {
+  const container = player?.elements?.container;
+  if (!container) return;
+  const labels = buildPlyrI18n(t);
+
+  const setButtonLabel = (selector: string, text: string) => {
+    container.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+      el.setAttribute('aria-label', text);
+      const tip = el.querySelector<HTMLElement>('.plyr__tooltip, .plyr__sr-only');
+      if (tip) tip.textContent = text;
+    });
+  };
+
+  setButtonLabel('button[data-plyr="rewind"]', labels.rewind.replace('{seektime}', '10'));
+  setButtonLabel('button[data-plyr="fast-forward"]', labels.fastForward.replace('{seektime}', '10'));
+  setButtonLabel('button[data-plyr="settings"]', labels.settings);
+  setButtonLabel('button.plyr__control--overlaid[data-plyr="play"]', labels.play);
+
+  const playBtn = container.querySelector<HTMLElement>('.plyr__controls button[data-plyr="play"]');
+  if (playBtn) {
+    const pTip = playBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = playBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.pause;
+    if (uTip) uTip.textContent = labels.play;
+  }
+
+  const muteBtn = container.querySelector<HTMLElement>('button[data-plyr="mute"]');
+  if (muteBtn) {
+    const pTip = muteBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = muteBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.unmute;
+    if (uTip) uTip.textContent = labels.mute;
+  }
+
+  const fsBtn = container.querySelector<HTMLElement>('button[data-plyr="fullscreen"]');
+  if (fsBtn) {
+    const pTip = fsBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = fsBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.exitFullscreen;
+    if (uTip) uTip.textContent = labels.enterFullscreen;
+  }
+
+  const captionsBtn = container.querySelector<HTMLElement>('button[data-plyr="captions"]');
+  if (captionsBtn) {
+    const pTip = captionsBtn.querySelector<HTMLElement>('.label--pressed');
+    const uTip = captionsBtn.querySelector<HTMLElement>('.label--not-pressed');
+    if (pTip) pTip.textContent = labels.disableCaptions;
+    if (uTip) uTip.textContent = labels.enableCaptions;
+  }
+
+  // Update menu headings & option labels in place via Plyr's settings element refs
+  const settingsEls = (
+    player.elements as unknown as {
+      settings?: {
+        buttons?: Record<string, HTMLElement>;
+        panels?: Record<string, HTMLElement>;
+      };
+    }
+  )?.settings;
+
+  const captionsBtnSpan = settingsEls?.buttons?.captions?.querySelector('span');
+  if (captionsBtnSpan?.firstChild) {
+    captionsBtnSpan.firstChild.textContent = labels.captions;
+    const valSpan = captionsBtnSpan.querySelector('.plyr__menu__value');
+    const captionsActive = (player as unknown as { captions?: { active?: boolean } }).captions?.active;
+    if (valSpan && !captionsActive) {
+      valSpan.textContent = labels.disabled;
+    }
+  }
+
+  const qualityBtnSpan = settingsEls?.buttons?.quality?.querySelector('span');
+  if (qualityBtnSpan?.firstChild) {
+    qualityBtnSpan.firstChild.textContent = labels.quality;
+    const valSpan = qualityBtnSpan.querySelector('.plyr__menu__value');
+    if (valSpan && isAuto && (player as unknown as { quality?: number }).quality === 0) {
+      valSpan.textContent = labels.qualityLabel[0];
+    }
+  }
+
+  const speedBtnSpan = settingsEls?.buttons?.speed?.querySelector('span');
+  if (speedBtnSpan?.firstChild) {
+    speedBtnSpan.firstChild.textContent = labels.speed;
+    const valSpan = speedBtnSpan.querySelector('.plyr__menu__value');
+    if (valSpan && (player as unknown as { speed?: number }).speed === 1) {
+      valSpan.textContent = labels.normal;
+    }
+  }
+
+  const qualityPane = settingsEls?.panels?.quality ?? container.querySelector<HTMLElement>('[id$="-quality"]');
+  if (qualityPane) {
+    const backSpan = qualityPane.querySelector<HTMLElement>('.plyr__control--back span[aria-hidden="true"]');
+    if (backSpan) backSpan.textContent = labels.quality;
+    const backSr = qualityPane.querySelector<HTMLElement>('.plyr__control--back .plyr__sr-only');
+    if (backSr) backSr.textContent = labels.menuBack;
+    const autoOption = qualityPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="0"] span');
+    if (autoOption) autoOption.textContent = labels.qualityLabel[0];
+  }
+
+  const speedPane = settingsEls?.panels?.speed ?? container.querySelector<HTMLElement>('[id$="-speed"]');
+  if (speedPane) {
+    const backSpan = speedPane.querySelector<HTMLElement>('.plyr__control--back span[aria-hidden="true"]');
+    if (backSpan) backSpan.textContent = labels.speed;
+    const backSr = speedPane.querySelector<HTMLElement>('.plyr__control--back .plyr__sr-only');
+    if (backSr) backSr.textContent = labels.menuBack;
+    const normalOption = speedPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="1"] span');
+    if (normalOption) normalOption.textContent = labels.normal;
+  }
+
+  const captionsPane = settingsEls?.panels?.captions ?? container.querySelector<HTMLElement>('[id$="-captions"]');
+  if (captionsPane) {
+    const backSpan = captionsPane.querySelector<HTMLElement>('.plyr__control--back span[aria-hidden="true"]');
+    if (backSpan) backSpan.textContent = labels.captions;
+    const backSr = captionsPane.querySelector<HTMLElement>('.plyr__control--back .plyr__sr-only');
+    if (backSr) backSr.textContent = labels.menuBack;
+    const offOption = captionsPane.querySelector<HTMLElement>('button[role="menuitemradio"][value="-1"] span');
+    if (offOption) offOption.textContent = labels.disabled;
+  }
+}
 
 interface HlsPlayerProps {
   src: string;
   poster?: string;
   initialTime?: number;
+  subtitles?: SubtitleTrack[];
   onTimeUpdate?: (currentTime: number, duration: number) => void;
   onPause?: (currentTime: number, duration: number) => void;
   onEnded?: (duration: number) => void;
@@ -20,6 +172,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   src,
   poster,
   initialTime = 0,
+  subtitles = [],
   onTimeUpdate,
   onPause,
   onEnded,
@@ -27,7 +180,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   const videoRef  = useRef<HTMLVideoElement>(null);
   const hlsRef    = useRef<Hls | null>(null);
   const playerRef = useRef<Plyr | null>(null);
-  const { t } = useTranslation(['movies']);
+  const { t, i18n } = useTranslation(['movies']);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [activeHeight, setActiveHeight] = useState<number>(0);
@@ -41,6 +194,10 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
   const onEndedRef = useRef(onEnded);
   const initialTimeRef = useRef(initialTime);
   const tRef = useRef(t);
+  const subtitlesRef = useRef(subtitles);
+  const subtitlesKey = subtitles
+    .map((s) => `${s.id}|${s.url}|${s.language_code}|${s.label}|${s.is_default}`)
+    .join(';');
 
   // Sync refs in a layout-safe effect (runs after every render).
   useEffect(() => {
@@ -49,14 +206,65 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
     onEndedRef.current = onEnded;
     initialTimeRef.current = initialTime;
     tRef.current = t;
+    subtitlesRef.current = subtitles;
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Effect 1 — init HLS + Plyr whenever the stream URL changes
+  // Effect 1 — init HLS + Plyr whenever the stream URL or subtitle tracks change
   // ─────────────────────────────────────────────────────────────────────────
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    const activeSubtitles = subtitlesRef.current;
+    const hasSubtitles = activeSubtitles.length > 0;
+    const defaultSub = activeSubtitles.find((s) => s.is_default) ?? null;
+
+    // Attach external WebVTT tracks cleanly prior to Plyr initialization
+    Array.from(video.querySelectorAll('track')).forEach((tr) => tr.remove());
+    let needsCrossOrigin = false;
+    for (const sub of activeSubtitles) {
+      const resolvedSubUrl = resolveMediaUrl(sub.url) || sub.url;
+      if (typeof window !== 'undefined') {
+        try {
+          const parsedUrl = new URL(resolvedSubUrl, window.location.origin);
+          if (parsedUrl.origin !== window.location.origin) {
+            needsCrossOrigin = true;
+          }
+        } catch {
+          // Safe fallback for malformed relative paths
+        }
+      }
+      const trackEl = document.createElement('track');
+      trackEl.kind = 'subtitles';
+      trackEl.src = resolvedSubUrl;
+      trackEl.srclang = sub.language_code;
+      trackEl.label = sub.label;
+      if (sub.is_default) {
+        trackEl.default = true;
+      }
+      video.appendChild(trackEl);
+    }
+    if (needsCrossOrigin) {
+      video.crossOrigin = 'anonymous';
+    } else {
+      video.removeAttribute('crossorigin');
+    }
+
+    const baseControls = [
+      'play-large', 'play', 'rewind', 'fast-forward',
+      'progress', 'current-time', 'duration',
+      'mute', 'volume',
+      ...(hasSubtitles ? ['captions'] : []),
+      'settings', 'fullscreen',
+    ];
+    const captionsConfig = hasSubtitles
+      ? {
+          active: Boolean(defaultSub),
+          update: true,
+          language: defaultSub?.language_code ?? 'auto',
+        }
+      : { active: false, update: false };
 
     // ── STEP 1: Mounted flag ─────────────────────────────────────────────
     // Declared at the very top of the effect so the async MANIFEST_PARSED
@@ -119,12 +327,9 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
         const qualityOptions = [0, ...heights]; // 0 = Auto
 
         const player = new Plyr(video, {
-          controls: [
-            'play-large', 'play', 'rewind', 'fast-forward',
-            'progress', 'current-time', 'duration',
-            'mute', 'volume', 'settings', 'fullscreen',
-          ],
-          settings: ['quality', 'speed'],
+          controls: baseControls,
+          settings: hasSubtitles ? ['captions', 'quality', 'speed'] : ['quality', 'speed'],
+          captions: captionsConfig,
           hideControls: true,
           clickToPlay: true,
           storage: { enabled: false },
@@ -190,12 +395,7 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
             fallback:  true,   // CSS pseudo-fullscreen if native API fails
             iosNative: true,   // use iOS native FS instead of pseudo-FS
           },
-          i18n: { 
-            qualityLabel: { 0: tRef.current('movies:plyr.auto', 'Auto') },
-            quality: tRef.current('movies:plyr.quality', 'Quality'),
-            speed: tRef.current('movies:plyr.speed', 'Speed'),
-            normal: tRef.current('movies:plyr.normal', 'Normal'),
-          },
+          i18n: buildPlyrI18n(tRef.current),
         });
 
         playerRef.current = player;
@@ -305,7 +505,11 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       // iOS Safari — native HLS, Plyr without quality API
       video.src = src;
       const player = new Plyr(video, {
+        controls: baseControls,
+        settings: hasSubtitles ? ['captions', 'speed'] : ['speed'],
+        captions: captionsConfig,
         fullscreen: { enabled: true, fallback: true, iosNative: true },
+        i18n: buildPlyrI18n(tRef.current),
       });
       playerRef.current = player;
       video.addEventListener('loadedmetadata', () => {
@@ -394,8 +598,10 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
       playerRef.current = null;
       hlsRef.current?.destroy();
       hlsRef.current = null;
+      Array.from(video.querySelectorAll('track')).forEach((tr) => tr.remove());
+      video.removeAttribute('crossorigin');
     };
-  }, [src, retryNonce]); // re-init on stream URL change or explicit user retry
+  }, [src, retryNonce, subtitlesKey]); // re-init on stream URL, explicit retry, or subtitle track metadata change
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effect 3 — Fullscreen bottom-edge event forwarding
@@ -435,6 +641,16 @@ const HlsPlayer: React.FC<HlsPlayerProps> = ({
     window.addEventListener('mousemove', handleWindowMouseMove);
     return () => window.removeEventListener('mousemove', handleWindowMouseMove);
   }, []);
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Effect 4 — update Plyr UI labels in place when language changes
+  // without destroying Hls or Plyr or resetting playback position.
+  // ─────────────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    updateLivePlyrLabels(player, t, isAutoMode);
+  }, [i18n.language, isAutoMode, t]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Effect 2 — seek when parent updates initialTime (user clicks "Resume")

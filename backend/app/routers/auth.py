@@ -188,6 +188,13 @@ def login(
     client_ip = extract_client_ip(request)
     enforce_rate_limit("login_ip", client_ip)
 
+    # F-03: non-active (suspect/disabled) accounts get the same response whether or not
+    # the password is correct; the password is not evaluated at all for them.
+    candidate = auth_service.get_user_by_email(db, user_data.email)
+    if candidate is not None and candidate.status != "active":
+        auth_service.record_login_failure(db, user_data.email)
+        enforce_active_account(candidate)
+
     user = auth_service.authenticate_user(db, user_data.email, user_data.password)
     if user is None:
         auth_service.record_login_failure(db, user_data.email)

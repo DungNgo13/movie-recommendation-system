@@ -49,15 +49,17 @@ def test_fresh_sqlite_bootstrap_reaches_head_with_full_parity(tmp_path: Path):
     report = bootstrap_database(url)
     expected_head, chain = get_migration_graph()
 
-    assert len(chain) == 9
+    assert len(chain) == 11
     assert chain[0] == "1780d0eefc59"
-    assert expected_head == "c9f1d4e8a723"
+    assert chain[-3] == "c9f1d4e8a723"
+    assert chain[-2] == "d7e2a4b9c106"
+    assert expected_head == "e4b8c3f1a907"
     assert report.initial_state == DatabaseState.EMPTY.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
     assert report.final_revision == expected_head
     assert report.action_taken == "initialized_baseline_and_migrated_to_head"
     assert report.schema_drift == []
-    assert len(report.business_tables) == 13
+    assert len(report.business_tables) == 14
 
     engine = create_engine(url)
     try:
@@ -178,7 +180,7 @@ def test_valid_intermediate_revision_upgrades_and_preserves_data(tmp_path: Path)
     report = bootstrap_database(url)
     assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "c9f1d4e8a723"
+    assert report.final_revision == "e4b8c3f1a907"
 
     eng = create_engine(url)
     try:
@@ -335,7 +337,7 @@ def test_missing_or_unsafe_configuration_and_password_redaction(tmp_path: Path):
     assert proc_ok.returncode == 0, proc_ok.stderr
     payload = json.loads(proc_ok.stdout)
     assert payload["final_state"] == "VALID_HEAD"
-    assert payload["final_revision"] == "c9f1d4e8a723"
+    assert payload["final_revision"] == "e4b8c3f1a907"
 
 
 def test_postgresql_pre_1780_ddl_compiles_cleanly():
@@ -379,7 +381,7 @@ def test_fresh_isolated_postgresql_bootstrap():
     report = bootstrap_database(pg_url)
     assert report.dialect == "postgresql"
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "c9f1d4e8a723"
+    assert report.final_revision == "e4b8c3f1a907"
     assert report.schema_drift == []
 
 
@@ -410,9 +412,10 @@ def test_upgrade_from_previous_head_b8a4_to_c9f1_preserves_users_and_parity(tmp_
     report = bootstrap_database(url)
     assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
     assert report.final_state == DatabaseState.VALID_HEAD.value
-    assert report.final_revision == "c9f1d4e8a723"
+    assert report.final_revision == "e4b8c3f1a907"
     assert report.schema_drift == []
     assert "password_change_requests" in report.business_tables
+    assert "movie_subtitles" in report.business_tables
 
     eng = create_engine(url)
     try:
@@ -423,5 +426,174 @@ def test_upgrade_from_previous_head_b8a4_to_c9f1_preserves_users_and_parity(tmp_
             assert row is not None
             assert row[0] == "legacy-b8a4@example.com"
             assert row[1] == 0
+    finally:
+        eng.dispose()
+
+
+def test_upgrade_from_c9f1_to_d7e2_preserves_data_and_constraints(tmp_path: Path):
+    """Upgrading c9f1d4e8a723 -> d7e2a4b9c106 preserves sentinel data, keeps age_rating=NULL, and enforces constraints."""
+    db_path = tmp_path / "upgrade_c9f1_d7e2.test.db"
+    url = _sqlite_url(db_path)
+    eng = create_engine(url)
+    user_id = uuid.uuid4().hex
+    movie_id = uuid.uuid4().hex
+    try:
+        pre_md = build_pre_1780_metadata("sqlite")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+        cfg = get_alembic_config(database_url=url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "c9f1d4e8a723")
+
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO users (id, email, password_hash, role, status, failed_login_attempts, token_version) "
+                    "VALUES (:id, 'sentinel-c9f1@example.com', 'hash', 'user', 'active', 0, 0)"
+                ),
+                {"id": user_id},
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO movies (id, title, is_public_domain, media_rights_status) "
+                    "VALUES (:id, 'Sentinel Movie', 0, 'unknown')"
+                ),
+                {"id": movie_id},
+            )
+    finally:
+        eng.dispose()
+
+    report = bootstrap_database(url)
+    assert report.initial_state == DatabaseState.VALID_INTERMEDIATE_REVISION.value
+    assert report.final_state == DatabaseState.VALID_HEAD.value
+    assert report.final_revision == "e4b8c3f1a907"
+    assert report.schema_drift == []
+    assert "movie_subtitles" in report.business_tables
+
+    eng = create_engine(url)
+    try:
+        with eng.connect() as conn:
+            mrow = conn.execute(
+                text("SELECT title, age_rating, content_warning FROM movies WHERE id = :id"),
+                {"id": movie_id},
+            ).fetchone()
+            assert mrow == ("Sentinel Movie", None, None)
+
+        # ck_movies_age_rating must reject invalid values
+        with pytest.raises(sa.exc.IntegrityError):
+            with eng.begin() as conn:
+                conn.execute(
+                    text(
+                        "INSERT INTO movies (id, title, is_public_domain, media_rights_status, age_rating) "
+                        "VALUES (:id, 'Bad Rating', 0, 'unknown', 'R21')"
+                    ),
+                    {"id": uuid.uuid4().hex},
+                )
+    finally:
+        eng.dispose()
+
+
+def test_upgrade_d7e2_to_e4b8_preserves_subtitles_and_rejects_duplicate_defaults(tmp_path: Path):
+    """CONC-07/CONC-08/CONC-04: d7e2 -> e4b8 preserves valid tracks and fails closed on duplicates."""
+    ok_db = tmp_path / "upgrade_d7e2_ok.test.db"
+    ok_url = _sqlite_url(ok_db)
+    eng = create_engine(ok_url)
+    mid = uuid.uuid4().hex
+    try:
+        pre_md = build_pre_1780_metadata("sqlite")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+        cfg = get_alembic_config(database_url=ok_url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "d7e2a4b9c106")
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movies (id, title, is_public_domain, media_rights_status, age_rating) "
+                    "VALUES (:id, 'Subtitle Preserve', 0, 'unknown', 'PG16')"
+                ),
+                {"id": mid},
+            )
+            conn.execute(
+                text(
+                    "INSERT INTO movie_subtitles "
+                    "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                    "VALUES (:id, :mid, 'vi', 'Tieng Viet', :sk, 1, 100, :sha, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+                ),
+                {"id": uuid.uuid4().hex, "mid": mid, "sk": f"movie_{mid}/vi.vtt", "sha": "a" * 64},
+            )
+    finally:
+        eng.dispose()
+
+    rep = bootstrap_database(ok_url)
+    assert rep.final_revision == "e4b8c3f1a907"
+    assert rep.schema_drift == []
+
+    eng = create_engine(ok_url)
+    try:
+        with pytest.raises(sa.exc.IntegrityError):
+            with eng.begin() as conn:
+                conn.execute(
+                    text(
+                        "INSERT INTO movie_subtitles "
+                        "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                        "VALUES (:id, :mid, 'en', 'English', :sk, 1, 120, :sha, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+                    ),
+                    {"id": uuid.uuid4().hex, "mid": mid, "sk": f"movie_{mid}/en.vtt", "sha": "b" * 64},
+                )
+    finally:
+        eng.dispose()
+
+    bad_db = tmp_path / "upgrade_d7e2_dup.test.db"
+    bad_url = _sqlite_url(bad_db)
+    eng = create_engine(bad_url)
+    bad_mid = uuid.uuid4().hex
+    try:
+        pre_md = build_pre_1780_metadata("sqlite")
+        with eng.begin() as conn:
+            pre_md.create_all(bind=conn)
+        cfg = get_alembic_config(database_url=bad_url)
+        with eng.connect() as conn:
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg, "d7e2a4b9c106")
+        with eng.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO movies (id, title, is_public_domain, media_rights_status) "
+                    "VALUES (:id, 'Dup Defaults Movie', 0, 'unknown')"
+                ),
+                {"id": bad_mid},
+            )
+            for idx, lang in enumerate(("vi", "en")):
+                conn.execute(
+                    text(
+                        "INSERT INTO movie_subtitles "
+                        "(id, movie_id, language_code, label, storage_key, is_default, file_size, content_sha256, created_at, updated_at) "
+                        "VALUES (:id, :mid, :lang, :lang, :sk, 1, 100, :sha, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+                    ),
+                    {
+                        "id": uuid.uuid4().hex,
+                        "mid": bad_mid,
+                        "lang": lang,
+                        "sk": f"movie_{bad_mid}/{lang}_{idx}.vtt",
+                        "sha": "c" * 64,
+                    },
+                )
+    finally:
+        eng.dispose()
+
+    with pytest.raises(RuntimeError, match="duplicate default"):
+        bootstrap_database(bad_url)
+
+    eng = create_engine(bad_url)
+    try:
+        with eng.connect() as conn:
+            cnt = conn.execute(
+                text("SELECT COUNT(*) FROM movie_subtitles WHERE movie_id = :mid"),
+                {"mid": bad_mid},
+            ).scalar()
+            assert cnt == 2
     finally:
         eng.dispose()

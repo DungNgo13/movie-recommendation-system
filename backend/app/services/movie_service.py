@@ -4,7 +4,9 @@ from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 from uuid import UUID
 from ..models import movie as movie_model
+from ..models import movie_subtitle as movie_subtitle_model
 from ..schemas.movie import MovieCreateSchema, MovieUpdateSchema
+from . import subtitle_service
 from .recommendation.vectorizer import invalidate_cache
 from .keyword_label_helpers import normalize_keyword_labels
 
@@ -173,6 +175,10 @@ def create_movie(db: Session, movie_data: MovieCreateSchema):
         db_movie.original_title = movie_data.original_title
     if movie_data.original_language is not None:
         db_movie.original_language = movie_data.original_language
+    if movie_data.age_rating is not None:
+        db_movie.age_rating = movie_data.age_rating
+    if movie_data.content_warning is not None:
+        db_movie.content_warning = movie_data.content_warning
 
     db.add(db_movie)
     db.commit()
@@ -217,13 +223,25 @@ def delete_movie(db: Session, movie_id: UUID):
     """
     Deletes a movie by its UUID. Invalidates the recommendation cache so the
     deleted movie is no longer returned by the engine.
+    Also removes persisted subtitle WebVTT files on disk after commit.
     Returns True if deleted, False if not found.
     """
-    db_movie = get_movie(db, movie_id)
+    query = db.query(movie_model.Movie).filter(movie_model.Movie.id == movie_id)
+    if db.bind is not None and db.bind.dialect.name.startswith("postgres"):
+        query = query.with_for_update()
+    db_movie = query.first()
     if db_movie is None:
         return False
 
+    subtitle_keys = [
+        row[0]
+        for row in db.query(movie_subtitle_model.MovieSubtitle.storage_key)
+        .filter(movie_subtitle_model.MovieSubtitle.movie_id == movie_id)
+        .all()
+    ]
+
     db.delete(db_movie)
     db.commit()
+    subtitle_service.cleanup_movie_subtitles_files(subtitle_keys, movie_id)
     invalidate_cache()   # removed movie → rebuild vectors on next request
     return True

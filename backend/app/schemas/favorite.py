@@ -1,7 +1,6 @@
-from pydantic import BaseModel, ConfigDict, Field
 from uuid import UUID
-from datetime import datetime
 from typing import Optional
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class FavoriteMovieSchema(BaseModel):

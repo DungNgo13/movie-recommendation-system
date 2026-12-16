@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { KeyboardEvent } from 'react';
-import type { Movie } from '../../models';
+import type { AgeRating, Movie } from '../../models';
 import type { MovieFormData } from '../../services/movieService';
 import { uploadMovieImage, uploadMovieVideo, processMovieVideo, getMovieProcessingStatus } from '../../services/movieService';
 import { useTranslation } from 'react-i18next';
 import R2DirectUpload from './R2DirectUpload';
 import MetadataEnrichmentPanel from './MetadataEnrichmentPanel';
+import { SubtitleManager } from './SubtitleManager';
 import { useMovieSourceStatus } from '../../hooks/useMovieSourceStatus';
 
 // ─── TagInput ─────────────────────────────────────────────────────────────────
@@ -168,6 +169,10 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
   const [licenseType, setLicenseType]   = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
 
+  // ── Content classification & warning (FIN-04G) ──────────────────────────
+  const [ageRating, setAgeRating]           = useState<AgeRating | ''>('');
+  const [contentWarning, setContentWarning] = useState('');
+
   // ── Video pipeline state ─────────────────────────────────────────────────
   const [videoStatus, setVideoStatus]             = useState('pending');
   const [videoUrl, setVideoUrl]                   = useState('');
@@ -223,6 +228,8 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
       setSourceName(movie.source_name || '');
       setSourceUrl(movie.source_url || '');
       setLicenseType(movie.license_type || '');
+      setAgeRating(movie.age_rating || '');
+      setContentWarning(movie.content_warning || '');
       // Auto-expand advanced if the movie already has source data
       if (movie.source_name || movie.source_url || movie.license_type) {
         setShowAdvanced(true);
@@ -357,6 +364,8 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
       title_vi:     titleVi.trim() || null,
       overview_vi:  overviewVi.trim() || null,
       keyword_labels_vi: Object.keys(keywordLabelsVi).length > 0 ? keywordLabelsVi : null,
+      age_rating:      ageRating || null,
+      content_warning: contentWarning.trim() || null,
     });
   };
 
@@ -437,6 +446,39 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
             onChange={(e) => setDirector(e.target.value)}
             placeholder={t("admin:movieForm.directorPlaceholder")}
           />
+        </div>
+      </div>
+
+      <div className="admin-form-row">
+        <div className="admin-form-group">
+          <label htmlFor="age_rating">{t("admin:movieForm.fields.ageRating", "Age Classification")}</label>
+          <select
+            id="age_rating"
+            value={ageRating}
+            onChange={(e) => setAgeRating(e.target.value as AgeRating | '')}
+          >
+            <option value="">{t("admin:movieForm.ageRatingOptions.unclassified", "Unclassified")}</option>
+            <option value="GENERAL">{t("admin:movieForm.ageRatingOptions.general", "General")}</option>
+            <option value="PG16">{t("admin:movieForm.ageRatingOptions.pg16", "PG-16 / 16+")}</option>
+            <option value="PG18">{t("admin:movieForm.ageRatingOptions.pg18", "PG-18 / 18+")}</option>
+          </select>
+        </div>
+
+        <div className="admin-form-group">
+          <label htmlFor="content_warning">{t("admin:movieForm.fields.contentWarning", "Content Warning (Optional)")}</label>
+          <textarea
+            id="content_warning"
+            rows={2}
+            maxLength={500}
+            value={contentWarning}
+            onChange={(e) => setContentWarning(e.target.value)}
+            placeholder={t("admin:movieForm.contentWarningPlaceholder", "Optional plain-text advisory (max 500 characters)")}
+          />
+          <span className="field-hint">
+            {t("admin:movieForm.contentWarningHint", "{{count}} / 500 characters — displayed as plain text before playback for 16+/18+ movies.", {
+              count: contentWarning.length,
+            })}
+          </span>
         </div>
       </div>
 
@@ -763,6 +805,9 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
           </p>
         )}
       </div>
+
+      {/* ── Subtitle Management (WebVTT) ───────────────────────────────── */}
+      <SubtitleManager movieId={movie?.id ?? null} />
 
       {/* ── Advanced Source Information (collapsed) ─────────────────────── */}
       <div className="advanced-source-section">

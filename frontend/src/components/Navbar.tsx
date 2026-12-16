@@ -33,7 +33,7 @@ const Navbar: React.FC = () => {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar-brand">Laetus</Link>
+      <Link to="/" className="navbar-brand">MovSug</Link>
       <div className="navbar-links">
         <Link to="/" className={navClass('/')}>{t("navbar.home", "Home")}</Link>
         <Link to="/favorites" className={navClass('/favorites')}>{t("navbar.favorites", "Favorites")}</Link>

@@ -12,6 +12,7 @@ class HistoryItemSchema(BaseModel):
     title: str
     poster_url: Optional[str] = None
     release_year: Optional[int] = None
+    age_rating: str | None = None
     watched_at: datetime
     playback_position_seconds: int = 0
     progress_percent: int = 0

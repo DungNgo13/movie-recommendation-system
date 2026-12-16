@@ -327,3 +327,185 @@ class TestAdminExplainerSynchronization:
         hated_ctx = next(x for x in diag["user_context"] if x["movie_id"] == str(m1.id) and x["signal_type"] == "watch")
         assert hated_ctx["calculated_weight"] == 0.0
         assert "suppressed" in hated_ctx["weight_breakdown"].lower()
+
+
+# ─── 5. DEF-FIN05A-CS02: Cold-Start Exclusion Remediation Tests ─────────────
+
+class TestColdStartExclusionRemediation:
+    """Verify cold-start fallback preserves R1/R2 exclusion rules & user isolation."""
+
+    @pytest.mark.parametrize("bad_rating", [1, 2])
+    def test_negative_only_rating_excluded_from_fallback(self, db, bad_rating):
+        disliked_newest = _make_movie(
+            db,
+            f"Disliked {bad_rating}-Star Newest",
+            genres=["Horror"],
+            release_date=date(2026, 2, 1),
+        )
+        eligible_a = _make_movie(
+            db,
+            "Eligible 2025",
+            genres=["Drama"],
+            release_date=date(2025, 6, 1),
+        )
+        eligible_b = _make_movie(
+            db,
+            "Eligible 2024",
+            genres=["Action"],
+            release_date=date(2024, 3, 1),
+        )
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=disliked_newest.id, rating=bad_rating))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            # Request top_n=2 to verify excluded newest movie does not consume a Top-N slot
+            recs = get_recommendations(db, user.id, top_n=2)
+
+        rec_ids = [r["id"] for r in recs]
+        assert len(recs) == 2
+        assert str(disliked_newest.id) not in rec_ids
+        assert rec_ids == [str(eligible_a.id), str(eligible_b.id)]
+        assert all(r["score"] == 0.0 for r in recs)
+        assert all(r["explanation"]["is_cold_start"] is True for r in recs)
+        assert all("recently released" in r["reason"].lower() for r in recs)
+        assert all(r["explanation"]["reference_movies"] == [] for r in recs)
+
+    def test_other_r1_exclusions_survive_fallback_and_semantic_cold_start(self, db):
+        disliked = _make_movie(db, "Disliked Film", genres=["Horror"], release_date=date(2026, 1, 1))
+        watched_done = _make_movie(db, "Watched Completed", genres=["Drama"], release_date=date(2025, 10, 1))
+        watched_pct = _make_movie(db, "Watched 90 Percent", genres=["Sci-Fi"], release_date=date(2025, 8, 1))
+        favorited_unseen_date = _make_movie(db, "Favorited + Disliked Overlap", genres=["Comedy"], release_date=date(2025, 5, 1))
+        eligible = _make_movie(db, "Truly Eligible Pick", genres=["Action"], release_date=date(2023, 1, 1))
+
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=disliked.id, rating=1))
+        db.add(WatchHistory(user_id=user.id, movie_id=watched_done.id, progress_percent=0, is_completed=True))
+        db.add(WatchHistory(user_id=user.id, movie_id=watched_pct.id, progress_percent=90))
+        db.add(UserFavorite(user_id=user.id, movie_id=favorited_unseen_date.id))
+        db.add(Rating(user_id=user.id, movie_id=favorited_unseen_date.id, rating=1))
+        # Ensure user has zero net positive signals when vectorizing by having watched movies rated 2-star too
+        db.add(Rating(user_id=user.id, movie_id=watched_done.id, rating=2))
+        db.add(Rating(user_id=user.id, movie_id=watched_pct.id, rating=2))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            recs_tfidf = get_recommendations(db, user.id, top_n=5)
+
+        assert [r["id"] for r in recs_tfidf] == [str(eligible.id)]
+
+        with patch.dict(os.environ, {**_env_filter_off, "RECOMMENDATION_STRATEGY": "semantic_en"}):
+            with patch(
+                "app.services.recommendation.semantic_engine.try_get_semantic_recommendations",
+                return_value=([], {"fallback": False, "is_cold_start": True}),
+            ):
+                recs_sem = get_recommendations(db, user.id, top_n=5)
+
+        assert [r["id"] for r in recs_sem] == [str(eligible.id)]
+
+    def test_all_candidates_excluded_in_fallback_returns_empty(self, db):
+        only_movie = _make_movie(db, "Only Movie", genres=["Drama"], release_date=date(2025, 1, 1))
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=only_movie.id, rating=1))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            recs = get_recommendations(db, user.id, top_n=5)
+
+        assert recs == []
+
+    def test_cross_user_exclusion_isolation_and_new_user_unchanged(self, db):
+        m_newest = _make_movie(db, "Newest 2026", genres=["Action"], release_date=date(2026, 3, 1))
+        m_older = _make_movie(db, "Older 2024", genres=["Drama"], release_date=date(2024, 1, 1))
+        m_null = _make_movie(db, "Null Release", genres=["Comedy"], release_date=None)
+
+        user_a = _make_user(db)
+        user_b = _make_user(db)
+        db.add(Rating(user_id=user_a.id, movie_id=m_newest.id, rating=1))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            recs_a = get_recommendations(db, user_a.id, top_n=5)
+            recs_b = get_recommendations(db, user_b.id, top_n=5)
+
+        assert [r["id"] for r in recs_a] == [str(m_older.id), str(m_null.id)]
+        assert [r["id"] for r in recs_b] == [str(m_newest.id), str(m_older.id), str(m_null.id)]
+
+
+# ─── 6. OBS-FIN05A-VEC-01: Small-Corpus Vectorizer Robustness Tests ──────────
+
+class TestSmallCorpusVectorizerRobustness:
+    """Verify tiny/shared/empty-metadata corpora do not raise unhandled ValueError."""
+
+    def test_small_corpus_shared_tokens_recovers_with_exclusions(self, db):
+        from app.services.recommendation.vectorizer import get_movie_vectors
+
+        m1 = _make_movie(db, "Limited 1", genres=["Action"], keywords=["tag"], release_date=date(2025, 1, 1))
+        m2 = _make_movie(db, "Limited 2", genres=["Action"], keywords=["tag"], release_date=date(2024, 1, 1))
+        m3 = _make_movie(db, "Limited 3", genres=["Action"], keywords=["tag"], release_date=date(2023, 1, 1))
+        user = _make_user(db)
+        db.add(Rating(user_id=user.id, movie_id=m1.id, rating=1))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            matrix, movie_ids = get_movie_vectors(db)
+            recs = get_recommendations(db, user.id, top_n=5)
+
+        assert matrix is not None
+        assert len(movie_ids) == 3
+        assert [r["id"] for r in recs] == [str(m2.id), str(m3.id)]
+
+    def test_empty_metadata_corpus_falls_back_safely_with_exclusions(self, db):
+        from app.services.recommendation.vectorizer import get_movie_vectors
+
+        m_empty_disliked = Movie(
+            id=uuid.uuid4(),
+            title="",
+            overview="",
+            release_date=date(2026, 1, 1),
+            genres=[],
+            keywords=[],
+            director=None,
+            processing_status="ready",
+        )
+        m_empty_ok = Movie(
+            id=uuid.uuid4(),
+            title="",
+            overview="",
+            release_date=date(2024, 1, 1),
+            genres=[],
+            keywords=[],
+            director=None,
+            processing_status="ready",
+        )
+        db.add_all([m_empty_disliked, m_empty_ok])
+        user = _make_user(db)
+        db.commit()
+        db.add(Rating(user_id=user.id, movie_id=m_empty_disliked.id, rating=2))
+        db.commit()
+
+        with patch.dict(os.environ, _env_filter_off):
+            matrix, movie_ids = get_movie_vectors(db)
+            recs = get_recommendations(db, user.id, top_n=5)
+
+        assert matrix is None
+        assert movie_ids == []
+        assert [r["id"] for r in recs] == [str(m_empty_ok.id)]
+
+    def test_normal_corpus_retains_max_df_095(self, db):
+        from app.services.recommendation.vectorizer import _cache, get_movie_vectors
+
+        for i in range(10):
+            _make_movie(
+                db,
+                f"Distinct Catalog Film_{i}",
+                genres=["Drama" if i % 2 == 0 else "Sci-Fi"],
+                keywords=[f"unique_kw_{i}"],
+                release_date=date(2020 + (i % 5), 1, 1),
+            )
+
+        with patch.dict(os.environ, _env_filter_off):
+            matrix, _ = get_movie_vectors(db)
+
+        assert matrix is not None
+        assert _cache["vectorizer"].max_df == 0.95

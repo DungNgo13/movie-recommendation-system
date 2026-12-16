@@ -95,6 +95,28 @@ def _is_cache_valid(db: Session) -> bool:
     return current_count == _cache["movie_count"]
 
 
+def _set_empty_cache(movie_count: int, filter_flag: bool) -> None:
+    """Reset cached vectorizer/matrix state when no usable TF-IDF vocabulary exists."""
+    _cache["vectorizer"] = None
+    _cache["matrix"] = None
+    _cache["movie_ids"] = []
+    _cache["movie_count"] = movie_count
+    _cache["filter_flag"] = filter_flag
+    _cache["cache_generation"] = _cache.get("cache_generation", 0) + 1
+    _cache["last_refreshed_at"] = datetime.now(timezone.utc).isoformat()
+
+
+def _make_vectorizer(max_df: float) -> TfidfVectorizer:
+    """Create the configured TF-IDF vectorizer with the specified max_df threshold."""
+    return TfidfVectorizer(
+        max_features=5000,
+        stop_words="english",
+        ngram_range=(1, 2),
+        min_df=1,
+        max_df=max_df,
+    )
+
+
 def fit_vectorizer(db: Session) -> None:
     """
     Fit the TF-IDF vectorizer on the candidate movie pool.
@@ -104,29 +126,36 @@ def fit_vectorizer(db: Session) -> None:
     current_flag = _should_filter_uploaded_only()
 
     if not movies:
-        _cache["vectorizer"] = None
-        _cache["matrix"] = None
-        _cache["movie_ids"] = []
-        _cache["movie_count"] = 0
-        _cache["filter_flag"] = current_flag
-        _cache["cache_generation"] = _cache.get("cache_generation", 0) + 1
-        _cache["last_refreshed_at"] = datetime.now(timezone.utc).isoformat()
+        _set_empty_cache(0, current_flag)
         return
 
     corpus = build_movie_corpus(movies)
     movie_ids = [str(m.id) for m in movies]
 
-    vectorizer = TfidfVectorizer(
-        max_features=5000,
-        stop_words="english",
-        ngram_range=(1, 2),
-        min_df=1,
-        # max_df=0.95 requires at least 2 documents; when the corpus is
-        # tiny (e.g. only 1 uploaded movie), set max_df=1.0 to avoid
-        # sklearn's "max_df corresponds to < documents than min_df" error.
-        max_df=0.95 if len(corpus) >= 2 else 1.0,
-    )
-    matrix = vectorizer.fit_transform(corpus)
+    # max_df=0.95 requires at least 2 documents; when the corpus is
+    # tiny (e.g. only 1 uploaded movie), set max_df=1.0 to avoid
+    # sklearn's "max_df corresponds to < documents than min_df" error.
+    vectorizer = _make_vectorizer(0.95 if len(corpus) >= 2 else 1.0)
+    try:
+        matrix = vectorizer.fit_transform(corpus)
+    except ValueError as exc:
+        err_msg = str(exc).lower()
+        if len(corpus) >= 2 and "no terms remain" in err_msg:
+            # Small-corpus fallback (OBS-FIN05A-VEC-01): identical/shared tokens
+            # in small corpora pruned by max_df=0.95 -> retry once with max_df=1.0.
+            vectorizer = _make_vectorizer(1.0)
+            try:
+                matrix = vectorizer.fit_transform(corpus)
+            except ValueError as retry_exc:
+                if "empty vocabulary" in str(retry_exc).lower():
+                    _set_empty_cache(len(movies), current_flag)
+                    return
+                raise
+        elif "empty vocabulary" in err_msg:
+            _set_empty_cache(len(movies), current_flag)
+            return
+        else:
+            raise
 
     _cache["vectorizer"] = vectorizer
     _cache["matrix"] = matrix

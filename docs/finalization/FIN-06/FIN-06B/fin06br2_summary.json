@@ -1,0 +1,114 @@
+{
+  "phase": "FIN-06B-R2",
+  "authorization_id": "AUTH-FIN06BR2-JWT-20261207",
+  "branch": "quality/fin-06b-quality-security-gates",
+  "previous_baseline_sha": "bb69d3cc6ce34bcc36463eade9466d2133fa1e12",
+  "implementation_sha": "1adb825f42822a86373255b074ab204f06f5f4d3",
+  "verdicts": {
+    "fin06br2": "PASS",
+    "fin06b_overall": "PASS_WITH_DOCUMENTED_DEBT",
+    "production_readiness_claimed": false,
+    "p0_07_pending": true
+  },
+  "dependency_migration": {
+    "removed": ["python-jose[cryptography]==3.5.0", "ecdsa==0.19.2", "rsa==4.9.1", "pyasn1==0.6.4", "cryptography==49.0.0", "cffi==2.1.0"],
+    "selected_package": "PyJWT==2.15.1",
+    "crypto_extra_installed": false,
+    "pypi_requires_python": ">=3.9",
+    "pypi_yanked": false,
+    "osv_vulnerabilities": 0,
+    "pip_audit_runtime_vulnerabilities": 0,
+    "pip_audit_dev_clean_local_vulnerabilities": 0,
+    "clean_venvs_verified": {
+      "runtime_packages": 47,
+      "dev_packages": 80,
+      "research_packages": 61,
+      "python_jose_present": false,
+      "ecdsa_present": false,
+      "pip_check": "No broken requirements found."
+    }
+  },
+  "security_exceptions": [
+    {
+      "exception_id": "EXP-FIN06B-01",
+      "package": "python-jose==3.5.0",
+      "advisory": "PYSEC-2026-4298 (CVE-2026-85394, GHSA-3qf3-8w2g-rqmx)",
+      "status": "CLOSED_BY_DEPENDENCY_REMOVAL",
+      "approved_as_exception": false
+    },
+    {
+      "exception_id": "EXP-FIN06B-02",
+      "package": "ecdsa==0.19.2",
+      "advisory": "PYSEC-2026-1325 (CVE-2024-23342, GHSA-wj6h-64fc-37mp)",
+      "status": "CLOSED_BY_DEPENDENCY_REMOVAL",
+      "approved_as_exception": false
+    }
+  ],
+  "local_verification": {
+    "tec_run_id": "tec-20261208-083859-bb69d3c",
+    "targeted_auth_jwt_passed": 58,
+    "targeted_auth_jwt_skipped": 1,
+    "backend_passed": 669,
+    "backend_skipped": 16,
+    "backend_failed": 0,
+    "backend_warnings": 2,
+    "backend_all_statements_pct": 78.74,
+    "backend_all_statements": "7620/9677",
+    "backend_all_branches_pct": 68.14,
+    "backend_all_branches": "1856/2724",
+    "backend_runtime_statements_pct": 87.84,
+    "backend_runtime_statements": "5929/6750",
+    "backend_runtime_branches_pct": 74.59,
+    "frontend_test_files": 34,
+    "frontend_passed": 467,
+    "frontend_failed": 0,
+    "frontend_lines_pct": 70.06,
+    "frontend_statements_pct": 67.21,
+    "frontend_branches_pct": 54.09,
+    "frontend_functions_pct": 62.92,
+    "vite_build_ms": 327,
+    "eslint_errors": 0,
+    "tsc_errors": 0,
+    "npm_audit_vulnerabilities": 0,
+    "tec_self_tests_passed": 51,
+    "total_offline_unique_passed": 1187,
+    "ruff_critical": 0,
+    "ruff_configured_total": 869,
+    "bandit_high": 0,
+    "bandit_medium_fp": 3,
+    "bandit_low": 34,
+    "jscpd_lines_pct": 1.41,
+    "gitleaks_git_raw": 2,
+    "gitleaks_git_non_fp": 0,
+    "gitleaks_dir_hits": 0,
+    "migrations_unchanged": "9/9"
+  },
+  "remote_ci": {
+    "run_id": 48022331843,
+    "url": "https://github.com/DungNgo13/movie-recommendation-system/actions/runs/48022331843",
+    "tested_sha": "1adb825f42822a86373255b074ab204f06f5f4d3",
+    "conclusion": "success",
+    "jobs": {
+      "Backend Linux (3.12)": {"id": 147326252728, "conclusion": "success", "passed": 669, "skipped": 16, "coverage_pct": 79, "artifact_bytes": 37862},
+      "Backend Linux (3.14)": {"id": 147326252690, "conclusion": "success", "passed": 669, "skipped": 16, "coverage_pct": 79, "artifact_bytes": 36804},
+      "PostgreSQL Integration (PG 16)": {"id": 147326252626, "conclusion": "success", "tests": 21, "failures": 0, "errors": 0, "skipped": 0, "artifact_bytes": 3420},
+      "Frontend Verification (Node 24)": {"id": 147326252610, "conclusion": "success", "passed": 467, "lines_pct": 70.06, "branches_pct": 54.13, "build_ms": 381, "artifact_bytes": 19500},
+      "TEC Safe Verification & Self-Tests": {"id": 147326252149, "conclusion": "success", "tec_self_tests_passed": 51, "artifact_bytes": 59012},
+      "Quality & Security Gates (FIN-06B)": {"id": 147326252601, "conclusion": "success", "ruff_findings": 869, "bandit_high": 0, "bandit_medium_fp": 3, "npm_audit_vulns": 0, "gitleaks_non_fp": 0, "gitleaks_dir_hits": 0, "pip_audit_vulns": 0, "artifact_bytes": 70615}
+    }
+  },
+  "pull_request_4": {
+    "url": "https://github.com/DungNgo13/movie-recommendation-system/pull/4",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "auto_merge": false
+  },
+  "closed_r2_authorization": {
+    "id": "AUTH-FIN04D2-R2-LIVE-20261205",
+    "status": "CLOSED",
+    "used": 18,
+    "limit": 25,
+    "new_requests_in_fin06br2": 0
+  }
+}

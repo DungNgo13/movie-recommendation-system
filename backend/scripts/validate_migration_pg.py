@@ -35,9 +35,11 @@ if BACKEND_DIR not in sys.path:
 
 PREVIOUS_REVISION = "e5f3a1b2c7d8"      # last revision before R2 work
 R2_REVISION = "f7c3d9a1b2e4"            # movies columns + upload_sessions
-TARGET_REVISION = "a1e5c7b9d3f2"        # cleanup tracking
-ENRICHMENT_REVISION = "b8a4e2c1d905"    # Phase 8A metadata enrichment staging
-HEAD_REVISION = "c9f1d4e8a723"          # FIN-04B auth security controls (current head)
+TARGET_REVISION = "a1e5c7b9d3f2"              # cleanup tracking
+ENRICHMENT_REVISION = "b8a4e2c1d905"          # Phase 8A metadata enrichment staging
+FIN04B_SECURITY_REVISION = "c9f1d4e8a723"     # FIN-04B auth security controls
+SUBTITLES_AGE_RATING_REVISION = "d7e2a4b9c106"  # FIN-04G WebVTT subtitles + age rating
+HEAD_REVISION = "e4b8c3f1a907"                # FIN-04G-R2A single default subtitle invariant
 NEW_COLUMNS = ("source_storage", "source_object_key")
 
 
@@ -72,8 +74,16 @@ def check_revision_chain(config) -> list:
     if heads != [HEAD_REVISION]:
         raise AssertionError(f"expected single head {HEAD_REVISION}, got {heads}")
     chain = [rev.revision for rev in script.walk_revisions("base", "heads")]
-    if chain[:5] != [HEAD_REVISION, ENRICHMENT_REVISION, TARGET_REVISION, R2_REVISION, PREVIOUS_REVISION]:
-        raise AssertionError(f"unexpected revision order near head: {chain[:5]}")
+    if chain[:7] != [
+        HEAD_REVISION,
+        SUBTITLES_AGE_RATING_REVISION,
+        FIN04B_SECURITY_REVISION,
+        ENRICHMENT_REVISION,
+        TARGET_REVISION,
+        R2_REVISION,
+        PREVIOUS_REVISION,
+    ]:
+        raise AssertionError(f"unexpected revision order near head: {chain[:7]}")
     return chain
 
 
@@ -131,6 +141,15 @@ def _verify_upgraded(engine, movie_id, user_id, checker: Checker, step: str) -> 
     pwd_cols = {c["name"] for c in insp.get_columns("password_change_requests")}
     checker.check(f"{step}: table password_change_requests exists",
                   {"id", "user_id", "token_hash", "consumed_at"}.issubset(pwd_cols))
+    sub_cols = {c["name"] for c in insp.get_columns("movie_subtitles")}
+    checker.check(f"{step}: table movie_subtitles exists",
+                  {"id", "movie_id", "language_code", "label", "storage_key", "is_default"}.issubset(sub_cols))
+    movie_cols = {c["name"] for c in insp.get_columns("movies")}
+    checker.check(f"{step}: movies age_rating/content_warning columns exist",
+                  {"age_rating", "content_warning"}.issubset(movie_cols))
+    sub_indexes = {i["name"] for i in insp.get_indexes("movie_subtitles") if i.get("unique")}
+    checker.check(f"{step}: partial unique index uq_movie_subtitles_one_default",
+                  "uq_movie_subtitles_one_default" in sub_indexes)
 
 
 def _verify_downgraded(engine, movie_id, user_id, checker: Checker) -> None:
@@ -147,6 +166,9 @@ def _verify_downgraded(engine, movie_id, user_id, checker: Checker) -> None:
                              {"id": user_id}).scalar()
     checker.check(f"downgrade: alembic version is {PREVIOUS_REVISION}", version == PREVIOUS_REVISION)
     checker.check("downgrade: upload_sessions dropped", "upload_sessions" not in insp.get_table_names())
+    checker.check("downgrade: movie_subtitles dropped", "movie_subtitles" not in insp.get_table_names())
+    checker.check("downgrade: movies age_rating/content_warning dropped",
+                  not ({"age_rating", "content_warning"} & cols))
     checker.check("downgrade: password_change_requests dropped",
                   "password_change_requests" not in insp.get_table_names())
     checker.check("downgrade: movie source columns dropped", not (set(NEW_COLUMNS) & cols))

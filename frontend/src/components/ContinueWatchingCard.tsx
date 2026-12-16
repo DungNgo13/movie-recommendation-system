@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import HeartIcon from './HeartIcon';
+import { AgeRatingBadge } from './AgeRatingBadge';
+import type { AgeRating } from '../models/types';
 import { formatPlaybackTime } from '../services/continueWatchingService';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedTitle } from '../utils/localizedMovie';
@@ -12,6 +14,7 @@ interface ContinueWatchingCardProps {
     title: string;
     title_vi?: string | null;
     poster_url: string | null;
+    age_rating?: AgeRating | null;
   };
   progressPercent: number;
   playbackPositionSeconds: number;
@@ -78,6 +81,7 @@ const ContinueWatchingCard: React.FC<ContinueWatchingCardProps> = ({
           <span className="continue-watching-card__play" aria-hidden="true">
             <PlayIcon className="continue-watching-card__play-icon" />
           </span>
+          <AgeRatingBadge ageRating={movie.age_rating} className="movie-card__age-badge" />
           {/* Favorite heart */}
           <button
             type="button"

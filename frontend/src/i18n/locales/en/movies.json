@@ -26,7 +26,23 @@
     "cast": "Cast",
     "genres": "Genres",
     "keywords": "Tags",
-    "posterAlt": "{{title}} poster"
+    "posterAlt": "{{title}} poster",
+    "releaseYear": "Release Year",
+    "ageClassification": "Classification",
+    "continueFrom": "Continue from {{time}}?",
+    "resume": "Resume",
+    "startOver": "Start over",
+    "yourRating": "Your Rating",
+    "loginToRate": "Login to rate this movie",
+    "notFound": "Movie not found.",
+    "fetchError": "Failed to fetch movie details.",
+    "processingLabel": "Processing:",
+    "processingDesc": "High-Definition video is currently being generated. Check back shortly!",
+    "errorLabel": "Error:",
+    "processingFailed": "Video stream conversion failed. Please contact an administrator.",
+    "directorAria": "Show movies directed by {{director}}",
+    "castAria": "Show movies featuring {{actor}}",
+    "keywordAria": "Show movies tagged {{keyword}}"
   },
   "continueWatching": {
     "title": "Continue Watching",
@@ -50,7 +66,12 @@
     "featuringCast": "Movies featuring {{cast}}",
     "taggedKeyword": "Movies tagged #{{keyword}}",
     "backToRecommendations": "Back to personalized recommendations",
-    "noOtherMovies": "No other movies found."
+    "noOtherMovies": "No other movies found.",
+    "removeFilter": "Remove filter",
+    "loadError": "Unable to load movies for {{value}}.",
+    "directorMatch": "Director: {{value}}",
+    "castMatch": "Cast match: {{value}}",
+    "keywordMatch": "Keyword match: #{{value}}"
   },
   "home": {
     "moviesByGenre": "Movies by Genre",
@@ -75,23 +96,63 @@
     "backdropAlt": "{{title}} featured backdrop"
   },
   "sourceAttribution": {
-    "title": "Source and License",
+    "title": "Source and license",
     "source": "Source",
     "license": "License",
     "attribution": "Attribution",
     "publicDomain": "Public Domain",
-    "tmdbDisclaimer": "This product uses the TMDB API but is not endorsed or certified by TMDB."
+    "tmdbDisclaimer": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "assetSource": "{{assetType}} — Source"
   },
   "starRating": {
     "rate": "Rate {{star}} out of 5",
     "outOf": "{{star}} out of 5"
   },
   "plyr": {
+    "play": "Play",
+    "pause": "Pause",
+    "rewind": "Rewind {seektime}s",
+    "fastForward": "Forward {seektime}s",
+    "seek": "Seek",
+    "seekLabel": "{currentTime} of {duration}",
+    "currentTime": "Current time",
+    "duration": "Duration",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "settings": "Settings",
+    "menuBack": "Go back to previous menu",
     "quality": "Quality",
-    "speed": "Speed",
+    "speed": "Playback speed",
     "normal": "Normal",
     "auto": "Auto",
+    "captions": "Subtitles",
+    "disabled": "Off",
+    "enabled": "On",
+    "enterFullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
     "playbackError": "Unable to play this video stream. Please try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "enableCaptions": "Enable subtitles",
+    "disableCaptions": "Disable subtitles"
+  },
+  "ageRating": {
+    "badgeGeneral": "General",
+    "badgePg16": "16+",
+    "badgePg18": "18+",
+    "badgeUnclassified": "Unclassified",
+    "ariaGeneral": "General audiences",
+    "ariaPg16": "Rated 16+ — Content intended for viewers aged 16 and above",
+    "ariaPg18": "Rated 18+ — Content intended for viewers aged 18 and above",
+    "ariaUnclassified": "Unclassified movie",
+    "warningTitlePg16": "Age Advisory — 16+",
+    "warningTitlePg18": "Age Advisory — 18+",
+    "warningBodyPg16": "Content intended for viewers aged 16 and above.",
+    "warningBodyPg18": "Content intended for viewers aged 18 and above.",
+    "customWarningLabel": "Content note:",
+    "selfDeclarationNote": "Advisory notice only — continuing confirms self-declared viewer eligibility and does not verify legal age.",
+    "confirmPg16": "I am 16 or older — Continue",
+    "confirmPg18": "I am 18 or older — Continue",
+    "goBack": "Go back"
   }
 }
