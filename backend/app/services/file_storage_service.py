@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import logging
 from datetime import datetime
@@ -31,9 +32,12 @@ def _get_extension(content_type: str, original_filename: str) -> str:
     # 1. Map extension safely from verified content_type
     if content_type in CONTENT_TYPE_EXT_MAP:
         return CONTENT_TYPE_EXT_MAP[content_type]
-    # 2. Fallback: parse from original filename
+    # 2. Fallback: parse and sanitize from original filename to prevent path traversal
     if original_filename and "." in original_filename:
-        return original_filename.split(".")[-1].lower()
+        raw_ext = original_filename.rsplit(".", 1)[-1].lower()
+        safe_ext = re.sub(r"[^a-z0-9]", "", raw_ext)[:10]
+        if safe_ext:
+            return safe_ext
     return "bin"
 
 
@@ -97,6 +101,17 @@ def store_file(file: UploadFile, movie_id: str, asset_category: str, asset_type:
                        "(mp4, mkv, avi, mov, webm).",
             )
         _validate_file_size(file, MAX_VIDEO_BYTES, "Video")
+
+        # Reject 0-byte video files (keep _validate_file_size permissive for direct unit checks)
+        cur_pos = file.file.tell()
+        file.file.seek(0, os.SEEK_END)
+        actual_size = file.file.tell()
+        file.file.seek(cur_pos)
+        if actual_size == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Video file cannot be empty.",
+            )
 
     # ── Shared disk-write logic ─────────────────────────────────────────────
     ext = _get_extension(file.content_type, file.filename)

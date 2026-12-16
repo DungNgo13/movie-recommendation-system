@@ -38,6 +38,11 @@
 
   --ring:                 oklch(0.58 0.12 260);
 
+  /* Semantic link tokens (WCAG AA >= 4.5:1 on --card / --background) */
+  --link:                 #1d4ed8;
+  --link-hover:           #1e40af;
+  --link-visited:         #4338ca;
+
   /* Semantic status colors */
   --success:              oklch(0.55 0.14 145);
   --success-bg:           oklch(0.94 0.04 145);
@@ -154,6 +159,11 @@
 
   --ring:                 oklch(0.60 0.14 260);
 
+  /* Semantic link tokens (WCAG AA >= 4.5:1 on --card / --background) */
+  --link:                 #93c5fd;
+  --link-hover:           #bfdbfe;
+  --link-visited:         #c4b5fd;
+
   /* Semantic status */
   --success:              oklch(0.62 0.16 145);
   --success-bg:           oklch(0.22 0.04 145);
@@ -241,6 +251,7 @@ body,
 .admin-table,
 .confirm-dialog,
 .resume-prompt,
+.source-attribution,
 input,
 textarea,
 select,
@@ -260,6 +271,7 @@ button {
   .admin-table,
   .confirm-dialog,
   .resume-prompt,
+  .source-attribution,
   input,
   textarea,
   select,

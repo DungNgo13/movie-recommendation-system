@@ -26,7 +26,7 @@ Every prepared movie document records:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import hashlib
 import re
 from typing import Any, Literal, Mapping

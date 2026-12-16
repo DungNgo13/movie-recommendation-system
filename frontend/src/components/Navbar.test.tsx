@@ -69,9 +69,9 @@ describe('Navbar — Structure', () => {
     expect(nav.classList.contains('navbar')).toBe(true);
   });
 
-  it('renders brand link with text "Laetus"', () => {
+  it('renders brand link with text "MovSug"', () => {
     renderNavbar();
-    const brand = screen.getByText('Laetus');
+    const brand = screen.getByText('MovSug');
     expect(brand).toBeInTheDocument();
     expect(brand.classList.contains('navbar-brand')).toBe(true);
     expect(brand.closest('a')).toHaveAttribute('href', '/');

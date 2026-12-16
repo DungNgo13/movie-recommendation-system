@@ -256,14 +256,18 @@ def _build_multi_quality_cmd(
     return cmd, quality_labels
 
 
-def _build_single_quality_cmd(src: str, output_dir: str, audio: bool) -> tuple[list, str]:
+def _build_single_quality_cmd(
+    src: str, output_dir: str, audio: bool, source_height: int = 480
+) -> tuple[list, str]:
+    target_h = min(480, source_height) if source_height > 0 else 480
+    target_h = max(2, target_h - (target_h % 2))
     seg = f"{output_dir}/segment_%03d.ts"
     playlist = f"{output_dir}/playlist.m3u8"
 
     cmd = [
         FFMPEG_CMD, "-y",
         "-i", src,
-        "-vf", "scale=-2:480",
+        "-vf", f"scale=-2:{target_h}",
         "-c:v", "libx264", "-b:v", "1200k",
     ]
 
@@ -307,6 +311,40 @@ def _sanitize_error_message(msg: str) -> str:
     return clean.strip()
 
 
+def _verify_media_playlist_file(playlist_path: str, base_dir: str) -> bool:
+    """Verify a concrete media playlist has #EXTM3U, #EXT-X-ENDLIST, and non-empty .ts segments."""
+    if not os.path.isfile(playlist_path) or os.path.getsize(playlist_path) == 0:
+        return False
+    try:
+        with open(playlist_path, "r", encoding="utf-8", errors="ignore") as f:
+            lines = [line.strip() for line in f if line.strip()]
+    except OSError:
+        return False
+
+    if not lines or not lines[0].startswith("#EXTM3U"):
+        return False
+    if "#EXT-X-ENDLIST" not in lines:
+        return False
+
+    base_real = os.path.realpath(base_dir)
+    pl_dir = os.path.dirname(os.path.abspath(playlist_path))
+    seg_refs = [
+        line.split("?", 1)[0]
+        for line in lines
+        if not line.startswith("#") and line.split("?", 1)[0].endswith(".ts")
+    ]
+    if not seg_refs:
+        return False
+
+    for ref in seg_refs:
+        seg_real = os.path.realpath(os.path.join(pl_dir, ref))
+        if not (seg_real == base_real or seg_real.startswith(base_real + os.sep)):
+            return False
+        if not os.path.isfile(seg_real) or os.path.getsize(seg_real) == 0:
+            return False
+    return True
+
+
 def _verify_hls_output(master_or_playlist: str, output_dir: str) -> bool:
     """
     Verify that HLS conversion produced valid outputs.
@@ -321,15 +359,50 @@ def _verify_hls_output(master_or_playlist: str, output_dir: str) -> bool:
             return False
         try:
             with open(master_or_playlist, "r", encoding="utf-8", errors="ignore") as f:
-                if not f.readline().startswith("#EXTM3U"):
-                    return False
+                content = f.read()
         except Exception:
+            return False
+
+        lines = [line.strip() for line in content.splitlines() if line.strip()]
+        if not lines or not lines[0].startswith("#EXTM3U"):
             return False
 
         if os.path.isdir(output_dir):
             segments = [f for f in os.listdir(output_dir) if f.endswith(".ts")]
             if not segments:
                 return False
+            for seg_name in segments:
+                seg_path = os.path.join(output_dir, seg_name)
+                if os.path.getsize(seg_path) == 0:
+                    return False
+
+            # Single-quality media playlist check
+            if any(line.startswith("#EXTINF:") for line in lines):
+                return _verify_media_playlist_file(master_or_playlist, output_dir)
+
+            # Multi-quality master playlist: validate all on-disk variant playlists
+            variant_refs = [
+                line.split("?", 1)[0]
+                for line in lines
+                if not line.startswith("#") and line.split("?", 1)[0].endswith(".m3u8")
+            ]
+            disk_variants = [
+                os.path.join(output_dir, f)
+                for f in os.listdir(output_dir)
+                if f.endswith("_playlist.m3u8")
+            ]
+            if variant_refs and disk_variants:
+                pl_dir = os.path.dirname(os.path.abspath(master_or_playlist))
+                base_real = os.path.realpath(output_dir)
+                for vref in variant_refs:
+                    vpath = os.path.realpath(os.path.join(pl_dir, vref))
+                    if not (vpath == base_real or vpath.startswith(base_real + os.sep)):
+                        return False
+                    if not _verify_media_playlist_file(vpath, output_dir):
+                        return False
+            for dv in disk_variants:
+                if not _verify_media_playlist_file(dv, output_dir):
+                    return False
 
     return True
 
@@ -482,11 +555,15 @@ def process_hls_conversion(movie_id: UUID):
                 shutil.rmtree(output_dir, ignore_errors=True)
             os.makedirs(output_dir, exist_ok=True)
 
-            db_movie.processing_step = "Converting to HLS (480p)"
+            fallback_height = min(480, source_height) if source_height > 0 else 480
+            fallback_height = max(2, fallback_height - (fallback_height % 2))
+            db_movie.processing_step = f"Converting to HLS ({fallback_height}p)"
             db_movie.processing_progress = 0
             db.commit()
 
-            fallback_cmd, fallback_playlist = _build_single_quality_cmd(src_fwd, out_dir_fwd, audio)
+            fallback_cmd, fallback_playlist = _build_single_quality_cmd(
+                src_fwd, out_dir_fwd, audio, source_height=source_height
+            )
             rc2, stderr_lines2 = _spawn_ffmpeg(fallback_cmd, db, db_movie, total_duration, movie_id=movie_id)
 
             db.refresh(db_movie)
@@ -498,10 +575,10 @@ def process_hls_conversion(movie_id: UUID):
             fallback_pl_path = os.path.join(output_dir, "playlist.m3u8")
             if rc2 == 0 and _verify_hls_output(fallback_pl_path, output_dir):
                 db_movie.processing_status = "ready"
-                db_movie.processing_step = "Ready (480p)"
+                db_movie.processing_step = f"Ready ({fallback_height}p)"
                 db_movie.processing_progress = 100
                 db_movie.hls_playlist_path = fallback_pl_path.replace("\\", "/")
-                db_movie.available_qualities = "480p"
+                db_movie.available_qualities = f"{fallback_height}p"
                 db_movie.processing_error = None
                 db.commit()
 

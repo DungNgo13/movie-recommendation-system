@@ -81,6 +81,7 @@ def create_movie(
     return new_movie
 
 @router.put("/{movie_id}", response_model=movie_schema.MovieDetailSchema)
+@router.patch("/{movie_id}", response_model=movie_schema.MovieDetailSchema)
 def update_movie(
     movie_id: UUID,
     movie: movie_schema.MovieUpdateSchema,
@@ -193,7 +194,7 @@ def upload_video(
     )
     return db_movie
 
-from ..services.hls_service import process_hls_conversion, cancel_encode_task, queue_encode_task, queue_size
+from ..services.hls_service import cancel_encode_task, queue_encode_task
 
 @router.post("/{movie_id}/process-hls", status_code=202)
 def process_video_hls(

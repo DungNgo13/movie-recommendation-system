@@ -1,3 +1,21 @@
+export type AgeRating = 'GENERAL' | 'PG16' | 'PG18';
+
+export interface SubtitleTrack {
+  id: string;
+  language_code: string;
+  label: string;
+  url: string;
+  is_default: boolean;
+}
+
+export interface AdminSubtitleTrack extends SubtitleTrack {
+  movie_id: string;
+  file_size: number;
+  content_sha256: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Movie {
   id: string;
   title: string;
@@ -40,6 +58,10 @@ export interface Movie {
   original_title?: string | null;
   original_language?: string | null;
   metadata_version?: number;
+
+  // Content classification & warning (FIN-04G)
+  age_rating?: AgeRating | null;
+  content_warning?: string | null;
 }
 
 export interface MovieListItem {
@@ -50,6 +72,7 @@ export interface MovieListItem {
     backdrop_url?: string | null;
     release_year: number | null;
     genres?: string[] | null;
+    age_rating?: AgeRating | null;
 }
 
 export interface PaginatedMovies {

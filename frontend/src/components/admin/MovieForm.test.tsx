@@ -4,6 +4,16 @@ import MovieForm from './MovieForm';
 import type { Movie } from '../../models';
 import type { MovieSourceStatus } from '../../services/movieSourceService';
 
+const getAdminSubtitlesMock = vi.fn();
+vi.mock('../../services/subtitleService', () => ({
+  SubtitleApiError: class extends Error {},
+  getAdminSubtitles: (...args: unknown[]) => getAdminSubtitlesMock(...args),
+  uploadAdminSubtitle: vi.fn(),
+  updateAdminSubtitle: vi.fn(),
+  replaceAdminSubtitleFile: vi.fn(),
+  deleteAdminSubtitle: vi.fn(),
+}));
+
 const uploadMovieVideoMock = vi.fn();
 const processMovieVideoMock = vi.fn();
 vi.mock('../../services/movieService', () => ({
@@ -84,6 +94,7 @@ beforeEach(() => {
   lastStubProps = null;
   serverSource = sourceStatus();
   getMovieSourceStatusMock.mockReset().mockImplementation(async () => serverSource);
+  getAdminSubtitlesMock.mockReset().mockResolvedValue([]);
 });
 
 describe('MovieForm video section', () => {
@@ -191,6 +202,25 @@ describe('MovieForm source storage persistence', () => {
     expect(startEncodingButton()).toBeInTheDocument();
   });
 
+  it('DEF-R2-ENCODE-BTN-01: shows Start Encoding after R2 upload when movie video_status is still no_video', async () => {
+    serverSource = sourceStatus({ source_storage: 'r2', source_available: true, hls_processing_supported: true, processing_status: 'no_video' });
+    renderForm(makeMovie({ video_status: 'no_video' }));
+
+    await waitFor(() => expect(storage()).toBe('r2'));
+    expect(screen.getByText('admin:sourceStatus.available')).toBeInTheDocument();
+    expect(startEncodingButton()).toBeInTheDocument();
+    expect(startEncodingButton()).not.toBeDisabled();
+  });
+
+  it('keeps Start Encoding hidden for R2 movie with video_status no_video when source_available is false', async () => {
+    serverSource = sourceStatus({ source_storage: 'r2', source_available: false, hls_processing_supported: true, processing_status: 'no_video' });
+    renderForm(makeMovie({ video_status: 'no_video' }));
+
+    await waitFor(() => expect(storage()).toBe('r2'));
+    expect(screen.getByText('admin:sourceStatus.unavailable')).toBeInTheDocument();
+    expect(startEncodingButton()).not.toBeInTheDocument();
+  });
+
   it('keeps encode available for local sources', async () => {
     renderForm();
     await waitFor(() => expect(storage()).toBe('local'));
@@ -221,5 +251,39 @@ describe('MovieForm source storage persistence', () => {
     await waitFor(() => expect(storage()).toBe('r2'));
     expect(screen.getByText('admin:sourceStatus.hlsUnsupported', { selector: '.admin-form-error' })).toBeInTheDocument();
     expect(startEncodingButton()).not.toBeInTheDocument();
+  });
+});
+
+describe('MovieForm FIN-04G age classification & subtitle management integration', () => {
+  it('shows save-first subtitle instruction when creating a new movie and submits age_rating/content_warning', async () => {
+    const onSubmit = vi.fn();
+    render(<MovieForm movie={null} onSubmit={onSubmit} onCancel={vi.fn()} />);
+
+    expect(screen.getByTestId('subtitle-create-first')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Title \(English\)/i), { target: { value: 'Rated Film' } });
+    fireEvent.change(screen.getByLabelText(/Age Classification/i), { target: { value: 'PG18' } });
+    fireEvent.change(screen.getByLabelText(/Content Warning/i), { target: { value: 'Intense drama' } });
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Create Movie' }).closest('form')!);
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      title: 'Rated Film',
+      age_rating: 'PG18',
+      content_warning: 'Intense drama',
+    });
+  });
+
+  it('hydrates existing age_rating & content_warning and renders SubtitleManager for existing movie', async () => {
+    const existing = makeMovie({
+      age_rating: 'PG16',
+      content_warning: 'Mild peril',
+    });
+    renderForm(existing);
+
+    await waitFor(() => expect(getAdminSubtitlesMock).toHaveBeenCalledWith('movie-1', expect.any(AbortSignal)));
+    expect((screen.getByLabelText(/Age Classification/i) as HTMLSelectElement).value).toBe('PG16');
+    expect((screen.getByLabelText(/Content Warning/i) as HTMLTextAreaElement).value).toBe('Mild peril');
   });
 });

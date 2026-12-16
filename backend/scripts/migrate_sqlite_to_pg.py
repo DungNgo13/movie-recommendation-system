@@ -31,10 +31,9 @@ import json
 import os
 import sys
 import uuid
-from datetime import datetime
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, MetaData, inspect, text
+from sqlalchemy import MetaData, create_engine, text
 
 # ── Load .env ────────────────────────────────────────────────────────────────
 load_dotenv()

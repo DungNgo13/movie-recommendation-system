@@ -176,8 +176,11 @@ class TestMainDotenvPath:
         assert (backend_dir / "app" / "main.py").is_file()
 
     def test_env_file_exists(self):
-        """The .env file referenced by main.py should actually exist."""
+        """main._ENV_FILE should resolve inside backend/ alongside tracked .env.example."""
         from app import main
         env_file = getattr(main, "_ENV_FILE", None)
         assert env_file is not None
-        assert env_file.is_file(), f"Expected .env at {env_file}"
+        assert env_file.parent.is_dir(), f"Expected backend directory at {env_file.parent}"
+        assert (env_file.parent / ".env.example").is_file(), (
+            f"Expected tracked .env.example next to {env_file}"
+        )

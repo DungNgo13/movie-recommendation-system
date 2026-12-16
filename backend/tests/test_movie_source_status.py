@@ -81,7 +81,11 @@ def movie(db):
 
 
 @pytest.fixture
-def r2():
+def r2(monkeypatch):
+    monkeypatch.setenv("R2_ENDPOINT", "https://source-status-test.r2.cloudflarestorage.com")
+    monkeypatch.setenv("R2_ACCESS_KEY_ID", "FAKEACCESSKEYID")
+    monkeypatch.setenv("R2_SECRET_ACCESS_KEY", "FAKE-SECRET")
+    monkeypatch.setenv("R2_BUCKET_NAME", BUCKET)
     service = R2StorageService(R2Settings(
         endpoint_url="https://source-status-test.r2.cloudflarestorage.com",
         bucket_name=BUCKET,

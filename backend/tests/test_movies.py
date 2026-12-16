@@ -35,11 +35,13 @@ def db_session():
     """
     Base.metadata.create_all(bind=engine)
     db = TestingSessionLocal()
+    previous_overrides = dict(app.dependency_overrides)
     app.dependency_overrides[get_db] = lambda: db
     try:
         yield db
     finally:
-        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous_overrides)
         db.close()
         Base.metadata.drop_all(bind=engine)
 

@@ -188,6 +188,13 @@ def login(
     client_ip = extract_client_ip(request)
     enforce_rate_limit("login_ip", client_ip)
 
+    # F-03: non-active (suspect/disabled) accounts get the same response whether or not
+    # the password is correct; the password is not evaluated at all for them.
+    candidate = auth_service.get_user_by_email(db, user_data.email)
+    if candidate is not None and candidate.status != "active":
+        auth_service.record_login_failure(db, user_data.email)
+        enforce_active_account(candidate)
+
     user = auth_service.authenticate_user(db, user_data.email, user_data.password)
     if user is None:
         auth_service.record_login_failure(db, user_data.email)
@@ -197,13 +204,32 @@ def login(
             code=AUTH_INVALID_CREDENTIALS,
         )
 
+    verified_password_hash = user.password_hash
+    verified_token_version = int(getattr(user, "token_version", 0) or 0)
+
     # A valid password must NEVER silently unlock a suspect/locked account.
     enforce_active_account(user)
 
-    auth_service.record_login_success(db, user, client_ip)
+    committed = auth_service.record_login_success(
+        db,
+        user,
+        client_ip,
+        expected_password_hash=verified_password_hash,
+        expected_token_version=verified_token_version,
+    )
+    if not committed:
+        db.expire_all()
+        fresh_user = auth_service.get_user_by_id(db, str(user.id))
+        if fresh_user is not None:
+            enforce_active_account(fresh_user)
+        raise CodedHTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication state changed concurrently. Please sign in again.",
+            code=AUTH_INVALID_CREDENTIALS,
+        )
 
     token = create_access_token(
-        data={"sub": str(user.id), "ver": int(getattr(user, "token_version", 0) or 0)}
+        data={"sub": str(user.id), "ver": verified_token_version}
     )
 
     if user_data.guest_history:
@@ -307,12 +333,23 @@ def change_password_request(
             detail="Current password is incorrect.",
         )
 
-    token = auth_service.create_password_change_request(
-        db=db,
-        user=current_user,
-        new_password=payload.new_password,
-        expire_minutes=15,
-    )
+    try:
+        token = auth_service.create_password_change_request(
+            db=db,
+            user=current_user,
+            new_password=payload.new_password,
+            expire_minutes=15,
+        )
+    except ValueError:
+        db.expire_all()
+        fresh_user = auth_service.get_user_by_id(db, str(current_user.id))
+        if fresh_user is not None:
+            enforce_active_account(fresh_user)
+        raise CodedHTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is not active.",
+            code=AUTH_ACCOUNT_INACTIVE,
+        )
     send_password_change_email(current_user.email, token)
 
     return {"message": "Confirmation email sent. Please check your inbox."}

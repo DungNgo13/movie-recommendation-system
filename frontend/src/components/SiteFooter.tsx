@@ -11,7 +11,7 @@ const SiteFooter: React.FC = () => {
     >
       <div className="site-footer__inner">
         <p className="site-footer__copyright">
-          © {new Date().getFullYear()} Laetus
+          © {new Date().getFullYear()} MovSug
         </p>
 
         <p className="site-footer__disclaimer">

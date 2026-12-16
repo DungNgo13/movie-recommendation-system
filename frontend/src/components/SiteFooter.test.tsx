@@ -13,10 +13,10 @@ describe('SiteFooter', () => {
     expect(footer.tagName).toBe('FOOTER');
   });
 
-  it('renders the current year and Laetus', () => {
+  it('renders the current year and MovSug', () => {
     render(<MemoryRouter><SiteFooter /></MemoryRouter>);
     const year = new Date().getFullYear().toString();
-    expect(screen.getByText(new RegExp(`© ${year} Laetus`))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`© ${year} MovSug`))).toBeInTheDocument();
   });
 
   it('renders the English disclaimer text by default (mock returns default value)', () => {
@@ -109,6 +109,6 @@ describe('SiteFooter — layout integration', () => {
     );
 
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} Laetus`))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} MovSug`))).toBeInTheDocument();
   });
 });

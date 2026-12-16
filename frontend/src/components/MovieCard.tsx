@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import HeartIcon from './HeartIcon';
+import { AgeRatingBadge } from './AgeRatingBadge';
 import type { MovieListItem } from '../models';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedTitle } from '../utils/localizedMovie';
 import type { AppLanguage } from '../i18n/languageStorage';
 
 interface MovieCardProps {
-  movie: Pick<MovieListItem, 'id' | 'title' | 'title_vi' | 'poster_url' | 'backdrop_url'>;
+  movie: Pick<MovieListItem, 'id' | 'title' | 'title_vi' | 'poster_url' | 'backdrop_url' | 'age_rating'>;
   isFavorite: boolean;
   onToggleFavorite: (id: string) => void | Promise<void>;
   favoriteLoading?: boolean;
@@ -73,6 +74,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie, isFavorite, onToggleFavori
               }}
             />
           )}
+          <AgeRatingBadge ageRating={movie.age_rating} className="movie-card__age-badge" />
           {/* Favorite Heart Button — inside poster area so it stays positioned correctly */}
           <button
             type="button"

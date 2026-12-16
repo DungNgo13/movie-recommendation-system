@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Text, Date, Integer, Boolean
+from sqlalchemy import Column, String, Text, Date, Integer, Boolean, CheckConstraint
 from sqlalchemy.dialects.postgresql import UUID, JSON
 from ..database import Base
 
@@ -55,4 +55,15 @@ class Movie(Base):
     original_title = Column(String(255), nullable=True)
     original_language = Column(String(16), nullable=True)
     metadata_version = Column(Integer, default=1, nullable=False, server_default="1")
+
+    # ── Content classification & warning (FIN-04G) ───────────────────────────
+    age_rating = Column(String(16), nullable=True)
+    content_warning = Column(String(500), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "age_rating IS NULL OR age_rating IN ('GENERAL', 'PG16', 'PG18')",
+            name="ck_movies_age_rating",
+        ),
+    )
 

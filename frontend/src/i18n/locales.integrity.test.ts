@@ -219,4 +219,57 @@ describe('i18n locale integrity (P0-03)', () => {
       }
     }
   });
+
+  it('uses MovSug branding in common.json EN/VI with zero Laetus product references (UI-T01..UI-T03)', () => {
+    const enCommon = JSON.parse(enCommonRaw) as {
+      app?: { brand?: string; title?: string };
+      footer?: { disclaimer?: string };
+    };
+    const viCommon = JSON.parse(viCommonRaw) as {
+      app?: { brand?: string; title?: string };
+      footer?: { disclaimer?: string };
+    };
+
+    expect(enCommon.app?.brand).toBe('MovSug');
+    expect(viCommon.app?.brand).toBe('MovSug');
+    expect(enCommon.app?.title).toBe('MovSug — Movie Recommendation System');
+    expect(viCommon.app?.title).toBe('MovSug — Hệ thống gợi ý phim');
+    expect(enCommon.footer?.disclaimer).toContain('MovSug');
+    expect(viCommon.footer?.disclaimer).toContain('MovSug');
+    expect(enCommonRaw).not.toMatch(/laetus/i);
+    expect(viCommonRaw).not.toMatch(/laetus/i);
+  });
+
+  it('exposes all FIN-04F playback and source-card localization keys in EN and VI (UI-T10, UI-T11)', () => {
+    const enMovies = JSON.parse(enMoviesRaw) as Record<string, Record<string, string>>;
+    const viMovies = JSON.parse(viMoviesRaw) as Record<string, Record<string, string>>;
+
+    expect(viMovies.detail.continueFrom).toBe('Tiếp tục từ {{time}}?');
+    expect(viMovies.detail.resume).toBe('Tiếp tục');
+    expect(viMovies.detail.startOver).toBe('Xem từ đầu');
+    expect(viMovies.detail.releaseYear).toBe('Năm phát hành');
+    expect(viMovies.detail.yourRating).toBe('Đánh giá của bạn');
+    expect(viMovies.detail.loginToRate).toBe('Đăng nhập để đánh giá phim');
+
+    expect(viMovies.plyr.captions).toBe('Phụ đề');
+    expect(viMovies.plyr.disabled).toBe('Tắt');
+    expect(viMovies.plyr.auto).toBe('Tự động');
+    expect(viMovies.plyr.quality).toBe('Chất lượng');
+    expect(viMovies.plyr.speed).toBe('Tốc độ phát');
+    expect(viMovies.plyr.enterFullscreen).toBe('Toàn màn hình');
+
+    expect(enMovies.plyr.captions).toBe('Subtitles');
+    expect(enMovies.plyr.disabled).toBe('Off');
+    expect(enMovies.plyr.auto).toBe('Auto');
+    expect(enMovies.plyr.quality).toBe('Quality');
+    expect(enMovies.plyr.speed).toBe('Playback speed');
+    expect(enMovies.plyr.enterFullscreen).toBe('Fullscreen');
+
+    expect(viMovies.sourceAttribution.title).toBe('Nguồn và giấy phép');
+    expect(viMovies.sourceAttribution.source).toBe('Nguồn');
+    expect(viMovies.sourceAttribution.license).toBe('Giấy phép');
+    expect(enMovies.sourceAttribution.title).toBe('Source and license');
+    expect(enMovies.sourceAttribution.source).toBe('Source');
+    expect(enMovies.sourceAttribution.license).toBe('License');
+  });
 });

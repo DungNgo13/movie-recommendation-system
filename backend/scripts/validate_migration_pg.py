@@ -35,9 +35,11 @@ if BACKEND_DIR not in sys.path:
 
 PREVIOUS_REVISION = "e5f3a1b2c7d8"      # last revision before R2 work
 R2_REVISION = "f7c3d9a1b2e4"            # movies columns + upload_sessions
-TARGET_REVISION = "a1e5c7b9d3f2"        # cleanup tracking
-ENRICHMENT_REVISION = "b8a4e2c1d905"    # Phase 8A metadata enrichment staging
-HEAD_REVISION = "c9f1d4e8a723"          # FIN-04B auth security controls (current head)
+TARGET_REVISION = "a1e5c7b9d3f2"              # cleanup tracking
+ENRICHMENT_REVISION = "b8a4e2c1d905"          # Phase 8A metadata enrichment staging
+FIN04B_SECURITY_REVISION = "c9f1d4e8a723"     # FIN-04B auth security controls
+SUBTITLES_AGE_RATING_REVISION = "d7e2a4b9c106"  # FIN-04G WebVTT subtitles + age rating
+HEAD_REVISION = "e4b8c3f1a907"                # FIN-04G-R2A single default subtitle invariant
 NEW_COLUMNS = ("source_storage", "source_object_key")
 
 
@@ -72,8 +74,16 @@ def check_revision_chain(config) -> list:
     if heads != [HEAD_REVISION]:
         raise AssertionError(f"expected single head {HEAD_REVISION}, got {heads}")
     chain = [rev.revision for rev in script.walk_revisions("base", "heads")]
-    if chain[:5] != [HEAD_REVISION, ENRICHMENT_REVISION, TARGET_REVISION, R2_REVISION, PREVIOUS_REVISION]:
-        raise AssertionError(f"unexpected revision order near head: {chain[:5]}")
+    if chain[:7] != [
+        HEAD_REVISION,
+        SUBTITLES_AGE_RATING_REVISION,
+        FIN04B_SECURITY_REVISION,
+        ENRICHMENT_REVISION,
+        TARGET_REVISION,
+        R2_REVISION,
+        PREVIOUS_REVISION,
+    ]:
+        raise AssertionError(f"unexpected revision order near head: {chain[:7]}")
     return chain
 
 
@@ -87,18 +97,30 @@ class Checker:
             self.failures += 1
 
 
-def _verify_upgraded(engine, movie_id, checker: Checker, step: str) -> None:
+def _verify_upgraded(engine, movie_id, user_id, checker: Checker, step: str) -> None:
     from sqlalchemy import inspect, text
+    from scripts.init_db import verify_schema_parity
 
     insp = inspect(engine)
     with engine.connect() as conn:
         version = conn.execute(text("select version_num from alembic_version")).scalar()
-        row = conn.execute(text("select title, source_storage, source_object_key "
-                                "from movies where id = :id"), {"id": movie_id}).one()
-    checker.check(f"{step}: alembic version is {TARGET_REVISION}", version == TARGET_REVISION)
+        row = conn.execute(
+            text("select title, source_storage, source_object_key from movies where id = :id"),
+            {"id": movie_id},
+        ).one()
+        user_row = conn.execute(
+            text("select email, token_version from users where id = :id"),
+            {"id": user_id},
+        ).one()
+    checker.check(f"{step}: alembic version is {HEAD_REVISION}", version == HEAD_REVISION)
     checker.check(f"{step}: seeded movie preserved", row.title == "Migration Seed")
     checker.check(f"{step}: source_storage defaults to 'local'", row.source_storage == "local")
     checker.check(f"{step}: source_object_key is NULL", row.source_object_key is None)
+    checker.check(f"{step}: seeded user preserved with token_version=0",
+                  user_row.email == "migration-seed@example.com" and user_row.token_version == 0)
+
+    drift = verify_schema_parity(engine)
+    checker.check(f"{step}: full ORM schema parity at head {HEAD_REVISION}", drift == [])
 
     fks = {fk["referred_table"]: fk.get("options", {}).get("ondelete")
            for fk in insp.get_foreign_keys("upload_sessions")}
@@ -116,27 +138,50 @@ def _verify_upgraded(engine, movie_id, checker: Checker, step: str) -> None:
     cols = {c["name"] for c in insp.get_columns("upload_sessions")}
     checker.check(f"{step}: column upload_sessions.object_deleted_at",
                   "object_deleted_at" in cols)
+    pwd_cols = {c["name"] for c in insp.get_columns("password_change_requests")}
+    checker.check(f"{step}: table password_change_requests exists",
+                  {"id", "user_id", "token_hash", "consumed_at"}.issubset(pwd_cols))
+    sub_cols = {c["name"] for c in insp.get_columns("movie_subtitles")}
+    checker.check(f"{step}: table movie_subtitles exists",
+                  {"id", "movie_id", "language_code", "label", "storage_key", "is_default"}.issubset(sub_cols))
+    movie_cols = {c["name"] for c in insp.get_columns("movies")}
+    checker.check(f"{step}: movies age_rating/content_warning columns exist",
+                  {"age_rating", "content_warning"}.issubset(movie_cols))
+    sub_indexes = {i["name"] for i in insp.get_indexes("movie_subtitles") if i.get("unique")}
+    checker.check(f"{step}: partial unique index uq_movie_subtitles_one_default",
+                  "uq_movie_subtitles_one_default" in sub_indexes)
 
 
-def _verify_downgraded(engine, movie_id, checker: Checker) -> None:
+def _verify_downgraded(engine, movie_id, user_id, checker: Checker) -> None:
     from sqlalchemy import inspect, text
 
     insp = inspect(engine)
     cols = {c["name"] for c in insp.get_columns("movies")}
+    user_cols = {c["name"] for c in insp.get_columns("users")}
     with engine.connect() as conn:
         version = conn.execute(text("select version_num from alembic_version")).scalar()
         title = conn.execute(text("select title from movies where id = :id"),
                              {"id": movie_id}).scalar()
+        email = conn.execute(text("select email from users where id = :id"),
+                             {"id": user_id}).scalar()
     checker.check(f"downgrade: alembic version is {PREVIOUS_REVISION}", version == PREVIOUS_REVISION)
     checker.check("downgrade: upload_sessions dropped", "upload_sessions" not in insp.get_table_names())
+    checker.check("downgrade: movie_subtitles dropped", "movie_subtitles" not in insp.get_table_names())
+    checker.check("downgrade: movies age_rating/content_warning dropped",
+                  not ({"age_rating", "content_warning"} & cols))
+    checker.check("downgrade: password_change_requests dropped",
+                  "password_change_requests" not in insp.get_table_names())
     checker.check("downgrade: movie source columns dropped", not (set(NEW_COLUMNS) & cols))
+    checker.check("downgrade: users.token_version dropped", "token_version" not in user_cols)
     checker.check("downgrade: seeded movie preserved", title == "Migration Seed")
+    checker.check("downgrade: seeded user preserved", email == "migration-seed@example.com")
 
 
 def run(url: str) -> int:
     from alembic import command
     from alembic.config import Config
     from sqlalchemy import create_engine, inspect, text
+    from scripts.init_db import build_pre_1780_metadata
 
     os.environ["DATABASE_URL"] = url  # alembic/env.py reads DATABASE_URL
     config = Config(os.path.join(BACKEND_DIR, "alembic.ini"))
@@ -150,26 +195,37 @@ def run(url: str) -> int:
     if inspect(engine).get_table_names():
         raise GuardError("Refusing: target database is not empty.")
 
-    from app.database import Base
-    from app.models import (admin_audit_log, movie, movie_asset, rating,  # noqa: F401
-                            upload_session, user, user_favorite, watch_history)
-
-    pre_tables = [t for name, t in Base.metadata.tables.items() if name != "upload_sessions"]
-    Base.metadata.create_all(bind=engine, tables=pre_tables)
-    movie_id = uuid.uuid4()
+    # Bootstrap authentic pre-1780 schema and upgrade to PREVIOUS_REVISION (e5f3a1b2c7d8),
+    # then test upgrade -> downgrade -> upgrade across the remaining chain to HEAD_REVISION.
+    pre_md = build_pre_1780_metadata("postgresql")
     with engine.begin() as conn:
-        for column in NEW_COLUMNS:
-            conn.execute(text(f"ALTER TABLE movies DROP COLUMN {column}"))
-        conn.execute(text("insert into movies (id, title, is_public_domain, media_rights_status) "
-                          "values (:id, 'Migration Seed', false, 'unknown')"), {"id": movie_id})
-    command.stamp(config, PREVIOUS_REVISION)
+        pre_md.create_all(bind=conn)
+    command.upgrade(config, PREVIOUS_REVISION)
+
+    movie_id = uuid.uuid4()
+    user_id = uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "insert into movies (id, title, is_public_domain, media_rights_status) "
+                "values (:id, 'Migration Seed', false, 'unknown')"
+            ),
+            {"id": movie_id},
+        )
+        conn.execute(
+            text(
+                "insert into users (id, email, password_hash, role, status, failed_login_attempts) "
+                "values (:id, 'migration-seed@example.com', 'hash', 'user', 'active', 0)"
+            ),
+            {"id": user_id},
+        )
 
     command.upgrade(config, "head")
-    _verify_upgraded(engine, movie_id, checker, "upgrade#1")
+    _verify_upgraded(engine, movie_id, user_id, checker, "upgrade#1")
     command.downgrade(config, PREVIOUS_REVISION)
-    _verify_downgraded(engine, movie_id, checker)
+    _verify_downgraded(engine, movie_id, user_id, checker)
     command.upgrade(config, "head")
-    _verify_upgraded(engine, movie_id, checker, "upgrade#2")
+    _verify_upgraded(engine, movie_id, user_id, checker, "upgrade#2")
     engine.dispose()
 
     print(f"RESULT: {'PASS' if checker.failures == 0 else 'FAIL'} "

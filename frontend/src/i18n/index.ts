@@ -47,8 +47,11 @@ i18n.use(initReactI18next).init({
   },
 });
 
+document.title = i18n.t("common:app.title");
+
 i18n.on("languageChanged", (lng) => {
   document.documentElement.lang = lng;
+  document.title = i18n.t("common:app.title");
 });
 
 export default i18n;

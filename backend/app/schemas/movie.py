@@ -1,10 +1,14 @@
-from pydantic import BaseModel, Field, ConfigDict, computed_field, field_validator, model_validator
+from pydantic import BaseModel, Field, ConfigDict, computed_field, field_validator
 from typing import Any, Dict, List, Optional, Union
 from uuid import UUID
 from datetime import date
 
 # Allowed values for Movie.media_rights_status
 ALLOWED_MEDIA_RIGHTS = {"safe_to_use", "attribution_required", "non_commercial_only", "unknown", "blocked"}
+
+# Allowed explicit Movie.age_rating values (NULL / UNRATED means unclassified)
+ALLOWED_AGE_RATINGS = {"GENERAL", "PG16", "PG18"}
+_MAX_CONTENT_WARNING_LEN = 500
 
 # ── Vietnamese field validation helpers ──────────────────────────────────────
 
@@ -60,6 +64,38 @@ def _validate_keyword_labels_vi(v: Any) -> Dict[str, str] | None:
         result[k] = val
 
     return result if result else None
+
+
+def _validate_age_rating(v: Any) -> str | None:
+    """Normalize and validate Movie.age_rating (NULL / UNRATED -> None)."""
+    if v is None:
+        return None
+    if not isinstance(v, str):
+        raise ValueError("age_rating must be a string or null")
+    norm = v.strip().upper()
+    if not norm or norm == "UNRATED":
+        return None
+    if norm not in ALLOWED_AGE_RATINGS:
+        raise ValueError(
+            f"age_rating must be one of: UNRATED, {', '.join(sorted(ALLOWED_AGE_RATINGS))}"
+        )
+    return norm
+
+
+def _validate_content_warning(v: Any) -> str | None:
+    """Validate plain-text content warning (max 500 chars, no control chars)."""
+    if v is None:
+        return None
+    if not isinstance(v, str):
+        raise ValueError("content_warning must be a string or null")
+    if "\x00" in v:
+        raise ValueError("content_warning contains invalid NUL byte")
+    trimmed = v.strip()
+    if not trimmed:
+        return None
+    if len(trimmed) > _MAX_CONTENT_WARNING_LEN:
+        raise ValueError(f"content_warning must be at most {_MAX_CONTENT_WARNING_LEN} characters")
+    return trimmed
 
 
 def normalize_url(path: Optional[str]) -> Optional[str]:
@@ -151,6 +187,7 @@ class MovieListItemSchema(BaseModel):
 
     genres: Optional[List[str]] = []
     available_qualities: Optional[str] = None
+    age_rating: str | None = None
 
     @computed_field
     @property
@@ -238,6 +275,8 @@ class MovieDetailSchema(BaseModel):
     original_title: Optional[str] = None
     original_language: Optional[str] = None
     metadata_version: int = 1
+    age_rating: str | None = None
+    content_warning: str | None = None
 
     # Excluded Physical Native Paths
     poster_path: Optional[str] = Field(None, exclude=True)
@@ -327,6 +366,8 @@ class MovieCreateSchema(BaseModel):
     imdb_id: Optional[str] = None
     original_title: Optional[str] = None
     original_language: Optional[str] = None
+    age_rating: str | None = None
+    content_warning: str | None = None
 
     @field_validator('release_date')
     @classmethod
@@ -367,6 +408,16 @@ class MovieCreateSchema(BaseModel):
     def clean_keyword_labels_vi(cls, v: Any) -> Dict[str, str] | None:
         return _validate_keyword_labels_vi(v)
 
+    @field_validator('age_rating')
+    @classmethod
+    def clean_age_rating(cls, v: Any) -> str | None:
+        return _validate_age_rating(v)
+
+    @field_validator('content_warning')
+    @classmethod
+    def clean_content_warning(cls, v: Any) -> str | None:
+        return _validate_content_warning(v)
+
 # Schema for updating an existing movie (All fields optional)
 class MovieUpdateSchema(BaseModel):
     title: Optional[str] = None
@@ -397,6 +448,8 @@ class MovieUpdateSchema(BaseModel):
     imdb_id: Optional[str] = None
     original_title: Optional[str] = None
     original_language: Optional[str] = None
+    age_rating: str | None = None
+    content_warning: str | None = None
 
     @field_validator('release_date')
     @classmethod
@@ -421,6 +474,16 @@ class MovieUpdateSchema(BaseModel):
                 f"media_rights_status must be one of: {', '.join(sorted(ALLOWED_MEDIA_RIGHTS))}"
             )
         return v
+
+    @field_validator('age_rating')
+    @classmethod
+    def clean_age_rating(cls, v: Any) -> str | None:
+        return _validate_age_rating(v)
+
+    @field_validator('content_warning')
+    @classmethod
+    def clean_content_warning(cls, v: Any) -> str | None:
+        return _validate_content_warning(v)
 
 # Schema for the paginated movie list response
 class MovieListResponseSchema(BaseModel):

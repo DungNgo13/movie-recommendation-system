@@ -1,9 +1,11 @@
-from datetime import datetime, timedelta, timezone
 import hashlib
 import os
+from datetime import datetime, timedelta, timezone
+
 import bcrypt
-from jose import jwt, JWTError
+import jwt
 from dotenv import load_dotenv
+from jwt import PyJWTError
 
 load_dotenv()
 
@@ -55,10 +57,28 @@ def create_access_token(data: dict) -> str:
 
 def decode_jwt_raw(token: str) -> dict | None:
     """Decode and verify JWT signature/expiration without enforcing a specific purpose."""
-    try:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except JWTError:
+    if not isinstance(token, str) or not token:
         return None
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={
+                "verify_signature": True,
+                "verify_exp": True,
+                "verify_nbf": True,
+                "verify_iat": True,
+                "require": ["exp", "iat"],
+            },
+        )
+    except PyJWTError:
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if isinstance(payload.get("exp"), bool) or isinstance(payload.get("iat"), bool):
+        return None
+    return payload
 
 
 def decode_access_token(token: str) -> dict | None:
