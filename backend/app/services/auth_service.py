@@ -224,14 +224,15 @@ def create_password_reset_token(db: Session, email: str) -> str | None:
     """
     Generate a secure reset token for the given email.
     Permitted for both active and suspect accounts so verified email owners can recover.
-    Returns the token string, or None if the email doesn't exist.
+    Stores only the SHA-256 hex digest in the database and returns the raw token
+    for email delivery, or None if the email doesn't exist.
     """
     user = get_user_by_email(db, email)
     if user is None:
         return None
 
     token = secrets.token_hex(32)  # 64-char hex string
-    user.password_reset_token = token
+    user.password_reset_token = hash_token_value(token)
     user.password_reset_expires = _utc_now_naive() + timedelta(
         minutes=PASSWORD_RESET_TOKEN_EXPIRE_MINUTES,
     )
@@ -242,15 +243,21 @@ def create_password_reset_token(db: Session, email: str) -> str | None:
 def reset_password(db: Session, token: str, new_password: str) -> bool:
     """
     Validate the reset token and atomically change the user's password.
-    Clears the token after use regardless of outcome, restores suspect accounts
-    to active, bumps token_version to invalidate old sessions, and logs an audit entry.
+    Hashes the presented token with SHA-256 before lookup/comparison (legacy
+    plaintext tokens are rejected safely), clears the token after use regardless
+    of outcome, restores suspect accounts to active, bumps token_version to
+    invalidate old sessions, and logs an audit entry.
     """
-    user = db.query(User).filter(User.password_reset_token == token).first()
+    if not isinstance(token, str) or not token:
+        return False
+
+    token_digest = hash_token_value(token)
+    user = db.query(User).filter(User.password_reset_token == token_digest).first()
     if user is None:
         return False
 
     locked_user = _lock_user_row(db, user.id)
-    if locked_user is None or locked_user.password_reset_token != token:
+    if locked_user is None or locked_user.password_reset_token != token_digest:
         db.rollback()
         return False
 
@@ -261,7 +268,7 @@ def reset_password(db: Session, token: str, new_password: str) -> bool:
     if expired:
         db.execute(
             sa_update(User)
-            .where(User.id == locked_user.id, User.password_reset_token == token)
+            .where(User.id == locked_user.id, User.password_reset_token == token_digest)
             .values(password_reset_token=None, password_reset_expires=None)
         )
         db.commit()
@@ -272,7 +279,7 @@ def reset_password(db: Session, token: str, new_password: str) -> bool:
 
     upd_res = db.execute(
         sa_update(User)
-        .where(User.id == user.id, User.password_reset_token == token)
+        .where(User.id == user.id, User.password_reset_token == token_digest)
         .values(
             password_hash=new_hash,
             last_password_change=now,

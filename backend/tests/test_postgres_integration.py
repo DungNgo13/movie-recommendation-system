@@ -1483,3 +1483,51 @@ def test_postgres_subtitles_conc07_08_d7e2_to_e4b8_upgrade_and_precondition():
             assert cnt == 2
     finally:
         eng.dispose()
+
+
+def test_postgres_reset_token_digest_concurrent_single_use():
+    pg_url = resolve_test_postgres_url()
+    reset_postgres_public_schema(pg_url)
+    bootstrap_database(pg_url)
+
+    eng = create_engine(pg_url, pool_size=8, max_overflow=4)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=eng)
+
+    sess = SessionLocal()
+    try:
+        user = _create_pg_user(sess, email="pg-reset-digest@example.com", password="OldPassword1!")
+        uid = str(user.id)
+        raw_token = auth_service.create_password_reset_token(sess, user.email)
+        assert raw_token is not None
+        sess.refresh(user)
+        assert user.password_reset_token == security.hash_token_value(raw_token)
+        assert user.password_reset_token != raw_token
+    finally:
+        sess.close()
+
+    barrier = threading.Barrier(2)
+
+    def _reset_worker() -> bool:
+        s = SessionLocal()
+        try:
+            barrier.wait(timeout=15)
+            return auth_service.reset_password(s, raw_token, "PgConcurrentReset1!")
+        finally:
+            s.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _: _reset_worker(), range(2)))
+
+    assert outcomes.count(True) == 1
+    assert outcomes.count(False) == 1
+
+    verify_sess = SessionLocal()
+    try:
+        updated = auth_service.get_user_by_id(verify_sess, uid)
+        assert updated is not None
+        assert updated.token_version == 1
+        assert updated.password_reset_token is None
+        assert security.verify_password("PgConcurrentReset1!", updated.password_hash)
+    finally:
+        verify_sess.close()
+        eng.dispose()
