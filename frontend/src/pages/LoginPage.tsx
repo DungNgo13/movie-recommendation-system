@@ -18,7 +18,10 @@ const LoginPage: React.FC = () => {
   const { refreshUser } = useAuth();
   const { t } = useTranslation(['auth', 'common']);
   
-  const successMessage = location.state?.message;
+  const navState = location.state as { message?: string; messageKey?: string } | null;
+  const successMessage = navState?.messageKey
+    ? t(navState.messageKey, navState.message ?? 'Registration successful. Please log in.')
+    : navState?.message;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,11 +29,11 @@ const LoginPage: React.FC = () => {
     setAccountLocked(false);
 
     if (!email.trim()) {
-      setError('Email is required.');
+      setError(t("auth:validation.emailRequired", "Email is required."));
       return;
     }
     if (!password) {
-      setError('Password is required.');
+      setError(t("auth:validation.passwordRequired", "Password is required."));
       return;
     }
 
@@ -71,7 +74,7 @@ const LoginPage: React.FC = () => {
       navigate('/');
     } catch (err) {
       setAccountLocked(err instanceof AuthApiError && err.code === 'auth_account_suspect');
-      setError(getAuthErrorMessage(err, t, 'Login failed'));
+      setError(getAuthErrorMessage(err, t, t("auth:login.loginFailed", "Login failed")));
     } finally {
       setSubmitting(false);
     }
@@ -118,18 +121,24 @@ const LoginPage: React.FC = () => {
           />
         </div>
 
-        <button type="submit" className="btn btn--primary" disabled={submitting}>
+        <button type="submit" className="btn btn--primary auth-submit" disabled={submitting}>
           {submitting ? t("common:loading", "Loading...") : t("auth:login.submit", "Sign In")}
         </button>
 
-        <p className="auth-switch">
-          {t("auth:login.registerPrompt", "Don't have an account?")}{' '}
-          <Link to="/register">{t("auth:login.registerLink", "Sign up")}</Link>
-        </p>
-        
         <p className="auth-forgot-password">
-          <Link to="/forgot-password">{t("auth:login.forgotPassword", "Forgot password?")}</Link>
+          <Link to="/forgot-password" className="auth-forgot-password__link">
+            {t("auth:login.forgotPassword", "Forgot password?")}
+          </Link>
         </p>
+
+        <div className="auth-switch">
+          <span className="auth-switch__prompt">
+            {t("auth:login.registerPrompt", "Don't have an account?")}
+          </span>
+          <Link to="/register" className="btn btn--outline auth-register-cta">
+            {t("auth:login.registerLink", "Sign up")}
+          </Link>
+        </div>
       </form>
     </div>
   );

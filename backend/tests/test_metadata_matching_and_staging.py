@@ -552,3 +552,139 @@ def test_no_match_staging_releases_lock(db_session: Session):
     assert job.candidates_found == 0
     assert job.active_lock is None
 
+
+def test_sprite_fright_query_generation_strips_year_and_dash_variants():
+    """Year suffixes and '- YYYY' separators must not pollute TMDB title queries (UAT-06)."""
+    for raw_title in (
+        "Sprite Fright (2021)",
+        "Sprite Fright [2021]",
+        "Sprite Fright - 2021",
+        "Sprite Fright (2021) - Sprite Fright (2021)",
+    ):
+        movie = Movie(title=raw_title, release_date=date(2021, 10, 29))
+        identity = parse_movsug_movie_identity(movie)
+        assert identity.primary_title == "Sprite Fright"
+        assert identity.release_year == 2021
+        assert identity.search_queries == ["Sprite Fright"]
+
+
+def test_sprite_fright_title_mismatch_2021_does_not_outrank_exact_title_and_preserves_conflicts():
+    """Unrelated 2021 movies must not outrank an exact-title candidate even with a year gap (UAT-06)."""
+    movie = Movie(title="Sprite Fright (2021)", release_date=date(2021, 10, 29))
+    candidates = [
+        {"id": 9001, "title": "Death to 2021", "release_date": "2021-12-27"},
+        {"id": 9002, "title": "HINAKURI 2021", "release_date": "2021-12-24"},
+        {"id": 9003, "title": "WWE SummerSlam 2021", "release_date": "2021-08-21"},
+        {"id": 9004, "title": "Sprite Fright", "release_date": "2024-01-01"},
+        {"id": 9005, "title": "IkoNoi Fes 2021", "release_date": "2021-10-09"},
+    ]
+    ranked = evaluate_and_rank_candidates(movie, candidates)
+    assert ranked[0].title == "Sprite Fright"
+    assert ranked[0].release_year == 2024
+    assert ranked[0].match_score > ranked[1].match_score
+    # Never force a match or hide the 3-year discrepancy
+    assert ranked[0].match_status == "conflict"
+    assert ranked[0].is_verified_id_match is False
+    assert any("Release year conflict (3 years apart)" in c for c in ranked[0].conflicts)
+
+
+def test_fetch_candidate_pool_surfaces_exact_year_match_over_noisy_page1_results(db_session: Session):
+    """Year-filtered fallback and pre-ranking surface Sprite Fright (2021) without auto-applying (UAT-06)."""
+    movie = Movie(
+        id=uuid.uuid4(),
+        title="Sprite Fright (2021)",
+        release_date=date(2021, 10, 29),
+    )
+    db_session.add(movie)
+    db_session.commit()
+
+    seen_queries: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/3/search/movie":
+            q = request.url.params.get("query", "")
+            y = request.url.params.get("year")
+            seen_queries.append((q, y))
+            if y == "2021":
+                return httpx.Response(
+                    200,
+                    json={
+                        "page": 1,
+                        "total_results": 1,
+                        "total_pages": 1,
+                        "results": [
+                            {"id": 891125, "title": "Sprite Fright", "release_date": "2021-10-29"}
+                        ],
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "page": 1,
+                    "total_results": 6,
+                    "total_pages": 1,
+                    "results": [
+                        {"id": 9001, "title": "Death to 2021", "release_date": "2021-12-27"},
+                        {"id": 9002, "title": "HINAKURI 2021", "release_date": "2021-12-24"},
+                        {"id": 9003, "title": "WWE SummerSlam 2021", "release_date": "2021-08-21"},
+                        {"id": 9004, "title": "Sprite Fright", "release_date": "2024-01-01"},
+                        {"id": 9005, "title": "IkoNoi Fes 2021", "release_date": "2021-10-09"},
+                        {"id": 9006, "title": "Another 2021 Show", "release_date": "2021-05-01"},
+                    ],
+                },
+            )
+        if request.url.path.startswith("/3/movie/"):
+            cid = int(request.url.path.split("/")[-1])
+            lang = request.url.params.get("language")
+            if lang == "vi-VN":
+                return httpx.Response(200, json={"id": cid, "title": "Sprite Fright", "overview": ""})
+            details = {
+                891125: ("Sprite Fright", "2021-10-29", "Matthew Luhn"),
+                9004: ("Sprite Fright", "2024-01-01", "Other Director"),
+                9001: ("Death to 2021", "2021-12-27", "Dir A"),
+                9002: ("HINAKURI 2021", "2021-12-24", "Dir B"),
+                9003: ("WWE SummerSlam 2021", "2021-08-21", "Dir C"),
+            }
+            title, rd, director = details.get(cid, (f"Movie {cid}", "2021-01-01", None))
+            return httpx.Response(
+                200,
+                json={
+                    "id": cid,
+                    "title": title,
+                    "original_title": title,
+                    "original_language": "en",
+                    "overview": "Blender Studio open movie.",
+                    "release_date": rd,
+                    "credits": {
+                        "crew": [{"job": "Director", "name": director}] if director else []
+                    },
+                },
+            )
+        return httpx.Response(404, json={})
+
+    job = start_enrichment_job(
+        db=db_session,
+        movie_id=movie.id,
+        admin_email="admin@movsug.test",
+        tmdb_client=_mock_tmdb_client(handler),
+    )
+
+    assert all("(2021)" not in q for q, _ in seen_queries)
+    assert ("Sprite Fright", None) in seen_queries
+    assert ("Sprite Fright", "2021") in seen_queries
+    assert job.status == "awaiting_review"
+    assert job.application_status == "not_applied"
+
+    cands = (
+        db_session.query(MetadataCandidate)
+        .filter(MetadataCandidate.job_id == job.id)
+        .order_by(MetadataCandidate.match_score.desc())
+        .all()
+    )
+    assert cands[0].provider_movie_id == "891125"
+    assert cands[0].match_score >= 85.0
+    assert cands[0].match_status == "review_required"
+    assert cands[1].provider_movie_id == "9004"
+    assert cands[1].match_status in ("conflict", "ambiguous")
+    assert any("Release year conflict (3 years apart)" in c for c in cands[1].conflicts)
+

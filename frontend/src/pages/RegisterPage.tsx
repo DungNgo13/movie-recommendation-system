@@ -21,15 +21,15 @@ const RegisterPage: React.FC = () => {
     setError(null);
 
     if (!email.trim()) {
-      setError('Email is required.');
+      setError(t("auth:validation.emailRequired", "Email is required."));
       return;
     }
     if (!password || !isPasswordValid(password, email)) {
-      setError('Password does not meet the complexity requirements.');
+      setError(t("auth:validation.passwordComplexity", "Password does not meet the complexity requirements."));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t("auth:validation.passwordsMismatch", "Passwords do not match."));
       return;
     }
 
@@ -37,9 +37,14 @@ const RegisterPage: React.FC = () => {
       setSubmitting(true);
       await registerUser({ email: email.trim(), password });
       removeToken(); // Explicitly remove any tokens
-      navigate('/login', { state: { message: 'Registration successful. Please log in.' } });
+      navigate('/login', {
+        state: {
+          messageKey: 'auth:register.registrationSuccess',
+          message: t('auth:register.registrationSuccess', 'Registration successful. Please log in.'),
+        },
+      });
     } catch (err) {
-      setError(getAuthErrorMessage(err, t, 'Registration failed'));
+      setError(getAuthErrorMessage(err, t, t("auth:register.registrationFailed", "Registration failed")));
     } finally {
       setSubmitting(false);
     }
@@ -70,7 +75,7 @@ const RegisterPage: React.FC = () => {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Min 8 chars, uppercase, number, special"
+            placeholder={t("auth:register.passwordPlaceholder", "Min 8 chars, uppercase, number, special")}
           />
           <PasswordStrengthIndicator password={password} email={email} />
         </div>
@@ -82,12 +87,14 @@ const RegisterPage: React.FC = () => {
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Repeat password"
+            placeholder={t("auth:register.confirmPasswordPlaceholder", "Repeat password")}
           />
         </div>
 
         <button type="submit" className="btn btn--primary auth-submit" disabled={submitting}>
-          {submitting ? t("common:loading", "Creating account...") : t("auth:register.submit", "Register")}
+          {submitting
+            ? t("auth:register.submitting", "Creating account...")
+            : t("auth:register.submit", "Register")}
         </button>
 
         <p className="auth-link">

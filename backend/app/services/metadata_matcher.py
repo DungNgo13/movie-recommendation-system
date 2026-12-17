@@ -42,7 +42,10 @@ HIGH_CONFIDENCE_THRESHOLD = 85.0
 AMBIGUOUS_THRESHOLD = 55.0
 AMBIGUITY_TIE_WINDOW = 8.0
 
-_YEAR_SUFFIX_RE = re.compile(r"(?:\(\s*(18\d\d|19\d\d|20\d\d)\s*\)|\b(18\d\d|19\d\d|20\d\d)\s*)$")
+_FOUR_DIGIT_YEAR_RE = re.compile(r"18\d\d|19\d\d|20\d\d")
+_YEAR_SUFFIX_RE = re.compile(
+    r"(?:\(\s*(18\d\d|19\d\d|20\d\d)\s*\)|\[\s*(18\d\d|19\d\d|20\d\d)\s*\]|\b(18\d\d|19\d\d|20\d\d)\s*)$"
+)
 _WIKIDATA_RE = re.compile(r"\b(Q\d{2,15})\b")
 _IMDB_RE = re.compile(r"\b(tt\d{5,12})\b")
 
@@ -114,13 +117,13 @@ def fold_diacritics(text: str) -> str:
 
 
 def _strip_trailing_year(segment: str) -> tuple[str, Optional[int]]:
-    """Strip a trailing `YYYY` or `(YYYY)` from a title segment if present."""
+    """Strip a trailing `YYYY`, `(YYYY)`, or `[YYYY]` from a title segment if present."""
     s = segment.strip()
     m = _YEAR_SUFFIX_RE.search(s)
     if not m:
         return s, None
-    year_str = m.group(1) or m.group(2)
-    prefix = s[: m.start()].strip(" -–—:()")
+    year_str = m.group(1) or m.group(2) or m.group(3)
+    prefix = s[: m.start()].strip(" -–—:()[]")
     # Do not strip the year if the movie title IS the year/number (e.g. "1917", "2046", "2037")
     if not prefix:
         return s, None
@@ -199,15 +202,24 @@ def parse_movsug_movie_identity(movie: Any) -> ParsedMovSugIdentity:
         if len(parts) == 2:
             left_clean, left_year = _strip_trailing_year(parts[0])
             right_clean, right_year = _strip_trailing_year(parts[1])
-            primary_part = left_clean
-            secondary_part = right_clean
-            extracted_year = left_year or right_year
-            # If the left side has Vietnamese diacritics and the right side is ASCII
-            # (e.g., "Điều Ước Cuối Cùng Của Tù Nhân 2037 - My Girl 2037 (2022)"),
-            # include both as candidate primary/secondary titles.
-            if fold_diacritics(left_clean) != left_clean and fold_diacritics(right_clean) == right_clean:
+            if left_clean and _FOUR_DIGIT_YEAR_RE.fullmatch(right_clean):
+                primary_part = left_clean
+                secondary_part = None
+                extracted_year = left_year or int(right_clean)
+            elif right_clean and _FOUR_DIGIT_YEAR_RE.fullmatch(left_clean):
                 primary_part = right_clean
-                secondary_part = left_clean
+                secondary_part = None
+                extracted_year = right_year or int(left_clean)
+            else:
+                primary_part = left_clean
+                secondary_part = right_clean
+                extracted_year = left_year or right_year
+                # If the left side has Vietnamese diacritics and the right side is ASCII
+                # (e.g., "Điều Ước Cuối Cùng Của Tù Nhân 2037 - My Girl 2037 (2022)"),
+                # include both as candidate primary/secondary titles.
+                if fold_diacritics(left_clean) != left_clean and fold_diacritics(right_clean) == right_clean:
+                    primary_part = right_clean
+                    secondary_part = left_clean
     else:
         primary_part, extracted_year = _strip_trailing_year(raw_title)
 
@@ -243,19 +255,31 @@ def parse_movsug_movie_identity(movie: Any) -> ParsedMovSugIdentity:
             if tt_match:
                 imdb_id = tt_match.group(1)
 
-    # Build deduplicated search queries in priority order
+    # Build deduplicated search queries without trailing years or concatenated bilingual noise
     queries: list[str] = []
+    seen_norm_queries: set[str] = set()
+    primary_norm_for_dedup = normalize_title_for_match(primary_part)
     for candidate_q in (
         primary_part,
         getattr(movie, "original_title", None),
         secondary_part,
         title_vi,
-        raw_title,
     ):
-        if candidate_q and isinstance(candidate_q, str):
-            q_clean = candidate_q.strip()
-            if q_clean and q_clean not in queries:
-                queries.append(q_clean)
+        if not candidate_q or not isinstance(candidate_q, str):
+            continue
+        stripped_q, _ = _strip_trailing_year(candidate_q)
+        q_clean = stripped_q.strip()
+        if not q_clean:
+            continue
+        if _FOUR_DIGIT_YEAR_RE.fullmatch(q_clean) and primary_norm_for_dedup != q_clean:
+            continue
+        dedup_key = normalize_title_for_match(q_clean) or q_clean.lower()
+        if dedup_key not in seen_norm_queries:
+            seen_norm_queries.add(dedup_key)
+            queries.append(q_clean)
+
+    if not queries and raw_title:
+        queries.append(raw_title)
 
     return ParsedMovSugIdentity(
         raw_title=raw_title,
@@ -539,11 +563,28 @@ def score_candidate(
             f"Low title similarity ({best_similarity:.2f}) between '{identity.primary_title}' and '{cand_title}'."
         )
 
-    # Year contribution
+    # Year contribution (do not let unrelated titles win solely via matching year)
+    has_meaningful_title_match = (
+        exact_primary_title
+        or exact_original_title
+        or exact_alt_title
+        or localized_title_match
+        or best_similarity >= 0.70
+    )
     if year_diff == 0:
-        score += 30.0
+        if has_meaningful_title_match:
+            score += 30.0
+        elif director_agreement is True:
+            score += 15.0
+        else:
+            score += 5.0
     elif year_diff == 1:
-        score += 15.0
+        if has_meaningful_title_match:
+            score += 15.0
+        elif director_agreement is True:
+            score += 8.0
+        else:
+            score += 2.0
     elif year_diff is not None and year_diff > 1:
         # Remake or wrong release decade penalty
         penalty = min(35.0, 15.0 + float(year_diff) * 2.0)
@@ -630,11 +671,18 @@ def evaluate_and_rank_candidates(
         result = score_candidate(identity, cand, matched_via_external_id=ext_source)
         scored.append(result)
 
-    # Sort deterministically: highest score first, then smallest year difference, then TMDB ID
-    def _sort_key(item: CandidateMatchResult) -> tuple[float, int, int]:
+    # Sort deterministically: highest score first, then stronger title match, then smallest year gap
+    def _sort_key(item: CandidateMatchResult) -> tuple[float, int, int, int]:
+        match_type = item.match_evidence.get("title_match_type")
+        if match_type in ("exact_primary", "exact_original", "exact_alternative", "localized_match"):
+            title_rank = 0
+        elif match_type == "fuzzy":
+            title_rank = 1
+        else:
+            title_rank = 2
         yd = item.match_evidence.get("year_difference")
         yd_rank = int(yd) if isinstance(yd, int) else 9999
-        return (-item.match_score, yd_rank, item.tmdb_id)
+        return (-item.match_score, title_rank, yd_rank, item.tmdb_id)
 
     scored.sort(key=_sort_key)
 

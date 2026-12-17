@@ -33,6 +33,13 @@ const DISPLAY_FIELD_ORDER: string[] = [
   'original_language',
 ];
 
+function formatMatchScorePercent(score: number): string {
+  if (!Number.isFinite(score)) {
+    return 'N/A';
+  }
+  return `${Number(score.toFixed(2))}%`;
+}
+
 function formatValueForPreview(value: unknown): string {
   if (value === null || value === undefined || value === '') {
     return '— (empty)';
@@ -350,7 +357,7 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
                             <span
                               className={`metadata-enrichment-panel__match-badge metadata-enrichment-panel__match-badge--${badgeModifier}`}
                             >
-                              {cand.match_status} ({Math.round(cand.match_score * 100)}%)
+                              {cand.match_status} ({formatMatchScorePercent(cand.match_score)})
                             </span>
                           </div>
                         </div>

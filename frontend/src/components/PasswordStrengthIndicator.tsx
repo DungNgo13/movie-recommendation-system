@@ -20,14 +20,14 @@ const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps> = ({
   const totalCount = requirements.length;
   const strengthPercent = totalCount > 0 ? (metCount / totalCount) * 100 : 0;
 
-  let strengthLabel = t("auth:profile.password.strength.weak");
-  let strengthColor = '#e74c3c';
+  let strengthLabel = t("auth:profile.password.strength.weak", "Weak");
+  let strengthLevel: 'weak' | 'medium' | 'strong' = 'weak';
   if (strengthPercent >= 100) {
-    strengthLabel = t("auth:profile.password.strength.strong");
-    strengthColor = '#27ae60';
+    strengthLabel = t("auth:profile.password.strength.strong", "Strong");
+    strengthLevel = 'strong';
   } else if (strengthPercent >= 60) {
-    strengthLabel = t("auth:profile.password.strength.medium");
-    strengthColor = '#f39c12';
+    strengthLabel = t("auth:profile.password.strength.medium", "Medium");
+    strengthLevel = 'medium';
   }
 
   return (
@@ -35,29 +35,34 @@ const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps> = ({
       {/* Strength bar */}
       <div className="password-strength-bar">
         <div
-          className="password-strength-bar__fill"
-          style={{ width: `${strengthPercent}%`, backgroundColor: strengthColor }}
+          className={`password-strength-bar__fill password-strength-bar__fill--${strengthLevel}`}
+          style={{ width: `${strengthPercent}%` }}
         />
       </div>
-      <span className="password-strength-label" style={{ color: strengthColor }}>
+      <span className={`password-strength-label password-strength-label--${strengthLevel}`}>
         {strengthLabel}
       </span>
 
       {/* Requirements checklist */}
       <ul className="password-requirements">
-        {requirements.map((req, i) => (
-          <li
-            key={i}
-            className={`password-req ${req.met ? 'password-req--met' : 'password-req--unmet'}`}
-          >
-            <span className="password-req__icon">
-              {req.met
-                ? t("auth:profile.password.strength.pass")
-                : t("auth:profile.password.strength.fail")}
-            </span>
-            {t(`auth:profile.password.requirements.${req.key}`, req.label)}
-          </li>
-        ))}
+        {requirements.map((req) => {
+          const statusLabel = req.met
+            ? t("auth:profile.password.strength.pass", "Pass")
+            : t("auth:profile.password.strength.fail", "Fail");
+          const reqText = t(`auth:profile.password.requirements.${req.key}`, req.label);
+          return (
+            <li
+              key={req.key}
+              className={`password-req ${req.met ? 'password-req--met' : 'password-req--unmet'}`}
+            >
+              <span className="password-req__icon" aria-hidden="true">
+                {req.met ? '✓' : '✕'}
+              </span>
+              <span className="password-req__sr-status">{statusLabel}: </span>
+              <span className="password-req__text">{reqText}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

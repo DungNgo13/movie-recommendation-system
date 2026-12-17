@@ -65,6 +65,9 @@ describe('LoginPage and RegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/'));
+    expect(screen.getByRole('button', { name: 'Sign In' })).toHaveClass('btn--primary', 'auth-submit');
+    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveClass('btn', 'btn--outline', 'auth-register-cta');
+    expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveClass('auth-forgot-password__link');
     expect(loginUserMock).toHaveBeenCalledWith(expect.objectContaining({
       email: 'user@example.com',
       guest_history: [expect.objectContaining({ movie_id: 'm1', current_time_seconds: 12 })],

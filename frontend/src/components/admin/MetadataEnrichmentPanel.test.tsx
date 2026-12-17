@@ -49,7 +49,7 @@ function makeStagedJob(overrides: Partial<MetadataEnrichmentJob> = {}): Metadata
         release_year: 1994,
         original_language: 'en',
         director: 'Frank Darabont',
-        match_score: 0.96,
+        match_score: 92,
         match_status: 'review_required',
         is_verified_id_match: false,
         match_evidence: {},
@@ -105,7 +105,7 @@ function makeStagedJob(overrides: Partial<MetadataEnrichmentJob> = {}): Metadata
         source_language: 'en-US',
         title: 'Shawshank Documentary',
         release_year: 2014,
-        match_score: 0.52,
+        match_score: 55,
         match_status: 'ambiguous',
         is_verified_id_match: false,
         match_evidence: {},
@@ -320,6 +320,44 @@ describe('MetadataEnrichmentPanel', () => {
     } finally {
       delete document.documentElement.dataset.theme;
     }
+  });
+
+  it('formats 0-100 backend match_score values without multiplying by 100 or clamping (UAT-05)', async () => {
+    const baseJob = makeStagedJob();
+    const scoreCases = [
+      { id: 'c0', provider_movie_id: '100', title: 'Zero Score', match_score: 0, match_status: 'conflict' },
+      { id: 'c092', provider_movie_id: '101', title: 'Sub-One Score', match_score: 0.92, match_status: 'conflict' },
+      { id: 'c1', provider_movie_id: '102', title: 'One Score', match_score: 1, match_status: 'conflict' },
+      { id: 'c433', provider_movie_id: '103', title: 'Fraction Score', match_score: 43.3, match_status: 'conflict' },
+      { id: 'c55', provider_movie_id: '104', title: 'Ambiguous Score', match_score: 55, match_status: 'ambiguous' },
+      { id: 'c92', provider_movie_id: '105', title: 'Exact Match', match_score: 92, match_status: 'review_required' },
+      { id: 'c100', provider_movie_id: '106', title: 'Verified Score', match_score: 100, match_status: 'verified_id' },
+      { id: 'c120', provider_movie_id: '107', title: 'Unclamped Score', match_score: 120, match_status: 'review_required' },
+    ];
+    startMovieEnrichmentMock.mockResolvedValue({
+      ...baseJob,
+      selected_candidate_id: 'c92',
+      candidates_found: scoreCases.length,
+      candidates: scoreCases.map((sc) => ({
+        ...baseJob.candidates[0],
+        ...sc,
+      })),
+    });
+
+    render(<MetadataEnrichmentPanel movieId="movie-1" />);
+    fireEvent.click(screen.getByTestId('start-tmdb-enrichment-btn'));
+    await waitFor(() => expect(screen.getByTestId('enrichment-candidate-105')).toBeInTheDocument());
+
+    expect(screen.getByTestId('enrichment-candidate-100')).toHaveTextContent('conflict (0%)');
+    expect(screen.getByTestId('enrichment-candidate-101')).toHaveTextContent('conflict (0.92%)');
+    expect(screen.getByTestId('enrichment-candidate-102')).toHaveTextContent('conflict (1%)');
+    expect(screen.getByTestId('enrichment-candidate-103')).toHaveTextContent('conflict (43.3%)');
+    expect(screen.getByTestId('enrichment-candidate-104')).toHaveTextContent('ambiguous (55%)');
+    expect(screen.getByTestId('enrichment-candidate-105')).toHaveTextContent('review_required (92%)');
+    expect(screen.getByTestId('enrichment-candidate-106')).toHaveTextContent('verified_id (100%)');
+    expect(screen.getByTestId('enrichment-candidate-107')).toHaveTextContent('review_required (120%)');
+    // Human-in-the-loop gate stays intact: approval still requires explicit click
+    expect(approveEnrichmentJobMock).not.toHaveBeenCalled();
   });
 });
 

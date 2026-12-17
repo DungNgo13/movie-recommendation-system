@@ -39,7 +39,11 @@ from ..models.metadata_enrichment import (
     MetadataReviewEvent,
 )
 from ..models.movie import Movie
-from .metadata_matcher import evaluate_and_rank_candidates, parse_movsug_movie_identity
+from .metadata_matcher import (
+    evaluate_and_rank_candidates,
+    normalize_title_for_match,
+    parse_movsug_movie_identity,
+)
 from .metadata_validator import (
     ENRICHABLE_FIELDS,
     MetadataValidationError,
@@ -108,31 +112,49 @@ def _fetch_candidate_pool_from_tmdb(
 
     # 3. Title search (run when we don't have a verified ID or to surface remakes/alternatives)
     if not candidate_ids:
+        search_hits_by_id: dict[int, dict[str, Any]] = {}
         for query in identity.search_queries[:2]:
+            query_norm = normalize_title_for_match(query)
             # First search without year restriction so remakes (e.g. Nosferatu 1922/1979/2024)
-            # and conflicting-year candidates are always discovered for explainable comparison.
+            # and conflicting-year candidates are discovered for explainable comparison.
             search_res = client.search_movies(query, year=None, language=source_language, page=1)
             for item in search_res.get("results", []):
+                if not isinstance(item, dict):
+                    continue
                 cid = item.get("id")
-                if isinstance(cid, int) and cid > 0 and cid not in candidate_ids:
-                    candidate_ids.append(cid)
-                if len(candidate_ids) >= max_candidates:
-                    break
+                if isinstance(cid, int) and cid > 0 and cid not in search_hits_by_id:
+                    search_hits_by_id[cid] = item
 
-            # If year is known and we still have room, also query with year filter
-            if identity.release_year and len(candidate_ids) < max_candidates:
-                year_res = client.search_movies(
-                    query, year=identity.release_year, language=source_language, page=1
+            # Also query with year filter when release_year is known and either the pool is
+            # small or page 1 did not already surface an exact-title + exact-year candidate.
+            if identity.release_year:
+                expected_year = str(identity.release_year)
+                has_exact_year_hit = any(
+                    (
+                        normalize_title_for_match(hit.get("title")) == query_norm
+                        or normalize_title_for_match(hit.get("original_title")) == query_norm
+                    )
+                    and isinstance(hit.get("release_date"), str)
+                    and hit["release_date"].startswith(expected_year)
+                    for hit in search_hits_by_id.values()
                 )
-                for item in year_res.get("results", []):
-                    cid = item.get("id")
-                    if isinstance(cid, int) and cid > 0 and cid not in candidate_ids:
-                        candidate_ids.append(cid)
-                    if len(candidate_ids) >= max_candidates:
-                        break
+                if len(search_hits_by_id) < max_candidates or not has_exact_year_hit:
+                    year_res = client.search_movies(
+                        query, year=identity.release_year, language=source_language, page=1
+                    )
+                    for item in year_res.get("results", []):
+                        if not isinstance(item, dict):
+                            continue
+                        cid = item.get("id")
+                        if isinstance(cid, int) and cid > 0 and cid not in search_hits_by_id:
+                            search_hits_by_id[cid] = item
 
-            if len(candidate_ids) >= max_candidates:
-                break
+        if search_hits_by_id:
+            pre_ranked = evaluate_and_rank_candidates(
+                movie=movie,
+                candidates=list(search_hits_by_id.values()),
+            )
+            candidate_ids.extend(r.tmdb_id for r in pre_ranked[:max_candidates])
 
     # Fetch full details for top unique candidate IDs
     detailed_candidates: list[dict[str, Any]] = []
