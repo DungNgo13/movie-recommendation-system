@@ -288,5 +288,38 @@ describe('MetadataEnrichmentPanel', () => {
     await waitFor(() => expect(getMovieEnrichmentJobsMock).toHaveBeenCalledWith('movie-1'));
     expect(screen.getByTestId('enrichment-history-list')).toHaveTextContent('admin@movsug.test');
   });
+
+  it('uses theme classes without hardcoded light inline backgrounds across dark and light modes', async () => {
+    document.documentElement.dataset.theme = 'dark';
+    try {
+      startMovieEnrichmentMock.mockResolvedValue(makeStagedJob());
+      getMovieEnrichmentJobsMock.mockResolvedValue([makeStagedJob()]);
+
+      const { container } = render(<MetadataEnrichmentPanel movieId="movie-1" />);
+      const panel = screen.getByTestId('metadata-enrichment-panel');
+      expect(panel).toHaveClass('metadata-enrichment-panel');
+      expect(panel.style.backgroundColor).toBe('');
+
+      fireEvent.click(screen.getByTestId('start-tmdb-enrichment-btn'));
+      await waitFor(() => expect(screen.getByTestId('enrichment-candidate-278')).toBeInTheDocument());
+
+      expect(screen.getByTestId('enrichment-candidate-278')).toHaveClass(
+        'metadata-enrichment-panel__candidate-card',
+        'metadata-enrichment-panel__candidate-card--selected',
+      );
+      expect(container.querySelector('.metadata-enrichment-panel__table')).not.toBeNull();
+      expect(container.querySelector('.metadata-enrichment-panel__reject-input')).not.toBeNull();
+
+      fireEvent.click(screen.getByTestId('load-enrichment-history-btn'));
+      await waitFor(() => expect(screen.getByTestId('enrichment-history-list')).toBeInTheDocument());
+
+      expect(container.innerHTML).not.toContain('var(--surface-raised');
+      expect(container.innerHTML).not.toContain('#f8f9fa');
+      expect(container.innerHTML).not.toContain('#ffffff');
+      expect(container.innerHTML).not.toContain('#eef5ff');
+    } finally {
+      delete document.documentElement.dataset.theme;
+    }
+  });
 });
 

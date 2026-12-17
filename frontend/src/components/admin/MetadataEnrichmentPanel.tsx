@@ -239,33 +239,17 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
     <section
       className="metadata-enrichment-panel"
       data-testid="metadata-enrichment-panel"
-      style={{
-        backgroundColor: 'var(--surface-raised, #f8f9fa)',
-        padding: '1rem',
-        borderRadius: '8px',
-        border: '1px solid var(--border, #dee2e6)',
-        marginBottom: '1.25rem',
-      }}
     >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '0.5rem',
-          marginBottom: '0.5rem',
-        }}
-      >
+      <div className="metadata-enrichment-panel__header">
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
+          <h3 className="metadata-enrichment-panel__title">
             TMDB Metadata Enrichment (Human-in-the-Loop)
           </h3>
-          <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: '#6c757d' }}>
+          <p className="metadata-enrichment-panel__desc">
             Identify candidate TMDB matches, compare staged fields, and approve updates safely.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="metadata-enrichment-panel__header-actions">
           <button
             type="button"
             className="btn btn--primary"
@@ -291,14 +275,7 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
         <div
           role="alert"
           data-testid="enrichment-error"
-          style={{
-            backgroundColor: '#f8d7da',
-            color: '#721c24',
-            padding: '0.6rem 0.8rem',
-            borderRadius: '6px',
-            fontSize: '0.85rem',
-            marginBottom: '0.75rem',
-          }}
+          className="metadata-enrichment-panel__alert metadata-enrichment-panel__alert--error"
         >
           {error}
         </div>
@@ -308,34 +285,20 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
         <div
           role="status"
           data-testid="enrichment-success"
-          style={{
-            backgroundColor: '#d4edda',
-            color: '#155724',
-            padding: '0.6rem 0.8rem',
-            borderRadius: '6px',
-            fontSize: '0.85rem',
-            marginBottom: '0.75rem',
-          }}
+          className="metadata-enrichment-panel__alert metadata-enrichment-panel__alert--success"
         >
           {successMessage}
         </div>
       )}
 
       {activeJob && (
-        <div data-testid="active-enrichment-job" style={{ marginTop: '0.75rem' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              flexWrap: 'wrap',
-              fontSize: '0.85rem',
-              marginBottom: '0.75rem',
-            }}
-          >
+        <div data-testid="active-enrichment-job" className="metadata-enrichment-panel__job">
+          <div className="metadata-enrichment-panel__job-bar">
             <span>
               <strong>Job Status:</strong>{' '}
-              <code data-testid="enrichment-job-status">{activeJob.status}</code>
+              <code className="metadata-enrichment-panel__code" data-testid="enrichment-job-status">
+                {activeJob.status}
+              </code>
             </span>
             <span>
               <strong>Candidates:</strong> {activeJob.candidates.length}
@@ -348,76 +311,56 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
           </div>
 
           {activeJob.candidates.length === 0 ? (
-            <p style={{ fontSize: '0.85rem', color: '#856404', margin: 0 }}>
+            <p className="metadata-enrichment-panel__empty-warn">
               No matching TMDB candidates were found for this movie.
             </p>
           ) : (
             <>
               {/* Candidate Identity Selector */}
-              <div style={{ marginBottom: '0.85rem' }}>
-                <strong style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+              <div className="metadata-enrichment-panel__section">
+                <strong className="metadata-enrichment-panel__step-title">
                   1. Select Candidate TMDB Identity:
                 </strong>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <div className="metadata-enrichment-panel__candidate-list">
                   {activeJob.candidates.map((cand) => {
                     const isSelected = cand.id === selectedCandidateId;
+                    const badgeModifier =
+                      cand.match_status === 'verified_id'
+                        ? 'verified'
+                        : cand.match_status === 'ambiguous' || cand.match_status === 'conflict'
+                          ? 'ambiguous'
+                          : 'review';
                     return (
                       <div
                         key={cand.id}
                         data-testid={`enrichment-candidate-${cand.provider_movie_id}`}
                         onClick={() => handleSelectCandidate(cand)}
-                        style={{
-                          padding: '0.55rem 0.75rem',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          border: isSelected ? '2px solid #0d6efd' : '1px solid #ced4da',
-                          backgroundColor: isSelected ? '#eef5ff' : '#ffffff',
-                          fontSize: '0.85rem',
-                        }}
+                        className={`metadata-enrichment-panel__candidate-card${
+                          isSelected ? ' metadata-enrichment-panel__candidate-card--selected' : ''
+                        }`}
                       >
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
-                            gap: '0.5rem',
-                          }}
-                        >
+                        <div className="metadata-enrichment-panel__candidate-top">
                           <div>
                             <strong>{cand.title}</strong>{' '}
                             {cand.release_year ? `(${cand.release_year})` : ''} —{' '}
                             <span>TMDB #{cand.provider_movie_id}</span>
                             {cand.director && <span> • Dir: {cand.director}</span>}
                           </div>
-                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                          <div className="metadata-enrichment-panel__badge-group">
                             <span
-                              style={{
-                                padding: '2px 8px',
-                                borderRadius: '10px',
-                                fontWeight: 600,
-                                fontSize: '0.75rem',
-                                backgroundColor:
-                                  cand.match_status === 'verified_id'
-                                    ? '#d4edda'
-                                    : cand.match_status === 'ambiguous' ||
-                                        cand.match_status === 'conflict'
-                                      ? '#fff3cd'
-                                      : '#cce5ff',
-                                color: '#212529',
-                              }}
+                              className={`metadata-enrichment-panel__match-badge metadata-enrichment-panel__match-badge--${badgeModifier}`}
                             >
                               {cand.match_status} ({Math.round(cand.match_score * 100)}%)
                             </span>
                           </div>
                         </div>
                         {cand.reason_for_review && (
-                          <div style={{ fontSize: '0.78rem', color: '#495057', marginTop: '3px' }}>
+                          <div className="metadata-enrichment-panel__candidate-reason">
                             {cand.reason_for_review}
                           </div>
                         )}
                         {cand.conflicts && cand.conflicts.length > 0 && (
-                          <div style={{ fontSize: '0.78rem', color: '#856404', marginTop: '3px' }}>
+                          <div className="metadata-enrichment-panel__candidate-conflicts">
                             Conflicts: {cand.conflicts.join('; ')}
                           </div>
                         )}
@@ -429,26 +372,19 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
 
               {/* Side-by-side Existing vs Proposed Field Comparison */}
               {selectedCandidate && (
-                <div style={{ marginBottom: '0.85rem' }}>
-                  <strong style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+                <div className="metadata-enrichment-panel__section">
+                  <strong className="metadata-enrichment-panel__step-title">
                     2. Compare Existing vs. Proposed Fields & Choose Fields to Approve:
                   </strong>
-                  <div style={{ overflowX: 'auto' }}>
-                    <table
-                      style={{
-                        width: '100%',
-                        borderCollapse: 'collapse',
-                        fontSize: '0.82rem',
-                        backgroundColor: '#ffffff',
-                      }}
-                    >
+                  <div className="metadata-enrichment-panel__table-wrap">
+                    <table className="metadata-enrichment-panel__table">
                       <thead>
-                        <tr style={{ backgroundColor: '#e9ecef', textAlign: 'left' }}>
-                          <th style={{ padding: '6px 8px' }}>Approve</th>
-                          <th style={{ padding: '6px 8px' }}>Field</th>
-                          <th style={{ padding: '6px 8px' }}>Existing MovSug Value</th>
-                          <th style={{ padding: '6px 8px' }}>Proposed TMDB Value</th>
-                          <th style={{ padding: '6px 8px' }}>Conflict Status</th>
+                        <tr>
+                          <th>Approve</th>
+                          <th>Field</th>
+                          <th>Existing MovSug Value</th>
+                          <th>Proposed TMDB Value</th>
+                          <th>Conflict Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -457,12 +393,8 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
                           const conflict = selectedCandidate.field_conflicts?.[field];
                           const isOverwrite = Boolean(conflict?.requires_explicit_overwrite);
                           return (
-                            <tr
-                              key={field}
-                              style={{ borderBottom: '1px solid #dee2e6' }}
-                              data-testid={`field-diff-row-${field}`}
-                            >
-                              <td style={{ padding: '6px 8px' }}>
+                            <tr key={field} data-testid={`field-diff-row-${field}`}>
+                              <td>
                                 <input
                                   type="checkbox"
                                   checked={checked}
@@ -471,22 +403,26 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
                                   aria-label={`Approve ${field}`}
                                 />
                               </td>
-                              <td style={{ padding: '6px 8px', fontWeight: 600 }}>{field}</td>
-                              <td style={{ padding: '6px 8px', color: '#495057' }}>
+                              <td className="metadata-enrichment-panel__cell-field">{field}</td>
+                              <td className="metadata-enrichment-panel__cell-existing">
                                 {formatValueForPreview(selectedCandidate.existing_values?.[field])}
                               </td>
-                              <td style={{ padding: '6px 8px', color: '#0d6efd' }}>
+                              <td className="metadata-enrichment-panel__cell-proposed">
                                 {formatValueForPreview(selectedCandidate.proposed_fields?.[field])}
                               </td>
-                              <td style={{ padding: '6px 8px' }}>
+                              <td>
                                 {isOverwrite ? (
-                                  <span style={{ color: '#856404', fontWeight: 600 }}>
+                                  <span className="metadata-enrichment-panel__status--overwrite">
                                     Replaces existing
                                   </span>
                                 ) : conflict?.status === 'identical' ? (
-                                  <span style={{ color: '#6c757d' }}>Identical</span>
+                                  <span className="metadata-enrichment-panel__status--identical">
+                                    Identical
+                                  </span>
                                 ) : (
-                                  <span style={{ color: '#155724' }}>Fills missing</span>
+                                  <span className="metadata-enrichment-panel__status--fill">
+                                    Fills missing
+                                  </span>
                                 )}
                               </td>
                             </tr>
@@ -497,17 +433,7 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
                   </div>
 
                   {anyOverwriteSelected && activeJob.status !== 'applied' && (
-                    <label
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                        marginTop: '0.6rem',
-                        fontSize: '0.83rem',
-                        color: '#856404',
-                        fontWeight: 600,
-                      }}
-                    >
+                    <label className="metadata-enrichment-panel__overwrite-confirm">
                       <input
                         type="checkbox"
                         checked={allowOverwrite}
@@ -519,15 +445,7 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
                   )}
 
                   {activeJob.status !== 'applied' && activeJob.status !== 'rejected' && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: '0.6rem',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        marginTop: '0.75rem',
-                      }}
-                    >
+                    <div className="metadata-enrichment-panel__review-actions">
                       <button
                         type="button"
                         className="btn btn--primary"
@@ -544,7 +462,7 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
                         onChange={(e) => setRejectReason(e.target.value)}
                         placeholder="Optional rejection reason…"
                         aria-label="Rejection reason"
-                        style={{ fontSize: '0.82rem', padding: '4px 8px', maxWidth: '220px' }}
+                        className="metadata-enrichment-panel__reject-input"
                       />
                       <button
                         type="button"
@@ -567,21 +485,16 @@ const MetadataEnrichmentPanel: React.FC<MetadataEnrichmentPanelProps> = ({
       {showHistory && (
         <div
           data-testid="enrichment-history-list"
-          style={{
-            marginTop: '0.75rem',
-            paddingTop: '0.75rem',
-            borderTop: '1px solid #dee2e6',
-            fontSize: '0.82rem',
-          }}
+          className="metadata-enrichment-panel__history"
         >
           <strong>Previous Enrichment Attempts ({historyJobs.length}):</strong>
           {historyJobs.length === 0 ? (
-            <p style={{ margin: '4px 0 0', color: '#6c757d' }}>No previous enrichment jobs.</p>
+            <p className="metadata-enrichment-panel__history-empty">No previous enrichment jobs.</p>
           ) : (
-            <ul style={{ margin: '6px 0 0', paddingLeft: '1.2rem' }}>
+            <ul className="metadata-enrichment-panel__history-list">
               {historyJobs.map((j) => (
-                <li key={j.id} style={{ marginBottom: '4px' }}>
-                  <code>{j.status}</code> • {j.candidates_found} candidate(s) •{' '}
+                <li key={j.id} className="metadata-enrichment-panel__history-item">
+                  <code className="metadata-enrichment-panel__code">{j.status}</code> • {j.candidates_found} candidate(s) •{' '}
                   {j.approved_fields && j.approved_fields.length > 0
                     ? `Approved: ${j.approved_fields.join(', ')}`
                     : 'No fields applied'}{' '}

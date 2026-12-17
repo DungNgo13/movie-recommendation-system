@@ -77,19 +77,19 @@ const R2DirectUpload: React.FC<R2DirectUploadProps> = ({
       data-testid="r2-direct-upload"
       data-phase={phase}
       aria-labelledby="r2-upload-heading"
-      style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px dashed var(--border, #dee2e6)' }}
     >
-      <h4 id="r2-upload-heading" style={{ margin: '0 0 0.25rem', fontSize: '1rem' }}>
+      <h4 id="r2-upload-heading" className="r2-direct-upload__heading">
         {t('admin:r2Upload.title')}
       </h4>
-      <p style={{ margin: '0 0 0.5rem', fontSize: '0.8rem', color: 'var(--text-secondary, #6c757d)' }}>
+      <p className="r2-direct-upload__hint">
         {t('admin:r2Upload.hint', { max: formatBytes(maxBytes) })}
       </p>
 
-      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="r2-direct-upload__actions">
         <input
           id="r2-video-input"
           type="file"
+          className="video-source-panel__file-input"
           accept={R2_ACCEPT_ATTRIBUTE}
           aria-label={t('admin:r2Upload.selectFile')}
           onChange={handleChange}
@@ -112,9 +112,9 @@ const R2DirectUpload: React.FC<R2DirectUploadProps> = ({
         )}
       </div>
 
-      <div role="status" aria-live="polite" style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
+      <div role="status" aria-live="polite" className="r2-direct-upload__status">
         {phase !== 'idle' && state.fileName && (
-          <span style={{ marginRight: '0.5rem', fontWeight: 600 }}>{state.fileName}</span>
+          <span className="r2-direct-upload__filename">{state.fileName}</span>
         )}
         <span data-testid="r2-upload-status">{statusText[phase]}</span>
       </div>
@@ -126,34 +126,28 @@ const R2DirectUpload: React.FC<R2DirectUploadProps> = ({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          style={{ height: '6px', background: '#dee2e6', borderRadius: '3px', overflow: 'hidden', marginTop: '6px' }}
+          className="r2-direct-upload__progress-track"
         >
           <div
-            style={{
-              height: '100%',
-              width: `${percent}%`,
-              background: phase === 'completed' ? '#198754' : '#0d6efd',
-              transition: 'width 0.2s ease',
-              borderRadius: '3px',
-            }}
+            className={`r2-direct-upload__progress-fill${
+              phase === 'completed' ? ' r2-direct-upload__progress-fill--complete' : ''
+            }`}
+            style={{ width: `${percent}%` }}
           />
         </div>
       )}
 
       {phase === 'failed' && state.error && (
-        <div
-          role="alert"
-          style={{ color: '#721c24', marginTop: '6px', fontSize: '0.85rem', background: '#f8d7da', padding: '8px', borderRadius: '4px' }}
-        >
+        <div role="alert" className="r2-direct-upload__alert">
           {errorText(state.error)}
           {state.error.stage === 'complete' && !state.canRetryCompletion && (
-            <div style={{ marginTop: '4px' }}>{t('admin:r2Upload.newUploadRequired')}</div>
+            <div className="r2-direct-upload__error-hint">{t('admin:r2Upload.newUploadRequired')}</div>
           )}
         </div>
       )}
 
       {phase === 'completed' && (
-        <p style={{ margin: '6px 0 0', fontSize: '0.8rem', color: '#155724' }}>
+        <p className="r2-direct-upload__completed">
           {t('admin:r2Upload.hlsNotAvailable')}
         </p>
       )}

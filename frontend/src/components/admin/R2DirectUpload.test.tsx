@@ -349,4 +349,14 @@ describe('R2DirectUpload — machine-readable completion codes', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('admin:r2Upload.errors.expired');
     expect(screen.queryByRole('button', { name: 'admin:r2Upload.retryVerify' })).not.toBeInTheDocument();
   });
+
+  it('uses theme-aware CSS classes without hardcoded light inline backgrounds', () => {
+    const { container } = render(<R2DirectUpload movieId={MOVIE_ID} />);
+    const root = screen.getByTestId('r2-direct-upload');
+    expect(root).toHaveClass('r2-direct-upload');
+    expect(root.style.borderTop).toBe('');
+    expect(container.querySelector('.r2-direct-upload__hint')).not.toBeNull();
+    expect(container.innerHTML).not.toContain('#6c757d');
+    expect(container.innerHTML).not.toContain('#dee2e6');
+  });
 });

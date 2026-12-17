@@ -514,7 +514,7 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
             onChange={setGenres}
           />
           {genres.length > 0 && (
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #555)', margin: '6px 0 0' }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--muted-foreground)', margin: '6px 0 0' }}>
               {t("admin:movieForm.selected")} <strong>{genres.join(', ')}</strong>
             </p>
           )}
@@ -590,7 +590,7 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
             <div className="keyword-labels-grid" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
               {keywords.map(kw => (
                 <div key={kw} className="keyword-label-row" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span className="keyword-label-key" style={{ minWidth: '150px', fontWeight: 600, color: 'var(--text-secondary)' }}>#{kw}</span>
+                  <span className="keyword-label-key" style={{ minWidth: '150px', fontWeight: 600, color: 'var(--muted-foreground)' }}>#{kw}</span>
                   <input
                     type="text"
                     value={keywordLabelsVi[kw] || ''}
@@ -651,35 +651,29 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
       </div>
 
       {/* ── Video pipeline ────────────────────────────────────────────── */}
-      <div className="admin-form-group" style={{ backgroundColor: 'var(--surface-raised, #f8f9fa)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border, #dee2e6)' }}>
-        <h3 style={{ marginTop: 0, marginBottom: '0.5rem', fontSize: '1.1rem' }}>{t("admin:movieForm.sourceVideo")}</h3>
+      <div className="admin-form-group video-source-panel">
+        <h3 className="video-source-panel__title">{t("admin:movieForm.sourceVideo")}</h3>
         {movie ? (
           <>
-            <div style={{ marginBottom: '1rem', fontSize: '0.9rem' }}>
+            <div className="video-source-panel__body">
 
               {/* Status badge */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+              <div className="video-source-panel__row">
                 <strong>{t("admin:movieForm.statusLabel")}</strong>
-                <span style={{
-                  display: 'inline-block', padding: '2px 10px', borderRadius: '12px',
-                  fontSize: '0.8rem', fontWeight: 600,
-                  backgroundColor:
-                    videoStatus === 'ready'      ? '#d4edda' :
-                    videoStatus === 'processing' ? '#fff3cd' :
-                    videoStatus === 'failed'     ? '#f8d7da' :
-                    videoStatus === 'uploaded'   ? '#d1ecf1' :
-                    videoStatus === 'no_video'   ? '#e2e3e5' : '#e9ecef',
-                  color:
-                    videoStatus === 'ready'      ? '#155724' :
-                    videoStatus === 'processing' ? '#856404' :
-                    videoStatus === 'failed'     ? '#721c24' :
-                    videoStatus === 'uploaded'   ? '#0c5460' :
-                    videoStatus === 'no_video'   ? '#383d41' : '#6c757d',
-                }}>
+                <span
+                  className={`video-source-panel__badge video-source-panel__badge--${
+                    videoStatus === 'ready' ||
+                    videoStatus === 'processing' ||
+                    videoStatus === 'failed' ||
+                    videoStatus === 'uploaded'
+                      ? videoStatus
+                      : 'neutral'
+                  }`}
+                >
                   {videoStatus.toUpperCase()}
                 </span>
                 {videoStatus === 'processing' && (
-                  <span style={{ display: 'inline-block', width: '14px', height: '14px', border: '2px solid #856404', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+                  <span className="video-source-panel__spinner" />
                 )}
               </div>
 
@@ -687,88 +681,117 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
               <div
                 data-testid="source-storage"
                 data-storage={sourceStatus?.source_storage ?? 'unknown'}
-                style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}
+                className="video-source-panel__row"
               >
                 <strong>{t('admin:sourceStatus.label')}</strong>
                 {sourceStatus ? (
                   <>
-                    <span style={{
-                      display: 'inline-block', padding: '2px 10px', borderRadius: '12px',
-                      fontSize: '0.8rem', fontWeight: 600,
-                      backgroundColor: isR2Source ? '#e0d7fb' : '#e2e3e5',
-                      color: isR2Source ? '#3d2a85' : '#383d41',
-                    }}>
+                    <span
+                      className={`video-source-panel__badge ${
+                        isR2Source ? 'video-source-panel__badge--r2' : 'video-source-panel__badge--neutral'
+                      }`}
+                    >
                       {isR2Source ? t('admin:sourceStatus.r2') : t('admin:sourceStatus.local')}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: sourceStatus.source_available ? '#155724' : '#856404' }}>
+                    <span
+                      className={`video-source-panel__availability ${
+                        sourceStatus.source_available
+                          ? 'video-source-panel__availability--ok'
+                          : 'video-source-panel__availability--warn'
+                      }`}
+                    >
                       {sourceStatus.source_available
                         ? t('admin:sourceStatus.available')
                         : t('admin:sourceStatus.unavailable')}
                     </span>
                   </>
                 ) : (
-                  <span style={{ fontSize: '0.8rem', color: '#6c757d' }}>
+                  <span className="video-source-panel__muted">
                     {sourceStatusError ? t('admin:sourceStatus.loadFailed') : t('admin:sourceStatus.loading')}
                   </span>
                 )}
               </div>
               {hlsBlockedForSource && (
-                <div role="note" style={{ fontSize: '0.8rem', color: '#3d2a85', marginBottom: '6px' }}>
+                <div role="note" className="video-source-panel__r2-note">
                   {t('admin:sourceStatus.hlsUnsupported')}
                 </div>
               )}
 
               {/* Upload progress */}
               {uploadPercent !== null && (
-                <div style={{ marginBottom: '8px' }}>
-                  <div style={{ fontSize: '0.8rem', marginBottom: '4px', color: '#495057' }}>{t("admin:movieForm.uploading", { percent: uploadPercent })}</div>
-                  <div style={{ height: '6px', background: '#dee2e6', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${uploadPercent}%`, background: '#0d6efd', transition: 'width 0.2s ease', borderRadius: '3px' }} />
+                <div className="video-source-panel__progress-wrap">
+                  <div className="video-source-panel__progress-label">
+                    {t("admin:movieForm.uploading", { percent: uploadPercent })}
+                  </div>
+                  <div className="video-source-panel__progress-track">
+                    <div
+                      className="video-source-panel__progress-fill--upload"
+                      style={{ width: `${uploadPercent}%` }}
+                    />
                   </div>
                 </div>
               )}
 
               {/* Encode progress */}
               {videoStatus === 'processing' && uploadPercent === null && (
-                <div style={{ marginBottom: '8px' }}>
-                  <div style={{ fontSize: '0.8rem', marginBottom: '4px', color: '#856404' }}>{pollStep} — {pollProgress}%</div>
-                  <div style={{ height: '6px', background: '#dee2e6', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${pollProgress}%`, background: 'linear-gradient(90deg, #ffc107, #fd7e14)', borderRadius: '3px', transition: 'width 0.5s ease-out' }} />
+                <div className="video-source-panel__progress-wrap">
+                  <div className="video-source-panel__progress-label video-source-panel__progress-label--encode">
+                    {pollStep} — {pollProgress}%
+                  </div>
+                  <div className="video-source-panel__progress-track">
+                    <div
+                      className="video-source-panel__progress-fill--encode"
+                      style={{ width: `${pollProgress}%` }}
+                    />
                   </div>
                 </div>
               )}
 
               {/* Quality badges */}
               {availableQualities && (
-                <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                  <strong style={{ fontSize: '0.85rem' }}>{t("admin:movieForm.qualities")}</strong>
-                  {availableQualities.split(',').map((q) => (
-                    <span key={q} style={{
-                      display: 'inline-block', padding: '2px 8px', borderRadius: '10px',
-                      fontSize: '0.75rem', fontWeight: 700,
-                      background: q.trim() === '1080p' ? '#cce5ff' : q.trim() === '720p' ? '#d4edda' : '#e2e3e5',
-                      color:      q.trim() === '1080p' ? '#004085' : q.trim() === '720p' ? '#155724' : '#383d41',
-                    }}>{q.trim()}</span>
-                  ))}
+                <div className="video-source-panel__qualities">
+                  <strong className="video-source-panel__qualities-label">{t("admin:movieForm.qualities")}</strong>
+                  {availableQualities.split(',').map((q) => {
+                    const trimmed = q.trim();
+                    const qualityVariant =
+                      trimmed === '1080p' ? '1080p' : trimmed === '720p' ? '720p' : 'other';
+                    return (
+                      <span
+                        key={q}
+                        className={`video-source-panel__quality-badge video-source-panel__quality-badge--${qualityVariant}`}
+                      >
+                        {trimmed}
+                      </span>
+                    );
+                  })}
                 </div>
               )}
 
-              {videoUrl && <div style={{ wordBreak: 'break-all', marginTop: '4px', opacity: 0.8, fontSize: '0.85rem' }}><em>Source: {videoUrl}</em></div>}
-              {hlsUrl   && <div style={{ wordBreak: 'break-all', marginTop: '4px', color: '#155724', fontSize: '0.85rem' }}><em>HLS: <a href={hlsUrl} target="_blank" rel="noopener noreferrer">{hlsUrl}</a></em></div>}
+              {videoUrl && (
+                <div className="video-source-panel__source-url">
+                  <em>Source: {videoUrl}</em>
+                </div>
+              )}
+              {hlsUrl && (
+                <div className="video-source-panel__hls-url">
+                  <em>HLS: <a href={hlsUrl} target="_blank" rel="noopener noreferrer">{hlsUrl}</a></em>
+                </div>
+              )}
               {processingError && (
-                <div style={{ color: '#721c24', marginTop: '6px', fontSize: '0.85rem', background: '#f8d7da', padding: '8px', borderRadius: '4px' }}>
+                <div className="video-source-panel__alert">
                   <strong>{t("admin:movieForm.errorLabel")}</strong> {processingError}
                 </div>
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-              <label htmlFor="local-video-input" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+            <div className="video-source-panel__controls">
+              <label htmlFor="local-video-input" className="video-source-panel__control-label">
                 {t("admin:r2Upload.localFallbackLabel")}
               </label>
               <input
                 id="local-video-input"
                 type="file"
+                className="video-source-panel__file-input"
                 accept="video/mp4,video/x-matroska,video/webm,video/avi,video/quicktime,.mp4,.mkv,.webm,.avi,.mov"
                 onChange={handleVideoUpload}
                 disabled={uploading || r2Busy}
@@ -800,7 +823,7 @@ const MovieForm: React.FC<MovieFormProps> = ({ movie, onSubmit, onCancel }) => {
             />
           </>
         ) : (
-          <p style={{ fontSize: '0.9rem', color: '#6c757d', margin: 0 }}>
+          <p className="video-source-panel__create-hint">
             <em>{t("admin:movieForm.createFirst")}</em>
           </p>
         )}

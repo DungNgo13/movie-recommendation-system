@@ -23,10 +23,14 @@ import pytest
 # Must be imported before mail_service to control FRONTEND_URL
 os.environ.setdefault("FRONTEND_URL", "https://tltn.laetus.io.vn")
 
+from app.services import mail_service
 from app.services.mail_service import (
+    SMTP_FROM_NAME,
     build_frontend_url,
     format_expiry_text,
+    send_password_change_email,
     send_password_reset_email,
+    send_welcome_email,
     FRONTEND_URL,
 )
 from app.services.auth_service import PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
@@ -165,7 +169,7 @@ class TestPasswordResetEmailRendering:
 
     def test_subject_line(self):
         msg = self._send()
-        assert msg["subject"] == "Reset your Laetus password"
+        assert msg["subject"] == "Reset your MovSug password"
 
     def test_html_contains_cta(self):
         msg = self._send()
@@ -210,3 +214,70 @@ class TestPasswordResetEmailRendering:
         with patch("app.services.mail_service.FRONTEND_URL", "https://my-frontend.test"):
             msg = self._send(token="t")
         assert "https://my-frontend.test/reset-password" in msg["html_body"]
+
+
+class TestTransactionalEmailBranding:
+    """Verify MovSug branding across transactional email templates and sender defaults."""
+
+    @staticmethod
+    def _strip_production_domain(content: str) -> str:
+        return content.replace("tltn.laetus.io.vn", "production.example.invalid")
+
+    def test_default_smtp_from_name_is_movsug(self, monkeypatch):
+        if "SMTP_FROM_NAME" not in os.environ:
+            assert SMTP_FROM_NAME == "MovSug"
+        monkeypatch.delenv("SMTP_FROM_NAME", raising=False)
+        assert os.getenv("SMTP_FROM_NAME", "MovSug") == "MovSug"
+        assert mail_service.SMTP_FROM_NAME
+
+    def test_password_reset_uses_movsug_branding_without_laetus_brand(self):
+        captured = {}
+
+        def _fake_send(to, subject, html_body, text_body=None):
+            captured.update(to=to, subject=subject, html_body=html_body, text_body=text_body)
+
+        with (
+            patch("app.services.mail_service.send_email", side_effect=_fake_send),
+            patch("app.services.mail_service.FRONTEND_URL", "https://tltn.laetus.io.vn"),
+        ):
+            send_password_reset_email("viewer@example.com", "reset-tok")
+
+        assert captured["subject"] == "Reset your MovSug password"
+        assert "MovSug" in captured["html_body"]
+        assert "MovSug" in captured["text_body"]
+        assert "laetus" not in self._strip_production_domain(captured["html_body"]).lower()
+        assert "laetus" not in self._strip_production_domain(captured["text_body"]).lower()
+
+    def test_welcome_email_uses_movsug_branding_and_clean_production_url(self):
+        captured = {}
+
+        def _fake_send(to, subject, html_body, text_body=None):
+            captured.update(to=to, subject=subject, html_body=html_body)
+
+        with (
+            patch("app.services.mail_service.send_email", side_effect=_fake_send),
+            patch("app.services.mail_service.FRONTEND_URL", "https://tltn.laetus.io.vn/ "),
+        ):
+            send_welcome_email("viewer@example.com")
+
+        assert captured["subject"] == "Welcome to MovSug! 🎬"
+        assert "MovSug" in captured["html_body"]
+        assert 'href="https://tltn.laetus.io.vn"' in captured["html_body"]
+        assert "laetus" not in self._strip_production_domain(captured["html_body"]).lower()
+
+    def test_password_change_email_uses_movsug_branding_without_laetus_brand(self):
+        captured = {}
+
+        def _fake_send(to, subject, html_body, text_body=None):
+            captured.update(to=to, subject=subject, html_body=html_body)
+
+        with (
+            patch("app.services.mail_service.send_email", side_effect=_fake_send),
+            patch("app.services.mail_service.FRONTEND_URL", "https://tltn.laetus.io.vn"),
+        ):
+            send_password_change_email("viewer@example.com", "chg-tok")
+
+        assert captured["subject"] == "Confirm your MovSug password change 🔐"
+        assert "MovSug" in captured["html_body"]
+        assert "https://tltn.laetus.io.vn/confirm-password-change?token=chg-tok" in captured["html_body"]
+        assert "laetus" not in self._strip_production_domain(captured["html_body"]).lower()
