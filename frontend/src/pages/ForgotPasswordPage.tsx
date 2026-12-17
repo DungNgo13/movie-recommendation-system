@@ -17,16 +17,20 @@ const ForgotPasswordPage: React.FC = () => {
     setSuccess(null);
 
     if (!email.trim()) {
-      setError('Email is required.');
+      setError(t("auth:validation.emailRequired", "Email is required."));
       return;
     }
 
     try {
       setSubmitting(true);
       const message = await forgotPassword(email.trim());
-      setSuccess(message);
+      setSuccess(
+        message === 'If that email is registered, a reset link has been sent.'
+          ? t("auth:forgotPassword.successMessage", message)
+          : message,
+      );
     } catch (err) {
-      setError(getAuthErrorMessage(err, t, 'Failed to send reset email'));
+      setError(getAuthErrorMessage(err, t, t("auth:forgotPassword.sendFailed", "Failed to send reset email")));
     } finally {
       setSubmitting(false);
     }
@@ -36,7 +40,7 @@ const ForgotPasswordPage: React.FC = () => {
     <div className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>{t("auth:forgotPassword.title", "Reset Password")}</h1>
-        <p style={{ color: '#888', fontSize: '0.9rem', textAlign: 'center', marginBottom: '20px' }}>
+        <p className="auth-description">
           {t("auth:forgotPassword.description", "Enter your email address and we'll send you a link to reset your password.")}
         </p>
 
@@ -55,7 +59,7 @@ const ForgotPasswordPage: React.FC = () => {
         </div>
 
         <button type="submit" className="btn btn--primary auth-submit" disabled={submitting}>
-          {submitting ? t("common:loading", "Sending...") : t("auth:forgotPassword.submit", "Send Reset Link")}
+          {submitting ? t("auth:forgotPassword.sending", "Sending...") : t("auth:forgotPassword.submit", "Send Reset Link")}
         </button>
 
         <p className="auth-link">

@@ -12,6 +12,11 @@ const CODE_TO_I18N_KEY: Readonly<Record<string, string>> = {
   auth_not_authenticated: 'auth:errors.notAuthenticated',
 };
 
+const DETAIL_TO_I18N_KEY: Readonly<Record<string, string>> = {
+  'Email already registered': 'auth:errors.emailAlreadyRegistered',
+  'Invalid or expired reset token.': 'auth:errors.invalidResetToken',
+};
+
 export function getAuthErrorMessage(
   err: unknown,
   t: TFunction,
@@ -33,6 +38,10 @@ export function getAuthErrorMessage(
 
     if (err.code && CODE_TO_I18N_KEY[err.code]) {
       return t(CODE_TO_I18N_KEY[err.code], err.message);
+    }
+
+    if (err.message && DETAIL_TO_I18N_KEY[err.message]) {
+      return t(DETAIL_TO_I18N_KEY[err.message], err.message);
     }
 
     return err.message || fallbackMessage;

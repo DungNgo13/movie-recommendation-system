@@ -41,7 +41,11 @@ const ConfirmPasswordChangePage: React.FC = () => {
           removeToken();
           logoutRef.current();
           setStatus('success');
-          setMessage(result);
+          setMessage(
+            result === 'Password changed successfully.'
+              ? tRef.current('auth:confirmPasswordChange.successMessage', result)
+              : result,
+          );
         }
       } catch (err) {
         if (!cancelled) {

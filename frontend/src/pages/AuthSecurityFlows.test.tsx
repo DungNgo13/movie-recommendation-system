@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import enAuth from '../i18n/locales/en/auth.json';
 import viAuth from '../i18n/locales/vi/auth.json';
 import { AuthApiError, setToken, getToken } from '../services/authService';
@@ -45,6 +45,9 @@ vi.mock('../hooks/useAuthHook', () => ({
 }));
 
 const mockLoginUser = vi.fn();
+const mockRegisterUser = vi.fn();
+const mockForgotPassword = vi.fn();
+const mockResetPassword = vi.fn();
 const mockConfirmPasswordChange = vi.fn();
 
 vi.mock('../services/authService', async (importOriginal) => {
@@ -52,11 +55,17 @@ vi.mock('../services/authService', async (importOriginal) => {
   return {
     ...actual,
     loginUser: (...args: unknown[]) => mockLoginUser(...args),
+    registerUser: (...args: unknown[]) => mockRegisterUser(...args),
+    forgotPassword: (...args: unknown[]) => mockForgotPassword(...args),
+    resetPassword: (...args: unknown[]) => mockResetPassword(...args),
     confirmPasswordChange: (...args: unknown[]) => mockConfirmPasswordChange(...args),
   };
 });
 
 import LoginPage from './LoginPage';
+import RegisterPage from './RegisterPage';
+import ForgotPasswordPage from './ForgotPasswordPage';
+import ResetPasswordPage from './ResetPasswordPage';
 import ConfirmPasswordChangePage from './ConfirmPasswordChangePage';
 
 describe('AuthSecurityFlows UI compatibility', () => {
@@ -150,5 +159,79 @@ describe('AuthSecurityFlows UI compatibility', () => {
     await waitFor(() => {
       expect(screen.getByText(enAuth.errors.invalidConfirmationToken)).toBeInTheDocument();
     });
+  });
+
+  it('localizes Register -> Login CTA, password checklist, ForgotPassword, and ResetPassword in Vietnamese (UAT-07..UAT-09)', async () => {
+    mockLang = 'vi';
+    mockRegisterUser.mockResolvedValueOnce({ id: 'u-vi', email: 'vi@example.com' });
+
+    render(
+      <MemoryRouter initialEntries={['/register']}>
+        <Routes>
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<LoginPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByLabelText('Xác nhận mật khẩu')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Nhập lại mật khẩu')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'vi@example.com' } });
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'abc' } });
+
+    const items = document.querySelectorAll('.password-req');
+    expect(items.length).toBeGreaterThanOrEqual(5);
+    items.forEach((li) => {
+      const icon = li.querySelector('.password-req__icon');
+      const srStatus = li.querySelector('.password-req__sr-status');
+      const text = li.querySelector('.password-req__text');
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+      expect(['✓', '✕']).toContain(icon?.textContent);
+      expect(srStatus?.textContent).toMatch(/^(Đạt|Chưa đạt): $/);
+      expect(text?.textContent?.trim().length).toBeGreaterThan(0);
+    });
+
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'StrongPass1!' } });
+    fireEvent.change(screen.getByLabelText('Xác nhận mật khẩu'), { target: { value: 'StrongPass1!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Đăng ký thành công. Vui lòng đăng nhập.')).toBeInTheDocument();
+    });
+
+    const signInBtn = screen.getByRole('button', { name: 'Đăng nhập' });
+    const registerCta = screen.getByRole('link', { name: 'Đăng ký' });
+    const forgotLink = screen.getByRole('link', { name: 'Quên mật khẩu?' });
+    expect(signInBtn).toHaveClass('btn', 'btn--primary', 'auth-submit');
+    expect(registerCta).toHaveClass('btn', 'btn--outline', 'auth-register-cta');
+    expect(forgotLink).toHaveClass('auth-forgot-password__link');
+
+    const { unmount: unmountForgot } = render(
+      <MemoryRouter initialEntries={['/forgot-password']}>
+        <ForgotPasswordPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(viAuth.forgotPassword.description)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Quay lại Đăng nhập' })).toBeInTheDocument();
+    unmountForgot();
+
+    mockResetPassword.mockResolvedValueOnce('Password has been reset successfully.');
+    render(
+      <MemoryRouter initialEntries={['/reset-password?token=tok-vi']}>
+        <ResetPasswordPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(viAuth.resetPassword.description)).toBeInTheDocument();
+    expect(screen.getByLabelText('Xác nhận mật khẩu')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Nhập lại mật khẩu')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Mật khẩu mới'), { target: { value: 'StrongPass1!' } });
+    fireEvent.change(screen.getByLabelText('Xác nhận mật khẩu'), { target: { value: 'StrongPass1!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cập nhật mật khẩu' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Đặt lại mật khẩu thành công.')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('link', { name: 'Đăng nhập ngay' })).toBeInTheDocument();
   });
 });

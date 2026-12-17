@@ -23,24 +23,28 @@ const ResetPasswordPage: React.FC = () => {
     setSuccess(null);
 
     if (!token) {
-      setError('Missing reset token. Please use the link from your email.');
+      setError(t("auth:resetPassword.missingToken", "Missing reset token. Please use the link from your email."));
       return;
     }
     if (!newPassword || !isPasswordValid(newPassword)) {
-      setError('Password does not meet the complexity requirements.');
+      setError(t("auth:validation.passwordComplexity", "Password does not meet the complexity requirements."));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t("auth:validation.passwordsMismatch", "Passwords do not match."));
       return;
     }
 
     try {
       setSubmitting(true);
       const message = await resetPassword(token, newPassword);
-      setSuccess(message);
+      setSuccess(
+        message === 'Password has been reset successfully.'
+          ? t("auth:resetPassword.successMessage", message)
+          : message,
+      );
     } catch (err) {
-      setError(getAuthErrorMessage(err, t, 'Failed to reset password'));
+      setError(getAuthErrorMessage(err, t, t("auth:resetPassword.resetFailed", "Failed to reset password")));
     } finally {
       setSubmitting(false);
     }
@@ -50,13 +54,16 @@ const ResetPasswordPage: React.FC = () => {
     <div className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>{t("auth:resetPassword.title", "Set New Password")}</h1>
-        <p style={{ color: '#888', fontSize: '0.9rem', textAlign: 'center', marginBottom: '20px' }}>
+        <p className="auth-description">
           {t("auth:resetPassword.description", "Enter your new password below.")}
         </p>
 
         {success && (
           <div className="auth-success-message">
-            {success} <Link to="/login" style={{ fontWeight: 600 }}>Login now</Link>
+            {success}{' '}
+            <Link to="/login" style={{ fontWeight: 600 }}>
+              {t("auth:resetPassword.loginNow", "Login now")}
+            </Link>
           </div>
         )}
         {error && <p className="auth-error">{error}</p>}
@@ -70,7 +77,7 @@ const ResetPasswordPage: React.FC = () => {
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Min 8 chars, uppercase, number, special"
+                placeholder={t("auth:resetPassword.passwordPlaceholder", "Min 8 chars, uppercase, number, special")}
               />
               <PasswordStrengthIndicator password={newPassword} />
             </div>
@@ -82,18 +89,18 @@ const ResetPasswordPage: React.FC = () => {
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat password"
+                placeholder={t("auth:resetPassword.confirmPlaceholder", "Repeat password")}
               />
             </div>
 
             <button type="submit" className="btn btn--primary auth-submit" disabled={submitting}>
-              {submitting ? t("common:loading", "Updating...") : t("auth:resetPassword.submit", "Update Password")}
+              {submitting ? t("auth:resetPassword.updating", "Updating...") : t("auth:resetPassword.submit", "Update Password")}
             </button>
           </>
         )}
 
         <p className="auth-link">
-          <Link to="/login">Back to Login</Link>
+          <Link to="/login">{t("auth:resetPassword.backToLogin", "Back to Login")}</Link>
         </p>
       </form>
     </div>
