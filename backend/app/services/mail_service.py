@@ -11,7 +11,7 @@ import logging
 import os
 import smtplib
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -20,7 +20,8 @@ from urllib.parse import urlencode
 from dotenv import load_dotenv
 from jinja2 import Environment, FileSystemLoader
 
-load_dotenv()
+_ENV_FILE = Path(__file__).resolve().parent.parent.parent / ".env"
+load_dotenv(_ENV_FILE, override=False)
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
 SMTP_USER = os.getenv("SMTP_USER", "noreply.tltn@gmail.com")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
-SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "Laetus")
+SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "MovSug")
 SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", "noreply.tltn@gmail.com")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
@@ -165,8 +166,10 @@ def send_email(
 def send_welcome_email(email: str) -> None:
     """Send a welcome email after successful registration."""
     template = _jinja_env.get_template("welcome_email.html")
-    html = template.render(email=email, frontend_url=FRONTEND_URL)
-    send_email(to=email, subject="Welcome to Laetus! 🎬", html_body=html)
+    frontend_url = FRONTEND_URL.strip().rstrip("/") or FRONTEND_URL
+    year = datetime.now(UTC).year
+    html = template.render(email=email, frontend_url=frontend_url, year=year)
+    send_email(to=email, subject="Welcome to MovSug! 🎬", html_body=html)
 
 
 def send_password_reset_email(email: str, token: str) -> None:
@@ -175,7 +178,7 @@ def send_password_reset_email(email: str, token: str) -> None:
 
     reset_url = build_frontend_url("reset-password", token=token)
     expiry_text = format_expiry_text(PASSWORD_RESET_TOKEN_EXPIRE_MINUTES)
-    year = datetime.now(timezone.utc).year
+    year = datetime.now(UTC).year
 
     html_template = _jinja_env.get_template("password_reset_email.html")
     html = html_template.render(
@@ -189,7 +192,7 @@ def send_password_reset_email(email: str, token: str) -> None:
 
     send_email(
         to=email,
-        subject="Reset your Laetus password",
+        subject="Reset your MovSug password",
         html_body=html,
         text_body=text,
     )
@@ -198,6 +201,7 @@ def send_password_reset_email(email: str, token: str) -> None:
 def send_password_change_email(email: str, token: str) -> None:
     """Send a confirmation email for an authenticated password change."""
     confirm_url = build_frontend_url("confirm-password-change", token=token)
+    year = datetime.now(UTC).year
     template = _jinja_env.get_template("password_change_confirm_email.html")
-    html = template.render(email=email, confirm_url=confirm_url)
-    send_email(to=email, subject="Confirm your Laetus password change 🔐", html_body=html)
+    html = template.render(email=email, confirm_url=confirm_url, year=year)
+    send_email(to=email, subject="Confirm your MovSug password change 🔐", html_body=html)

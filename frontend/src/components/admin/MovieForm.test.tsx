@@ -287,3 +287,31 @@ describe('MovieForm FIN-04G age classification & subtitle management integration
     expect((screen.getByLabelText(/Content Warning/i) as HTMLTextAreaElement).value).toBe('Mild peril');
   });
 });
+
+describe('MovieForm UAT-01 source video theme classes', () => {
+  it('renders video-source-panel without hardcoded light inline styles in create and edit modes (including dark theme)', async () => {
+    document.documentElement.dataset.theme = 'dark';
+    try {
+      const { container: createContainer } = render(
+        <MovieForm movie={null} onSubmit={vi.fn()} onCancel={vi.fn()} />,
+      );
+      const createPanel = createContainer.querySelector('.video-source-panel') as HTMLElement | null;
+      expect(createPanel).not.toBeNull();
+      expect(createPanel!.style.backgroundColor).toBe('');
+      expect(createContainer.innerHTML).not.toContain('var(--surface-raised');
+      expect(createContainer.innerHTML).not.toContain('#f8f9fa');
+
+      const { container: editContainer } = renderForm();
+      await waitFor(() => expect(storage()).toBe('local'));
+      const editPanel = editContainer.querySelector('.video-source-panel') as HTMLElement | null;
+      expect(editPanel).not.toBeNull();
+      expect(editPanel!.style.backgroundColor).toBe('');
+      expect(editContainer.querySelector('.video-source-panel__badge')).not.toBeNull();
+      expect(editContainer.querySelector('[data-testid="r2-stub"]')).not.toBeNull();
+      expect(editContainer.innerHTML).not.toContain('var(--surface-raised');
+      expect(editContainer.innerHTML).not.toContain('#f8f9fa');
+    } finally {
+      delete document.documentElement.dataset.theme;
+    }
+  });
+});
