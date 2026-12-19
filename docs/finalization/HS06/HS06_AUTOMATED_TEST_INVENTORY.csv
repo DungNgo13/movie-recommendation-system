@@ -1,0 +1,92 @@
+suite,file_path,test_level,requirement_ids,test_functions_count,executed_nodes_count,passed,failed,skipped,xfail_xpass,errors,duration_s,positive_negative_boundary_scope,commit_sha
+Backend (pytest),backend/tests/test_admin_uploads.py,API / Integration,F09B,28,33,33,0,0,0,0,1.143,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_admin_users.py,API / Integration,F03;F01,4,4,4,0,0,0,0,3.006,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_age_rating.py,API / Integration,F04,3,3,3,0,0,0,0,1.441,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_auth.py,API / Integration,F01,21,20,20,0,0,0,0,6.405,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_auth_rate_limit.py,Security & API Integration,F01,8,8,8,0,0,0,0,4.048,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_auth_remediation_f02_f03.py,Security & API Integration,F01,8,8,8,0,0,0,0,7.529,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_auth_security.py,Security & API Integration,F01,13,13,12,0,1,0,0,14.923,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_candidate_filter.py,Unit,F07,7,7,7,0,0,0,0,0.092,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_controlled_enrichment_integration.py,API / Integration,SUP-ADMIN-EXPLAIN;F03,1,1,1,0,0,0,0,0.245,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_core_services_coverage.py,API / Integration,F02;F04;F05;F06;F07,6,6,6,0,0,0,0,2.373,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_db_bootstrap.py,API / Integration,F02;INFRA-DB,15,15,14,0,1,0,0,4.166,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_favorites.py,API / Integration,F05,14,13,13,0,0,0,0,3.997,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_hls_cache_invalidation.py,API / Integration,F09A;F10,5,5,5,0,0,0,0,0.107,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_hls_r2_integration.py,API / Integration,F09B;F10,14,14,14,0,0,0,0,0.212,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_jwt_compatibility.py,Security & API Integration,F01,5,5,5,0,0,0,0,2.130,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_local_video_streaming.py,API / Integration,F09A,11,11,11,0,0,0,0,2.050,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_metadata_enrichment_api_and_application.py,API / Integration,SUP-ADMIN-EXPLAIN;F03,5,5,5,0,0,0,0,0.275,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_metadata_matching_and_staging.py,Unit,SUP-ADMIN-EXPLAIN;F03,20,25,25,0,0,0,0,0.065,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_migration_validator.py,API / Integration,F02;INFRA-DB,7,7,7,0,0,0,0,0.020,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_mmr.py,Unit,REC-EXT-MMR;F07,28,28,28,0,0,0,0,0.112,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_movie_assets.py,API / Integration,F02;F03,9,9,9,0,0,0,0,0.080,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_movie_source_status.py,API / Integration,F09A;F09B,18,18,18,0,0,0,0,0.424,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_movies.py,API / Integration,F02;F03,49,49,49,0,0,0,0,0.685,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_normalize_url.py,Unit,F02,19,19,19,0,0,0,0,0.000,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_password_reset_email.py,API / Integration,F01,33,33,33,0,0,0,0,0.015,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_password_validator.py,Unit,F01,11,11,11,0,0,0,0,0.000,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_phase8c_identity_mapping.py,API / Integration,F07;REC-EXT,30,30,30,0,0,0,0,0.154,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_phase8d_live_pilot.py,API / Integration,F07;REC-EXT,66,66,66,0,0,0,0,0.511,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_postgres_integration.py,PostgreSQL 16 Integration,F01;F02;F04;F11;INFRA-DB,24,24,4,0,20,0,0,0.012,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_r2_storage_service.py,Unit,F09B,18,20,20,0,0,0,0,0.075,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_ratings.py,API / Integration,F04,5,5,5,0,0,0,0,1.998,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_recommendation_engine.py,Unit,F07,18,18,18,0,0,0,0,0.247,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_recommendation_evaluation.py,API / Integration,F07;M04,16,16,16,0,0,0,0,0.035,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_recommendation_explanations.py,Unit,F08,7,7,7,0,0,0,0,2.390,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_recommendation_fixes.py,Unit,F07;F08,19,20,20,0,0,0,0,0.319,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_recommendation_invariance.py,Unit,F07,1,1,1,0,0,0,0,0.000,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_seed.py,API / Integration,F02,5,5,5,0,0,0,0,2.207,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_semantic_recommendations.py,Unit,REC-EXT-SEM;F07,13,13,13,0,0,0,0,0.148,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_subtitles.py,API / Integration,F11,7,15,15,0,0,0,0,6.960,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_tmdb_client.py,Unit,SUP-ADMIN-EXPLAIN;F03,35,44,44,0,0,0,0,0.164,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_tmdb_dotenv_loading.py,Unit,SUP-ADMIN-EXPLAIN;F03,14,24,24,0,0,0,0,0.186,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_upload_cleanup.py,Unit,F09B,14,14,14,0,0,0,0,0.189,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_upload_limits.py,Unit,F09A;F09B,8,8,8,0,0,0,0,0.061,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_upload_source_consistency.py,API / Integration,F09A;F09B,7,7,7,0,0,0,0,0.430,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_user_profile.py,API / Integration,F01,9,9,9,0,0,0,0,2.757,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Backend (pytest),backend/tests/test_watch_progress.py,API / Integration,F06,20,18,18,0,0,0,0,6.636,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/AgeRatingBadge.test.tsx,UI Component,F04,5,5,5,0,0,0,0,0.178,Positive,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/AgeWarningGate.test.tsx,UI Component,F12,2,2,2,0,0,0,0,0.356,Positive,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/ContinueWatchingCard.test.tsx,UI Component,F06,28,28,28,0,0,0,0,1.178,Positive,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/FavoriteHeart.test.tsx,UI Component,F05,18,18,18,0,0,0,0,0.975,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/HlsPlayer.test.tsx,UI Component,F10;F11,16,16,16,0,0,0,0,0.436,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/Navbar.test.tsx,UI Component,F02,24,24,24,0,0,0,0,1.191,Positive,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/SiteFooter.test.tsx,UI Component,F02,10,10,10,0,0,0,0,0.443,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/SourceAttribution.test.tsx,UI Component,F02,4,4,4,0,0,0,0,0.382,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/StarRating.test.tsx,UI Component,F04,18,18,18,0,0,0,0,0.902,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/ThemeSelector.test.tsx,UI Component,F02,15,15,15,0,0,0,0,1.618,Positive,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/admin/MetadataEnrichmentPanel.test.tsx,UI Component,SUP-ADMIN-EXPLAIN;F03,5,5,5,0,0,0,0,0.554,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/admin/MovieForm.test.tsx,UI Component,F03;F09A;F09B,17,17,17,0,0,0,0,4.260,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/admin/MovieTable.test.tsx,UI Component,F03,18,18,18,0,0,0,0,0.432,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/admin/R2DirectUpload.test.tsx,UI Component,F09B,23,27,27,0,0,0,0,1.893,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/components/admin/SubtitleManager.test.tsx,UI Component,F11,2,2,2,0,0,0,0,1.256,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/hooks/useAuthAndAdminPages.test.tsx,UI Page / Integration,F01;F03,4,4,4,0,0,0,0,1.144,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/hooks/useFavoritesAndMovies.test.tsx,UI Component,F05,3,3,3,0,0,0,0,0.267,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/i18n/languageStorage.test.ts,Frontend Unit,F02;F05,8,8,8,0,0,0,0,0.008,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/i18n/locales.integrity.test.ts,Frontend Unit,F05;F02,6,6,6,0,0,0,0,0.020,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/pages/AdminDashboardAndProfile.test.tsx,UI Page / Integration,F03;F01,3,3,3,0,0,0,0,0.215,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/pages/AuthPages.test.tsx,UI Page / Integration,F01,2,2,2,0,0,0,0,0.671,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/pages/AuthSecurityFlows.test.tsx,UI Page / Integration,F01,4,4,4,0,0,0,0,1.222,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/pages/FavoritesPage.test.tsx,UI Page / Integration,F05,3,3,3,0,0,0,0,0.595,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/pages/HomePage.test.tsx,UI Page / Integration,F02,20,20,20,0,0,0,0,0.952,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/pages/MovieDetailPage.test.tsx,UI Page / Integration,F02;F04;F05;F10;F11;F12,32,32,32,0,0,0,0,3.146,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/authService.test.ts,Frontend Unit,F01,4,4,4,0,0,0,0,0.023,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/continueWatchingService.test.ts,Frontend Unit,F06,48,48,48,0,0,0,0,0.048,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/coreServices.test.ts,Frontend Unit,F03;F04;F05;F07,6,6,6,0,0,0,0,0.037,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/guestFavorites.test.ts,Frontend Unit,F05,12,12,12,0,0,0,0,0.005,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/mediaUrl.test.ts,Frontend Unit,F02;F10,14,14,14,0,0,0,0,0.004,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/movieSourceService.test.ts,Frontend Unit,F09A;F09B,3,5,5,0,0,0,0,0.016,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/r2UploadService.test.ts,Frontend Unit,F09B,23,46,46,0,0,0,0,0.044,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/services/subtitleService.test.ts,Frontend Unit,F11,2,2,2,0,0,0,0,0.020,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/theme/ThemeContext.test.tsx,UI Component,F02,16,16,16,0,0,0,0,1.132,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/theme/themeStorage.test.ts,Frontend Unit,F02,18,18,18,0,0,0,0,0.029,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/utils/formatBytes.test.ts,Frontend Unit,F09A;F09B,3,3,3,0,0,0,0,0.002,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/utils/movieFilters.test.ts,Frontend Unit,F02,19,19,19,0,0,0,0,0.028,Positive/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/utils/passwordValidator.test.ts,Frontend Unit,GENERAL,11,11,11,0,0,0,0,0.003,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+Frontend (Vitest),frontend/src/utils/recommendationReason.test.ts,Frontend Unit,F08,3,3,3,0,0,0,0,0.003,Positive,ef5a4930712f03ccb2eec3d50a789d464e522554
+TEC (pytest),test_center/tests/test_comparisons.py,Tooling Self-Test (Unit),TEC,14,14,14,0,0,0,0,0.017,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+TEC (pytest),test_center/tests/test_metadata_enrichment_collector.py,Tooling Self-Test (Unit),SUP-ADMIN-EXPLAIN;F03,2,2,2,0,0,0,0,0.067,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+TEC (pytest),test_center/tests/test_parsers.py,Tooling Self-Test (Unit),TEC,16,16,16,0,0,0,0,0.141,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+TEC (pytest),test_center/tests/test_phase8c_collector.py,Tooling Self-Test (Unit),F07;REC-EXT,6,6,6,0,0,0,0,0.060,Positive/Negative,ef5a4930712f03ccb2eec3d50a789d464e522554
+TEC (pytest),test_center/tests/test_phase8d_collector.py,Tooling Self-Test (Unit),F07;REC-EXT,11,11,11,0,0,0,0,0.092,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554
+TEC (pytest),test_center/tests/test_semantic_recommendation_collector.py,Tooling Self-Test (Unit),REC-EXT-SEM;F07,2,2,2,0,0,0,0,0.098,Positive/Negative/Boundary,ef5a4930712f03ccb2eec3d50a789d464e522554

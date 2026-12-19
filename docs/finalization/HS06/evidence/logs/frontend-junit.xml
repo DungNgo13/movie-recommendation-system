@@ -1,0 +1,1406 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="501" failures="0" errors="0" time="25.8065161">
+    <testsuite name="src/components/AgeRatingBadge.test.tsx" timestamp="2026-12-19T09:48:55.191Z" hostname="DESKTOP-MC73BIP" tests="5" failures="0" errors="0" skipped="0" time="0.1805625">
+        <testcase classname="src/components/AgeRatingBadge.test.tsx" name="AgeRatingBadge &gt; renders 16+ badge with accessible label for PG16" time="0.0566325">
+        </testcase>
+        <testcase classname="src/components/AgeRatingBadge.test.tsx" name="AgeRatingBadge &gt; renders 18+ badge with accessible label for PG18" time="0.004471">
+        </testcase>
+        <testcase classname="src/components/AgeRatingBadge.test.tsx" name="AgeRatingBadge &gt; renders General badge for explicit GENERAL classification" time="0.0035775">
+        </testcase>
+        <testcase classname="src/components/AgeRatingBadge.test.tsx" name="AgeRatingBadge &gt; renders nothing when unclassified unless showUnclassified is enabled" time="0.0043594">
+        </testcase>
+        <testcase classname="src/components/AgeRatingBadge.test.tsx" name="AgeRatingBadge &gt; displays 16+ and 18+ badges on MovieCard, RecommendationCard, and ContinueWatchingCard and omits badge for unclassified movies" time="0.1085642">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/AgeWarningGate.test.tsx" timestamp="2026-12-19T09:48:55.195Z" hostname="DESKTOP-MC73BIP" tests="2" failures="0" errors="0" skipped="0" time="0.3586518">
+        <testcase classname="src/components/AgeWarningGate.test.tsx" name="AgeWarningGate &gt; renders PG-16 localized advisory, plain-text note, and handles confirm/cancel" time="0.3454996">
+        </testcase>
+        <testcase classname="src/components/AgeWarningGate.test.tsx" name="AgeWarningGate &gt; renders PG-18 confirmation label and triggers cancel on Escape key" time="0.0101951">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/ContinueWatchingCard.test.tsx" timestamp="2026-12-19T09:48:55.195Z" hostname="DESKTOP-MC73BIP" tests="28" failures="0" errors="0" skipped="0" time="1.1820009">
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders a progress bar with role=&quot;progressbar&quot;" time="0.3916828">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; sets aria-valuenow to the rounded percentage" time="0.0936755">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; sets aria-valuemin=0 and aria-valuemax=100" time="0.0321163">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; sets aria-label with movie title and percentage" time="0.0313115">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; clamps progress below 0 to 0" time="0.0400095">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; clamps progress above 100 to 100" time="0.0248558">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders NaN progress as 0" time="0.0382453">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders Infinity progress as 0" time="0.0371398">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders playback time inside the card" time="0.0120822">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders rounded percentage inside the card" time="0.0096789">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders movie title inside the card" time="0.0105981">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; sets fill width matching progressPercent" time="0.035622">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; small progress (2%) remains visible as fill" time="0.0257101">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; 91% bar nearly fills the track" time="0.0283032">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; links to the movie detail page" time="0.0399895">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders favorite button with correct aria-label" time="0.0308184">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; favorite button fires onToggleFavorite with movie id" time="0.1077826">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; favorite button stops event propagation (does not navigate)" time="0.1131587">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; shows fallback when poster_url is null" time="0.010748">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders identically for guest and auth (same component)" time="0.0098744">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders 2% correctly" time="0.0079985">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders 50% correctly" time="0.0079235">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; renders 94% correctly" time="0.0081141">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; play indicator renders inside the media container" time="0.0063217">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; play indicator is not rendered after the content/progress section" time="0.0056675">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; play indicator uses the scoped class" time="0.0055523">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; play indicator contains an SVG" time="0.0074935">
+        </testcase>
+        <testcase classname="src/components/ContinueWatchingCard.test.tsx" name="ContinueWatchingCard &gt; play indicator is aria-hidden" time="0.0058692">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/FavoriteHeart.test.tsx" timestamp="2026-12-19T09:48:55.198Z" hostname="DESKTOP-MC73BIP" tests="18" failures="0" errors="0" skipped="0" time="0.9784814">
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; renders a gray (outlined) heart when not favorited" time="0.3825951">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; renders a red (filled) heart when favorited" time="0.0808371">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; calls onToggleFavorite with the correct movie ID when clicked" time="0.0784258">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; does not trigger card navigation when the heart is clicked" time="0.0285783">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; disables the button while the favorite request is pending" time="0.0298862">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; does not call onToggleFavorite when disabled" time="0.0274328">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; has accessible label &quot;Add &lt;title&gt; to favorites&quot; when not favorited" time="0.0241408">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; has accessible label &quot;Remove &lt;title&gt; from favorites&quot; when favorited" time="0.0293254">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; renders the button as &lt;button type=&quot;button&quot;&gt; for keyboard operability" time="0.0308514">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="MovieCard — Favorite Heart &gt; preserves movie title and poster" time="0.0097909">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="RecommendationCard — Favorite Heart &gt; renders a gray (outlined) heart when not favorited" time="0.0447871">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="RecommendationCard — Favorite Heart &gt; renders a red (filled) heart when favorited" time="0.0372874">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="RecommendationCard — Favorite Heart &gt; calls onToggleFavorite with the correct movie ID when clicked" time="0.0233799">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="RecommendationCard — Favorite Heart &gt; disables the button while the favorite request is pending" time="0.0263125">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="RecommendationCard — Favorite Heart &gt; preserves recommendation reason and score" time="0.0074276">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="RecommendationCard — Favorite Heart &gt; shows &quot;New for you&quot; for cold-start recommendations" time="0.0063387">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="FavoritesPage — removing a favorite &gt; a favorited MovieCard toggles to unfavorited when heart is clicked" time="0.0561927">
+        </testcase>
+        <testcase classname="src/components/FavoriteHeart.test.tsx" name="Optimistic update rollback &gt; restores previous state when toggle fails" time="0.0513887">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/HlsPlayer.test.tsx" timestamp="2026-12-19T09:48:55.201Z" hostname="DESKTOP-MC73BIP" tests="16" failures="0" errors="0" skipped="0" time="0.4387203">
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; initializes video element and hls.js with expected configuration &amp; cache-busted manifest" time="0.05434">
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; appends cache-buster cleanly when src already contains query parameters" time="0.0034147">
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; uses native HLS fallback when hls.js is unsupported and browser supports application/vnd.apple.mpegurl" time="0.0203462">
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; displays sorted deduplicated quality levels on MANIFEST_PARSED and handles manual vs Auto selection" time="0.0136786">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m, [32m&apos;1280x720&apos;[39m, [32m&apos;1920x1080&apos;[39m, [32m&apos;1920x1080&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m1080[39m, [33m720[39m, [33m480[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; synchronizes LEVEL_SWITCHED badge without re-entering onChange loop" time="0.0058909">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m, [32m&apos;1280x720&apos;[39m, [32m&apos;1920x1080&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m1080[39m, [33m720[39m, [33m480[39m, [33m360[39m ]
+[HLS] Level switched to: [33m1[39m (480p)
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; applies initialTime on manifest parse and when updated after metadata loads without destroying instances" time="0.005634">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m480[39m, [33m360[39m ]
+[watch-progress] resume applied { appliedPosition: [33m12[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; attempts bounded recovery on recoverable network errors and shows error UI with Retry after exhaustion" time="0.2250272">
+            <system-out>
+[HLS] Error: networkError fragLoadError fatal: [33mtrue[39m
+[HLS] Error: networkError fragLoadError fatal: [33mtrue[39m
+[HLS] Error: networkError fragLoadError fatal: [33mtrue[39m
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; surfaces error banner immediately on unrecoverable manifestLoadError without calling startLoad" time="0.0176196">
+            <system-out>
+[HLS] Error: networkError manifestLoadError fatal: [33mtrue[39m
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; recovers once on fatal MEDIA_ERROR and displays user-facing error on second fatal MEDIA_ERROR" time="0.0190399">
+            <system-out>
+[HLS] Error: mediaError bufferAppendError fatal: [33mtrue[39m
+[HLS] Error: mediaError bufferAppendError fatal: [33mtrue[39m
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; cleans up Hls, Plyr, and event listeners on unmount and ignores late MANIFEST_PARSED callbacks" time="0.0065585">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m480[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; destroys previous Hls &amp; Plyr instances and initializes new stream when src changes" time="0.0047055">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m480[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; invokes watch progress callbacks (onTimeUpdate, onPause, onEnded) and sliding-session event" time="0.0055125">
+            <system-out>
+[watch-progress] video event {
+  event: [32m&apos;timeupdate&apos;[39m,
+  movieSrc: [32m&apos;master.m3u8&apos;[39m,
+  currentTime: [33m16.25[39m,
+  duration: [33m40[39m,
+  paused: [33mtrue[39m,
+  readyState: [33m0[39m
+}
+[watch-progress] video event { event: [32m&apos;pause&apos;[39m, currentTime: [33m16.25[39m, duration: [33m40[39m }
+[watch-progress] video event { event: [32m&apos;ended&apos;[39m, duration: [33m40[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; configures localized Plyr labels and omits captions control when subtitles are unsupported (UI-T26)" time="0.023447">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m480[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; does not destroy or re-init Hls or Plyr on re-render (UI-T12)" time="0.0057576">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m480[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; attaches WebVTT &lt;track&gt; elements, enables Plyr captions when tracks exist, and cleans up on unmount (FG-D02..D13)" time="0.0164987">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m, [32m&apos;854x480&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m480[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/components/HlsPlayer.test.tsx" name="HlsPlayer component tests (mocked media APIs) &gt; sets crossorigin=&quot;anonymous&quot; when subtitle URL resolves cross-origin and keeps captions Off when none default" time="0.0081656">
+            <system-out>
+[HLS] Manifest parsed — levels: [ [32m&apos;640x360&apos;[39m ]
+[HLS] Quality menu will show: [ [33m0[39m, [33m360[39m ]
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/Navbar.test.tsx" timestamp="2026-12-19T09:48:55.204Z" hostname="DESKTOP-MC73BIP" tests="24" failures="0" errors="0" skipped="0" time="1.1940569">
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Structure &gt; renders one global &lt;nav&gt; element" time="0.6085071">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Structure &gt; nav has the &quot;navbar&quot; class" time="0.0691312">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Structure &gt; renders brand link with text &quot;MovSug&quot;" time="0.0196448">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Structure &gt; renders the navbar-links container" time="0.0251149">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Structure &gt; brand and navbar-links are separate siblings" time="0.0245842">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Selectors rendered &gt; renders ThemeSelector (segmented control with theme options)" time="0.0368852">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Selectors rendered &gt; renders LanguageSelector (segmented control with VI/EN)" time="0.0253866">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Guest state &gt; renders Login link for guests" time="0.0275304">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Guest state &gt; does not render Logout for guests" time="0.0142962">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Guest state &gt; does not render admin links for guests" time="0.0138296">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Authenticated user state &gt; renders Profile link for authenticated user" time="0.0187192">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Authenticated user state &gt; renders Logout button for authenticated user" time="0.0311444">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Authenticated user state &gt; does not render Login link for authenticated user" time="0.0119309">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Authenticated user state &gt; does not render admin links for regular user" time="0.014107">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Admin state &gt; renders admin navigation links for admin users" time="0.0592362">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Admin state &gt; admin links point to correct routes" time="0.0150647">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Admin state &gt; still renders Logout and Profile for admin" time="0.0147277">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — i18n labels &gt; Home link renders with translated default value" time="0.0157545">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — i18n labels &gt; Favorites link renders with translated default value" time="0.0097412">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Active route highlighting &gt; Home link has &quot;active&quot; class on / route" time="0.0097399">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — Active route highlighting &gt; Favorites link has &quot;active&quot; class on /favorites route" time="0.0147047">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — No inline overflow styles &gt; no element in the navbar has an inline width set to 100vw or a fixed pixel width" time="0.0360701">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar — No inline overflow styles &gt; navbar itself does not have an inline fixed width or 100vw" time="0.0293298">
+        </testcase>
+        <testcase classname="src/components/Navbar.test.tsx" name="Navbar + Footer — App shell layout &gt; app-shell renders both navbar and footer" time="0.0453583">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/SiteFooter.test.tsx" timestamp="2026-12-19T09:48:55.206Z" hostname="DESKTOP-MC73BIP" tests="10" failures="0" errors="0" skipped="0" time="0.4462805">
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; renders a semantic &lt;footer&gt; element" time="0.2628328">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; renders the current year and MovSug" time="0.0130315">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; renders the English disclaimer text by default (mock returns default value)" time="0.0046168">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; has a translated accessible label" time="0.0181208">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; renders exactly one footer element" time="0.0237499">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; has the site-footer class for styling" time="0.0187707">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter &gt; contains copyright and disclaimer paragraphs" time="0.0226915">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter — layout integration &gt; footer is outside main content when rendered alongside" time="0.0332237">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter — layout integration &gt; only one global footer is present in the layout" time="0.0236132">
+        </testcase>
+        <testcase classname="src/components/SiteFooter.test.tsx" name="SiteFooter — layout integration &gt; footer renders on a non-Home route context" time="0.0220774">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/SourceAttribution.test.tsx" timestamp="2026-12-19T09:48:55.208Z" hostname="DESKTOP-MC73BIP" tests="4" failures="0" errors="0" skipped="0" time="0.3843397">
+        <testcase classname="src/components/SourceAttribution.test.tsx" name="SourceAttribution (FIN-04F UI-02/UI-03) &gt; renders nothing when all source/license fields are empty" time="0.018462">
+        </testcase>
+        <testcase classname="src/components/SourceAttribution.test.tsx" name="SourceAttribution (FIN-04F UI-02/UI-03) &gt; preserves source attribution name, URL, license, and attribution text" time="0.2317605">
+        </testcase>
+        <testcase classname="src/components/SourceAttribution.test.tsx" name="SourceAttribution (FIN-04F UI-02/UI-03) &gt; renders decorative external-link icon with aria-hidden=&quot;true&quot; inside links" time="0.1178494">
+        </testcase>
+        <testcase classname="src/components/SourceAttribution.test.tsx" name="SourceAttribution (FIN-04F UI-02/UI-03) &gt; renders TMDB disclaimer only when source is TMDB" time="0.0138744">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/StarRating.test.tsx" timestamp="2026-12-19T09:48:55.209Z" hostname="DESKTOP-MC73BIP" tests="18" failures="0" errors="0" skipped="0" time="0.9052393">
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; renders exactly 5 star buttons" time="0.2661786">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; does NOT render numeric labels 1-5 as visible text" time="0.0097926">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; renders SVG elements inside each star button" time="0.0069713">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; rating 0 renders five unselected stars" time="0.0060995">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; rating 3 renders first three stars as filled" time="0.007025">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; rating 5 renders all five stars as filled" time="0.0057355">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; null rating renders zero filled stars" time="0.005444">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; clicking star 4 calls onRate with 4" time="0.042098">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; clicking star 1 calls onRate with 1" time="0.0324393">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; hovering star 4 previews four filled stars" time="0.0384589">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; leaving the control restores the saved rating" time="0.1169469">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; all buttons are disabled when disabled prop is true" time="0.0361826">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; does not call onRate when disabled" time="0.032417">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; does not show hover preview when disabled" time="0.0326652">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; each star has correct aria-label" time="0.0946331">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; selected stars have aria-pressed=&quot;true&quot;" time="0.049771">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; each star is a native &lt;button type=&quot;button&quot;&gt;" time="0.0889825">
+        </testcase>
+        <testcase classname="src/components/StarRating.test.tsx" name="StarRating &gt; supports keyboard Enter activation" time="0.0304358">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/ThemeSelector.test.tsx" timestamp="2026-12-19T09:48:55.211Z" hostname="DESKTOP-MC73BIP" tests="15" failures="0" errors="0" skipped="0" time="1.6211975">
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; renders the theme control group" time="0.3709302">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; renders Light, Dark, and System buttons" time="0.1875213">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; marks System as active by default" time="0.0569005">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; marks Light as active when selected" time="0.2145743">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; marks Dark as active when selected" time="0.1127891">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; clicking Dark sets data-theme=&quot;dark&quot;" time="0.1177272">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; clicking Light sets data-theme=&quot;light&quot;" time="0.195094">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; saves selection to localStorage" time="0.1132622">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; buttons are keyboard accessible with Tab and Enter" time="0.1358094">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; all buttons have type=&quot;button&quot;" time="0.0261801">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; loads stored &quot;dark&quot; on mount" time="0.047962">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; theme options use shared segmented-control classes" time="0.0174379">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; active theme option has segmented-control__option--active class" time="0.0068395">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; each button has an icon wrapped in segmented-control__icon" time="0.007544">
+        </testcase>
+        <testcase classname="src/components/ThemeSelector.test.tsx" name="ThemeSelector &gt; each button has a label wrapped in segmented-control__label" time="0.0072307">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/hooks/useAuthAndAdminPages.test.tsx" timestamp="2026-12-19T09:48:55.212Z" hostname="DESKTOP-MC73BIP" tests="4" failures="0" errors="0" skipped="0" time="1.1470772">
+        <testcase classname="src/hooks/useAuthAndAdminPages.test.tsx" name="Auth hooks, password reset pages, and AdminUsersPage &gt; AuthProvider loads user with token, handles invalidation event and logout" time="0.539956">
+        </testcase>
+        <testcase classname="src/hooks/useAuthAndAdminPages.test.tsx" name="Auth hooks, password reset pages, and AdminUsersPage &gt; useAutoRefreshSession refreshes aged active access token and ignores non-access tokens" time="0.0171668">
+        </testcase>
+        <testcase classname="src/hooks/useAuthAndAdminPages.test.tsx" name="Auth hooks, password reset pages, and AdminUsersPage &gt; ForgotPasswordPage and ResetPasswordPage validate input and submit tokens cleanly" time="0.3050659">
+        </testcase>
+        <testcase classname="src/hooks/useAuthAndAdminPages.test.tsx" name="Auth hooks, password reset pages, and AdminUsersPage &gt; AdminUsersPage renders users, toggles role on confirm, and handles force password reset modal" time="0.281694">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/hooks/useFavoritesAndMovies.test.tsx" timestamp="2026-12-19T09:48:55.213Z" hostname="DESKTOP-MC73BIP" tests="3" failures="0" errors="0" skipped="0" time="0.2701731">
+        <testcase classname="src/hooks/useFavoritesAndMovies.test.tsx" name="useFavorites hook &gt; manages guest favorites via localStorage" time="0.0375123">
+        </testcase>
+        <testcase classname="src/hooks/useFavoritesAndMovies.test.tsx" name="useFavorites hook &gt; loads authenticated favorites and rolls back optimistic toggle on API failure" time="0.07491">
+        </testcase>
+        <testcase classname="src/hooks/useFavoritesAndMovies.test.tsx" name="useMovies hook &gt; fetches paginated movies with filters and exposes error state on rejection" time="0.1543523">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/i18n/languageStorage.test.ts" timestamp="2026-12-19T09:48:55.214Z" hostname="DESKTOP-MC73BIP" tests="8" failures="0" errors="0" skipped="0" time="0.0103365">
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; isAppLanguage &gt; returns true for valid languages" time="0.0030659">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; isAppLanguage &gt; returns false for invalid languages" time="0.0003858">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; saveLanguage &gt; saves the language to localStorage" time="0.0006273">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; saveLanguage &gt; handles localStorage exceptions gracefully" time="0.0026381">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; loadLanguage &gt; loads the language from localStorage if valid" time="0.0005349">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; loadLanguage &gt; returns default (vi) if no language is stored" time="0.0001453">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; loadLanguage &gt; returns default (vi) if stored language is invalid" time="0.0001578">
+        </testcase>
+        <testcase classname="src/i18n/languageStorage.test.ts" name="languageStorage &gt; loadLanguage &gt; handles localStorage exceptions gracefully" time="0.000373">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/i18n/locales.integrity.test.ts" timestamp="2026-12-19T09:48:55.215Z" hostname="DESKTOP-MC73BIP" tests="6" failures="0" errors="0" skipped="0" time="0.0237438">
+        <testcase classname="src/i18n/locales.integrity.test.ts" name="i18n locale integrity (P0-03) &gt; detector catches both top-level and nested duplicate keys" time="0.0057436">
+        </testcase>
+        <testcase classname="src/i18n/locales.integrity.test.ts" name="i18n locale integrity (P0-03) &gt; has zero duplicate keys across every EN and VI locale file" time="0.0071537">
+        </testcase>
+        <testcase classname="src/i18n/locales.integrity.test.ts" name="i18n locale integrity (P0-03) &gt; maintains EN/VI key parity across all namespaces (accounting for plural suffixes)" time="0.004293">
+        </testcase>
+        <testcase classname="src/i18n/locales.integrity.test.ts" name="i18n locale integrity (P0-03) &gt; exposes every required movies:favorites.* key in both EN and VI" time="0.0014665">
+        </testcase>
+        <testcase classname="src/i18n/locales.integrity.test.ts" name="i18n locale integrity (P0-03) &gt; uses MovSug branding in common.json EN/VI with zero Laetus product references (UI-T01..UI-T03)" time="0.0008491">
+        </testcase>
+        <testcase classname="src/i18n/locales.integrity.test.ts" name="i18n locale integrity (P0-03) &gt; exposes all FIN-04F playback and source-card localization keys in EN and VI (UI-T10, UI-T11)" time="0.0008293">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/AdminDashboardAndProfile.test.tsx" timestamp="2026-12-19T09:48:55.216Z" hostname="DESKTOP-MC73BIP" tests="3" failures="0" errors="0" skipped="0" time="0.2185427">
+        <testcase classname="src/pages/AdminDashboardAndProfile.test.tsx" name="AdminDashboardPage, AdminAuditLogsPage, and ProfilePage &gt; AdminDashboardPage renders fetched metrics and error state" time="0.1264459">
+        </testcase>
+        <testcase classname="src/pages/AdminDashboardAndProfile.test.tsx" name="AdminDashboardPage, AdminAuditLogsPage, and ProfilePage &gt; AdminAuditLogsPage renders empty state, log rows, and error state" time="0.0737723">
+        </testcase>
+        <testcase classname="src/pages/AdminDashboardAndProfile.test.tsx" name="AdminDashboardPage, AdminAuditLogsPage, and ProfilePage &gt; ProfilePage renders loading, guest redirect, and authenticated sections" time="0.0150904">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/AuthPages.test.tsx" timestamp="2026-12-19T09:48:55.216Z" hostname="DESKTOP-MC73BIP" tests="2" failures="0" errors="0" skipped="0" time="0.6744573">
+        <testcase classname="src/pages/AuthPages.test.tsx" name="LoginPage and RegisterPage &gt; LoginPage validates empty inputs and merges guest data before navigating home" time="0.55036">
+        </testcase>
+        <testcase classname="src/pages/AuthPages.test.tsx" name="LoginPage and RegisterPage &gt; RegisterPage validates inputs and navigates to /login upon successful registration" time="0.1210833">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/AuthSecurityFlows.test.tsx" timestamp="2026-12-19T09:48:55.217Z" hostname="DESKTOP-MC73BIP" tests="4" failures="0" errors="0" skipped="0" time="1.2245231">
+        <testcase classname="src/pages/AuthSecurityFlows.test.tsx" name="AuthSecurityFlows UI compatibility &gt; displays locked-account recovery CTA on suspect login failure in EN and VI" time="0.7053796">
+        </testcase>
+        <testcase classname="src/pages/AuthSecurityFlows.test.tsx" name="AuthSecurityFlows UI compatibility &gt; shows localized rate-limit feedback with Retry-After seconds" time="0.0591306">
+        </testcase>
+        <testcase classname="src/pages/AuthSecurityFlows.test.tsx" name="AuthSecurityFlows UI compatibility &gt; clears stale session token on password-change confirmation success and formats replay errors" time="0.0647729">
+        </testcase>
+        <testcase classname="src/pages/AuthSecurityFlows.test.tsx" name="AuthSecurityFlows UI compatibility &gt; localizes Register -&gt; Login CTA, password checklist, ForgotPassword, and ResetPassword in Vietnamese (UAT-07..UAT-09)" time="0.3922962">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/FavoritesPage.test.tsx" timestamp="2026-12-19T09:48:55.217Z" hostname="DESKTOP-MC73BIP" tests="3" failures="0" errors="0" skipped="0" time="0.5980663">
+        <testcase classname="src/pages/FavoritesPage.test.tsx" name="FavoritesPage EN/VI rendering (P0-03) &gt; renders guest empty state cleanly in EN and VI" time="0.4436219">
+        </testcase>
+        <testcase classname="src/pages/FavoritesPage.test.tsx" name="FavoritesPage EN/VI rendering (P0-03) &gt; renders guest singular and plural sync messages in EN and VI" time="0.0129058">
+        </testcase>
+        <testcase classname="src/pages/FavoritesPage.test.tsx" name="FavoritesPage EN/VI rendering (P0-03) &gt; renders authenticated empty state and authenticated favorites list with remove label in EN/VI" time="0.1385088">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/HomePage.test.tsx" timestamp="2026-12-19T09:48:55.218Z" hostname="DESKTOP-MC73BIP" tests="20" failures="0" errors="0" skipped="0" time="0.9557679">
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; English mode displays the canonical English featured title" time="0.1781398">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Vietnamese mode displays title_vi when available" time="0.0184408">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Vietnamese mode falls back to English title when title_vi is missing" time="0.0168123">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; blank title_vi falls back to English title" time="0.0154403">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; English mode ignores an available title_vi" time="0.0168849">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; English mode displays Watch Now" time="0.0666655">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; English mode displays More Info" time="0.0183648">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Vietnamese mode displays Xem ngay" time="0.0176584">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Vietnamese mode displays Xem thông tin" time="0.0185572">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; changing language updates the banner without reloading" time="0.0274572">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; changing language does not select another featured movie" time="0.0726527">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; changing language does not refetch recommendations solely for banner translation" time="0.019076">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Watch button still opens the correct movie" time="0.0182984">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; More Info still opens the correct movie detail" time="0.0169811">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Watch Now link has localized aria-label with movie title" time="0.0207042">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; More Info link has localized aria-label with movie title" time="0.0159471">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Vietnamese aria-labels use localized movie title" time="0.0165748">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; backdrop has accessible img role with localized alt text" time="0.2754902">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; Vietnamese backdrop alt text uses localized title" time="0.0865744">
+        </testcase>
+        <testcase classname="src/pages/HomePage.test.tsx" name="HomePage — Hero Banner i18n &gt; theme selection remains unchanged" time="0.015467">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/MovieDetailPage.test.tsx" timestamp="2026-12-19T09:48:55.220Z" hostname="DESKTOP-MC73BIP" tests="32" failures="0" errors="0" skipped="0" time="3.1500732">
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; renders .movie-banner when no video is ready" time="0.1269145">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; .movie-banner__bg is inside .movie-banner" time="0.0334434">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; .movie-banner__img is inside .movie-banner" time="0.0614116">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; .movie-player-container is NOT inside .movie-banner" time="0.0188882">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; rating section is NOT inside .movie-banner" time="0.0149216">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; metadata block is NOT inside .movie-banner" time="0.0643354">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; movie-banner does NOT appear when video is ready" time="0.0213141">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; .movie-player-container appears when video is ready" time="0.0525752">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; player container has --backdrop modifier when backdrop exists" time="0.0177702">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; player container has --portrait-poster modifier when no backdrop" time="0.0414497">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; banner renders safely when backdrop is missing" time="0.0301626">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — DOM structure &gt; HlsPlayer receives correct src and poster props" time="0.0731161">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; Director renders as an interactive button" time="0.3055234">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; Cast entries render as interactive chips" time="0.0847952">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; Keywords render as interactive chips" time="0.0927778">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; clicking Director calls getMoviesByMetadata with director filter" time="0.1613724">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; clicking keyword calls getMoviesByMetadata with keyword filter" time="0.1391399">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; metadata mode changes section title for director" time="0.1489369">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; metadata mode changes section title for keyword" time="0.1128238">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; metadata mode changes section title for cast" time="0.1365007">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; metadata results display MovieCards, not RecommendationCards" time="0.1119999">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; clear filter restores cached personalized cards" time="0.2357904">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; empty metadata result shows correct empty state" time="0.1289904">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; metadata API failure does not erase personalized results" time="0.2268349">
+            <system-out>
+[watch-progress] resume check {
+  movieId: [32m&apos;movie-1&apos;[39m,
+  savedPosition: [33m0[39m,
+  isCompleted: [33mfalse[39m,
+  meetsMinimum: [33mfalse[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; anonymous users can use metadata discovery" time="0.139822">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — Metadata Discovery &gt; anonymous users do not call /recommendations/me" time="0.0158994">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — FIN-04F Playback UI, Resume, Rating &amp; Deferrals &gt; renders localized release year, guest rating prompt, and omits fabricated PG-16/PG-18 UI (UI-T24, UI-T29, UI-T38)" time="0.0172512">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — FIN-04F Playback UI, Resume, Rating &amp; Deferrals &gt; renders resume banner with dynamic time and handles Resume and Start over (UI-T14, UI-T15)" time="0.2340712">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — FIN-04G Content Classification &amp; Subtitle Integration &gt; blocks player and resume banner behind AgeWarningGate for PG-18 until acknowledged, passing subtitles after confirm (FG-E10, FG-E11, FG-F01)" time="0.0941095">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — FIN-04G Content Classification &amp; Subtitle Integration &gt; navigates back on Cancel without mounting HlsPlayer (FG-E14)" time="0.0794404">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — FIN-04G Content Classification &amp; Subtitle Integration &gt; resets age warning acknowledgment when switching to another movie (FG-E13)" time="0.1034504">
+        </testcase>
+        <testcase classname="src/pages/MovieDetailPage.test.tsx" name="MovieDetailPage — FIN-04G Content Classification &amp; Subtitle Integration &gt; renders General badge and starts unclassified/General playback without warning gate (FG-E09)" time="0.0198999">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/theme/ThemeContext.test.tsx" timestamp="2026-12-19T09:48:55.224Z" hostname="DESKTOP-MC73BIP" tests="16" failures="0" errors="0" skipped="0" time="1.1358326">
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; selecting Light sets data-theme=&quot;light&quot;" time="0.3438706">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; selecting Dark sets data-theme=&quot;dark&quot;" time="0.0810196">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; selecting System uses current system preference (light)" time="0.0805297">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; selecting System uses current system preference (dark)" time="0.085944">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; theme selection is saved to localStorage" time="0.1167007">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; &quot;system&quot; is stored as &quot;system&quot;, not as the resolved value" time="0.0465432">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; stored &quot;light&quot; loads correctly on mount" time="0.0066911">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; stored &quot;dark&quot; loads correctly on mount" time="0.0036362">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; stored &quot;system&quot; loads correctly on mount" time="0.0039685">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; system preference changes update the theme in System mode" time="0.0712664">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; system preference changes do NOT override manually selected Light" time="0.1179655">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; system preference changes do NOT override manually selected Dark" time="0.0475554">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; media-query listeners are cleaned up when switching away from system" time="0.108601">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; invalid localStorage data does not crash rendering" time="0.0055128">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; storage failure does not crash rendering" time="0.0039541">
+        </testcase>
+        <testcase classname="src/theme/ThemeContext.test.tsx" name="ThemeContext &gt; useTheme throws when used outside ThemeProvider" time="0.0082081">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/theme/themeStorage.test.ts" timestamp="2026-12-19T09:48:55.226Z" hostname="DESKTOP-MC73BIP" tests="18" failures="0" errors="0" skipped="0" time="0.0319611">
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; when localStorage is empty" time="0.0040009">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; for invalid stored value &quot;black&quot;" time="0.0010667">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; for invalid stored value &quot;undefined&quot;" time="0.0004967">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; for invalid stored value &quot;null&quot;" time="0.0003496">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; for invalid stored JSON object" time="0.0003456">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;light&quot; when stored value is &quot;light&quot;" time="0.0003216">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;dark&quot; when stored value is &quot;dark&quot;" time="0.0003177">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; when stored value is &quot;system&quot;" time="0.0002916">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;system&quot; when localStorage throws" time="0.0023808">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; persists mode to localStorage" time="0.0005245">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; does not crash when localStorage throws on write" time="0.0020298">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; &quot;light&quot; resolves to &quot;light&quot; regardless of system preference" time="0.0008775">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; &quot;dark&quot; resolves to &quot;dark&quot; regardless of system preference" time="0.0004171">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; &quot;system&quot; resolves to &quot;dark&quot; when prefers-color-scheme: dark" time="0.0004429">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; &quot;system&quot; resolves to &quot;light&quot; when prefers-color-scheme: light" time="0.0003809">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; returns &quot;light&quot; when matchMedia is unavailable" time="0.0002899">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; sets data-theme and color-scheme on &lt;html&gt;" time="0.0123376">
+        </testcase>
+        <testcase classname="src/theme/themeStorage.test.ts" name="themeStorage &gt; can switch theme from dark to light" time="0.0017843">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/formatBytes.test.ts" timestamp="2026-12-19T09:48:55.228Z" hostname="DESKTOP-MC73BIP" tests="3" failures="0" errors="0" skipped="0" time="0.0034735">
+        <testcase classname="src/utils/formatBytes.test.ts" name="formatBytes &gt; formats small values in bytes" time="0.0016886">
+        </testcase>
+        <testcase classname="src/utils/formatBytes.test.ts" name="formatBytes &gt; uses decimal units" time="0.0002268">
+        </testcase>
+        <testcase classname="src/utils/formatBytes.test.ts" name="formatBytes &gt; guards invalid input" time="0.0001274">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/movieFilters.test.ts" timestamp="2026-12-19T09:48:55.228Z" hostname="DESKTOP-MC73BIP" tests="19" failures="0" errors="0" skipped="0" time="0.0313753">
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterBySearch &gt; returns all movies for empty query" time="0.0042818">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterBySearch &gt; returns all movies for whitespace-only query" time="0.0004786">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterBySearch &gt; filters by title case-insensitively" time="0.0020011">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterBySearch &gt; matches partial title" time="0.0006871">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterBySearch &gt; returns empty for no match" time="0.0003854">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterByYear &gt; returns all movies when year is null" time="0.0003478">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterByYear &gt; filters movies by exact year" time="0.0005145">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; filterByYear &gt; returns empty when no movie matches year" time="0.0002042">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; sortMovies &gt; sorts by title ascending" time="0.0148884">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; sortMovies &gt; sorts by title descending" time="0.0004108">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; sortMovies &gt; sorts by year descending (newest first)" time="0.0003444">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; sortMovies &gt; sorts by year ascending (oldest first)" time="0.0002767">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; sortMovies &gt; does not mutate the original array" time="0.0003266">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; getUniqueYears &gt; returns unique years sorted descending" time="0.0003783">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; getUniqueYears &gt; returns empty for empty list" time="0.0001888">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; getUniqueYears &gt; excludes null release years" time="0.0008461">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; applyFilters &gt; applies search + filter + sort together" time="0.0005217">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; applyFilters &gt; returns empty when combined filters match nothing" time="0.0002558">
+        </testcase>
+        <testcase classname="src/utils/movieFilters.test.ts" name="movieFilters &gt; applyFilters &gt; works with no filters (empty search, null year)" time="0.0003478">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/passwordValidator.test.ts" timestamp="2026-12-19T09:48:55.230Z" hostname="DESKTOP-MC73BIP" tests="11" failures="0" errors="0" skipped="0" time="0.0048381">
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; rejects a password shorter than 8 characters" time="0.0018299">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; rejects a password with no uppercase letter" time="0.0002729">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; rejects a password with no digit" time="0.0001481">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; rejects a password with no special character" time="0.0001322">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; rejects a common blocklisted password" time="0.0001049">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; accepts a strong, valid password" time="0.0000908">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; rejects password containing email local part" time="0.0001198">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="validatePassword &gt; skips email check when local part is too short" time="0.0001168">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="isPasswordValid &gt; returns true for a fully valid password" time="0.0001622">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="isPasswordValid &gt; returns false for a weak password" time="0.0001057">
+        </testcase>
+        <testcase classname="src/utils/passwordValidator.test.ts" name="isPasswordValid &gt; returns false for a blocklisted password" time="0.0001283">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/recommendationReason.test.ts" timestamp="2026-12-19T09:48:55.232Z" hostname="DESKTOP-MC73BIP" tests="3" failures="0" errors="0" skipped="0" time="0.0043156">
+        <testcase classname="src/utils/recommendationReason.test.ts" name="getLocalizedRecommendationReason (P0-11) &gt; localizes grounded metadata overlap in EN and VI including reference movie titles" time="0.0023969">
+        </testcase>
+        <testcase classname="src/utils/recommendationReason.test.ts" name="getLocalizedRecommendationReason (P0-11) &gt; localizes profile_similarity_only and cold_start_recent explanations cleanly" time="0.0003364">
+        </testcase>
+        <testcase classname="src/utils/recommendationReason.test.ts" name="getLocalizedRecommendationReason (P0-11) &gt; preserves backward-compatible 2-argument legacy string translation" time="0.0001551">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/authService.test.ts" timestamp="2026-12-19T09:48:55.232Z" hostname="DESKTOP-MC73BIP" tests="4" failures="0" errors="0" skipped="0" time="0.0262413">
+        <testcase classname="src/services/authService.test.ts" name="authService security compatibility &gt; captures status, code, and Retry-After on 429 rate-limited login responses" time="0.0157266">
+        </testcase>
+        <testcase classname="src/services/authService.test.ts" name="authService security compatibility &gt; clears stored token and dispatches invalidation event when refresh gets 401 or 403" time="0.0041134">
+        </testcase>
+        <testcase classname="src/services/authService.test.ts" name="authService security compatibility &gt; clears token cleanly when /auth/me rejects a revoked or suspect session" time="0.0019482">
+        </testcase>
+        <testcase classname="src/services/authService.test.ts" name="authService security compatibility &gt; surfaces structured error codes for replay or invalid confirmation links" time="0.0011477">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/continueWatchingService.test.ts" timestamp="2026-12-19T09:48:55.233Z" hostname="DESKTOP-MC73BIP" tests="48" failures="0" errors="0" skipped="0" time="0.0525951">
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns false for 0%" time="0.0035763">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns false for 92.17% (below threshold)" time="0.0004813">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns false for 94.99%" time="0.0002857">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns true for exactly 95%" time="0.0002707">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns true for 100%" time="0.0002176">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns false for NaN" time="0.0001948">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; returns false for Infinity" time="0.0002186">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="isWatchCompleted &gt; threshold constant is 95" time="0.0002397">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="formatPlaybackTime &gt; formats 28 seconds as 00:28" time="0.000439">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="formatPlaybackTime &gt; formats 84 seconds as 01:24" time="0.0002007">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="formatPlaybackTime &gt; formats 3661 seconds as 01:01:01" time="0.0001687">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="formatPlaybackTime &gt; formats 0 seconds as 00:00" time="0.0002112">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="formatPlaybackTime &gt; handles negative values by clamping to 0" time="0.0001453">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="formatPlaybackTime &gt; handles fractional seconds by flooring" time="0.0001494">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; sends POST to /watch-progress with correct payload" time="0.0053809">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m120[39m,
+    duration_seconds: [33m1800[39m,
+    progress_percent: [33m6.67[39m
+  },
+  keepalive: [33mfalse[39m
+}
+
+[watch-progress] response { status: [33m200[39m, ok: [33mtrue[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; sends Authorization header with Bearer token" time="0.0009265">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m60[39m,
+    duration_seconds: [33m600[39m,
+    progress_percent: [33m10[39m
+  },
+  keepalive: [33mfalse[39m
+}
+
+[watch-progress] response { status: [33m200[39m, ok: [33mtrue[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; skips save when no token is available" time="0.0005736">
+            <system-out>
+[watch-progress] save skipped — no auth token
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; floors currentTime and duration to integers" time="0.0007099">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m120[39m,
+    duration_seconds: [33m1800[39m,
+    progress_percent: [33m6.7[39m
+  },
+  keepalive: [33mfalse[39m
+}
+
+[watch-progress] response { status: [33m200[39m, ok: [33mtrue[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; clamps progress_percent to 100 max" time="0.0007362">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m2000[39m,
+    duration_seconds: [33m1800[39m,
+    progress_percent: [33m100[39m
+  },
+  keepalive: [33mfalse[39m
+}
+
+[watch-progress] response { status: [33m200[39m, ok: [33mtrue[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; does not throw when fetch returns non-ok status" time="0.0023331">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m60[39m,
+    duration_seconds: [33m600[39m,
+    progress_percent: [33m10[39m
+  },
+  keepalive: [33mfalse[39m
+}
+
+[watch-progress] response { status: [33m422[39m, ok: [33mfalse[39m }
+
+            </system-out>
+            <system-err>
+[watch-progress] save failed: 422 Error
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; does not throw when fetch rejects (network error)" time="0.0093856">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m60[39m,
+    duration_seconds: [33m600[39m,
+    progress_percent: [33m10[39m
+  },
+  keepalive: [33mfalse[39m
+}
+
+            </system-out>
+            <system-err>
+[watch-progress] save error Error: Network error
+    at D:/TLTN/movie-recommendation-system/frontend/src/services/continueWatchingService.test.ts:189:51
+    at Mock [90m(file:///D:/TLTN/movie-recommendation-system/frontend/[39mnode_modules/[4m@vitest/spy[24m/dist/index.js:332:34[90m)[39m
+    at Module.saveWatchProgress (D:/TLTN/movie-recommendation-system/frontend/src/services/continueWatchingService.ts:115:23)
+    at D:/TLTN/movie-recommendation-system/frontend/src/services/continueWatchingService.test.ts:190:18
+    at [90mfile:///D:/TLTN/movie-recommendation-system/frontend/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///D:/TLTN/movie-recommendation-system/frontend/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///D:/TLTN/movie-recommendation-system/frontend/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (&lt;anonymous&gt;)
+    at runWithCancel [90m(file:///D:/TLTN/movie-recommendation-system/frontend/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2323:10[90m)[39m
+    at [90mfile:///D:/TLTN/movie-recommendation-system/frontend/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2305:20
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="saveWatchProgress &gt; uses keepalive when specified" time="0.0011387">
+            <system-out>
+[watch-progress] request {
+  method: [32m&apos;POST&apos;[39m,
+  endpoint: [32m&apos;https://api.test.example/api/v1/watch-progress&apos;[39m,
+  payload: {
+    movie_id: [32m&apos;movie-abc&apos;[39m,
+    current_time_seconds: [33m120[39m,
+    duration_seconds: [33m1800[39m,
+    progress_percent: [33m6.67[39m
+  },
+  keepalive: [33mtrue[39m
+}
+
+[watch-progress] response { status: [33m200[39m, ok: [33mtrue[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="getWatchProgress &gt; sends GET to /watch-progress/{movieId}" time="0.0015463">
+            <system-out>
+[watch-progress] loaded { savedPosition: [33m300[39m, duration: [33m1800[39m, isCompleted: [33mfalse[39m }
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="getWatchProgress &gt; returns empty progress when no token" time="0.000499">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="getWatchProgress &gt; returns empty progress on non-ok response" time="0.0007567">
+            <system-err>
+[watch-progress] GET progress failed: 404
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="getWatchHistory &gt; sends GET to /history/me with limit" time="0.000558">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="getWatchHistory &gt; returns empty array when no token" time="0.0016698">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; saves canonical entry with playback_position_seconds" time="0.0029445">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; stores is_completed = true when progress &gt;= 95%" time="0.0005938">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; stores is_completed = false for 92.17%" time="0.0006693">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; short 31s video at 50% remains unfinished" time="0.0004791">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; short 31s video at 92.17% remains unfinished" time="0.0004184">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; upserts by movie_id — does not create duplicates" time="0.0006445">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; tracks multiple movies independently" time="0.0005328">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; getGuestWatchProgressForMovie returns correct entry" time="0.0005831">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; getGuestWatchProgressForMovie returns null for unknown movie" time="0.0002524">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; clearGuestWatchHistory removes all data" time="0.0007251">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; handles corrupt localStorage gracefully" time="0.0011872">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; rejects NaN values by sanitising to 0" time="0.0005593">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; rejects negative values by sanitising to 0" time="0.0004326">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; guest data survives page refresh (persisted in localStorage)" time="0.000512">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; entries are sorted by updated_at when read" time="0.000742">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest watch progress (localStorage) &gt; dispatches custom event when saving" time="0.0007024">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest old entry migration &gt; migrates old entry missing playback_position_seconds" time="0.0007074">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest old entry migration &gt; migrates old entry with current_time_seconds field name" time="0.000652">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest old entry migration &gt; migrates old entry missing is_completed by computing from 95% rule" time="0.0004079">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest old entry migration &gt; skips entries without movie_id" time="0.000646">
+        </testcase>
+        <testcase classname="src/services/continueWatchingService.test.ts" name="guest old entry migration &gt; login merge preserves local data on failed login" time="0.0005529">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/coreServices.test.ts" timestamp="2026-12-19T09:48:55.238Z" hostname="DESKTOP-MC73BIP" tests="6" failures="0" errors="0" skipped="0" time="0.0402552">
+        <testcase classname="src/services/coreServices.test.ts" name="core frontend API services &gt; movieService fetches paginated list, filters, single movie, CRUD, process-hls, status, cancel, and metadata" time="0.0198381">
+        </testcase>
+        <testcase classname="src/services/coreServices.test.ts" name="core frontend API services &gt; movieService preserves structured HTTP status and code on processMovieVideo failure" time="0.0064427">
+        </testcase>
+        <testcase classname="src/services/coreServices.test.ts" name="core frontend API services &gt; ratingService gets/posts ratings and skips cleanly when unauthenticated" time="0.0033938">
+        </testcase>
+        <testcase classname="src/services/coreServices.test.ts" name="core frontend API services &gt; recommendationService and recsysService query personalized &amp; admin explain endpoints" time="0.0024618">
+        </testcase>
+        <testcase classname="src/services/coreServices.test.ts" name="core frontend API services &gt; adminService manages dashboard, logs, users, roles, force-reset, and security audit" time="0.0034749">
+        </testcase>
+        <testcase classname="src/services/coreServices.test.ts" name="core frontend API services &gt; favoriteService supports API favorite IDs, add/remove, and failure fallback" time="0.0014867">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/guestFavorites.test.ts" timestamp="2026-12-19T09:48:55.239Z" hostname="DESKTOP-MC73BIP" tests="12" failures="0" errors="0" skipped="0" time="0.0064277">
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; returns empty array when no data exists" time="0.0023717">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; returns empty array for invalid JSON" time="0.0004171">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; returns empty array for non-array JSON" time="0.0002236">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; filters out non-string values" time="0.0002171">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; returns valid string array" time="0.0001462">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; adds a movie ID to empty favorites" time="0.0001788">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; appends a movie ID to existing favorites" time="0.0001535">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; deduplicates — does not add same ID twice" time="0.0001374">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; removes a movie ID from favorites" time="0.0002161">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; does nothing when removing a non-existent ID" time="0.0002727">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; clears all guest favorites from localStorage" time="0.0003675">
+        </testcase>
+        <testcase classname="src/services/guestFavorites.test.ts" name="Guest Favorites — localStorage &gt; clearing empty favorites is a no-op" time="0.0001317">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/mediaUrl.test.ts" timestamp="2026-12-19T09:48:55.241Z" hostname="DESKTOP-MC73BIP" tests="14" failures="0" errors="0" skipped="0" time="0.0051852">
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; returns null for null" time="0.0018204">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; returns null for undefined" time="0.0001838">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; returns null for empty string" time="0.0001142">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; adds leading slash to relative media path" time="0.0001927">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; adds leading slash to relative poster path" time="0.0000987">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; preserves root-relative path unchanged" time="0.0000793">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; preserves root-relative poster path" time="0.0002324">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; strips stale HTTP IP URL to /media/ path" time="0.0000998">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; strips stale localhost URL to /media/ path" time="0.0001062">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; rejects HTTP URL without /media/ segment" time="0.0000706">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; preserves external HTTPS URL" time="0.0000732">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; preserves same-origin HTTPS URL" time="0.0000621">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; never returns an http:// URL" time="0.000322">
+        </testcase>
+        <testcase classname="src/services/mediaUrl.test.ts" name="resolveMediaUrl &gt; does not duplicate /media/ prefix" time="0.0002093">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/movieSourceService.test.ts" timestamp="2026-12-19T09:48:55.243Z" hostname="DESKTOP-MC73BIP" tests="5" failures="0" errors="0" skipped="0" time="0.0183134">
+        <testcase classname="src/services/movieSourceService.test.ts" name="getMovieSourceStatus &gt; GETs the admin source endpoint with the bearer token" time="0.0110999">
+        </testcase>
+        <testcase classname="src/services/movieSourceService.test.ts" name="getMovieSourceStatus &gt; throws MovieSourceStatusError for HTTP 401" time="0.0026712">
+        </testcase>
+        <testcase classname="src/services/movieSourceService.test.ts" name="getMovieSourceStatus &gt; throws MovieSourceStatusError for HTTP 403" time="0.000886">
+        </testcase>
+        <testcase classname="src/services/movieSourceService.test.ts" name="getMovieSourceStatus &gt; throws MovieSourceStatusError for HTTP 404" time="0.0006634">
+        </testcase>
+        <testcase classname="src/services/movieSourceService.test.ts" name="getMovieSourceStatus &gt; reports network failures with a null status" time="0.0006105">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/r2UploadService.test.ts" timestamp="2026-12-19T09:48:55.243Z" hostname="DESKTOP-MC73BIP" tests="46" failures="0" errors="0" skipped="0" time="0.047785">
+        <testcase classname="src/services/r2UploadService.test.ts" name="validateR2VideoFile / resolveVideoContentType &gt; accepts every backend allow-listed type" time="0.0052954">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="validateR2VideoFile / resolveVideoContentType &gt; maps browser alias video/avi to video/x-msvideo" time="0.000602">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="validateR2VideoFile / resolveVideoContentType &gt; falls back to the extension when the browser reports no type (e.g. .mkv)" time="0.0003302">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="validateR2VideoFile / resolveVideoContentType &gt; rejects disallowed types even with a video extension" time="0.0003731">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="validateR2VideoFile / resolveVideoContentType &gt; rejects empty and oversize files" time="0.0003599">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; POSTs the exact backend payload with the bearer token" time="0.0080419">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; maps HTTP 401 to kind" time="0.0015559">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; maps HTTP 403 to kind" time="0.0009128">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; maps HTTP 404 to kind" time="0.0009046">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; maps HTTP 400 to kind" time="0.0007465">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; maps HTTP 502 to kind" time="0.00067">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; maps HTTP 503 to kind" time="0.0005591">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; reads the first message from a FastAPI 422 validation array" time="0.0005583">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="createR2UploadSession &gt; reports network failures" time="0.0015788">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; PUTs the file with exactly the signed headers and no Authorization" time="0.0023835">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; reports real transferred bytes" time="0.0006867">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; classifies an expired presigned URL" time="0.0008564">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; classifies other R2 rejections as put_failed" time="0.0004043">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; classifies network interruption" time="0.0004796">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; aborts via the returned handle" time="0.0005629">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="putFileToR2 &gt; never logs the presigned URL" time="0.0014631">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; POSTs to the completion endpoint and returns the session" time="0.0013458">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 409 &quot;Uploaded object not found. Finish the upload, then retry completion.&quot;" time="0.0009465">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 409 &quot;Upload session expired&quot;" time="0.0010248">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 409 &quot;Upload session is failed&quot;" time="0.0006317">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 422 &quot;Uploaded size 9 bytes does not match declared size 10 bytes.&quot;" time="0.00051">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 502 &quot;Could not verify upload with storage.&quot;" time="0.0004449">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 503 &quot;R2 storage is not configured.&quot;" time="0.0004646">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 401 &quot;Not authenticated&quot;" time="0.000404">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 403 &quot;Upload session belongs to another user&quot;" time="0.000469">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; maps HTTP 404 &quot;Upload session not found&quot;" time="0.0004467">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="completeR2UploadSession &gt; treats a dropped completion request as retryable (endpoint is idempotent)" time="0.0004258">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 409 code=upload_object_missing → object_missing (retryable=true)" time="0.0007118">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 409 code=upload_session_expired → expired (retryable=false)" time="0.0004831">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 409 code=upload_session_not_pending → conflict (retryable=false)" time="0.0003438">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 422 code=upload_verification_failed → mismatch (retryable=false)" time="0.0002819">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 502 code=storage_unavailable → storage_error (retryable=true)" time="0.000312">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 503 code=storage_not_configured → unavailable (retryable=true)" time="0.0003414">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 403 code=upload_session_forbidden → forbidden (retryable=false)" time="0.0005073">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; completion HTTP 404 code=upload_session_not_found → not_found (retryable=false)" time="0.0005283">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; reworded detail no longer breaks the retry decision" time="0.0005881">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; falls back to status/text classification for unknown codes" time="0.0007444">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; initiation HTTP 400 code=upload_too_large → too_large" time="0.0006726">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; initiation HTTP 404 code=movie_not_found → not_found" time="0.000503">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; initiation HTTP 502 code=presign_failed → storage_error" time="0.0005529">
+        </testcase>
+        <testcase classname="src/services/r2UploadService.test.ts" name="machine-readable error codes &gt; initiation HTTP 503 code=storage_not_configured → unavailable" time="0.0007697">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/services/subtitleService.test.ts" timestamp="2026-12-19T09:48:55.247Z" hostname="DESKTOP-MC73BIP" tests="2" failures="0" errors="0" skipped="0" time="0.0230857">
+        <testcase classname="src/services/subtitleService.test.ts" name="subtitleService &gt; fetches public subtitles and admin subtitles with auth header" time="0.0141345">
+        </testcase>
+        <testcase classname="src/services/subtitleService.test.ts" name="subtitleService &gt; uploads, patches, replaces, deletes, and throws SubtitleApiError on failure" time="0.005911">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/admin/MetadataEnrichmentPanel.test.tsx" timestamp="2026-12-19T09:48:55.248Z" hostname="DESKTOP-MC73BIP" tests="5" failures="0" errors="0" skipped="0" time="0.556305">
+        <testcase classname="src/components/admin/MetadataEnrichmentPanel.test.tsx" name="MetadataEnrichmentPanel &gt; triggers TMDB enrichment, pre-selects only missing fields, and applies approved fields" time="0.1010152">
+        </testcase>
+        <testcase classname="src/components/admin/MetadataEnrichmentPanel.test.tsx" name="MetadataEnrichmentPanel &gt; requires explicit overwrite confirmation when replacing existing values" time="0.0988316">
+        </testcase>
+        <testcase classname="src/components/admin/MetadataEnrichmentPanel.test.tsx" name="MetadataEnrichmentPanel &gt; supports candidate switching, rejection, and viewing enrichment history" time="0.114283">
+        </testcase>
+        <testcase classname="src/components/admin/MetadataEnrichmentPanel.test.tsx" name="MetadataEnrichmentPanel &gt; uses theme classes without hardcoded light inline backgrounds across dark and light modes" time="0.1897968">
+        </testcase>
+        <testcase classname="src/components/admin/MetadataEnrichmentPanel.test.tsx" name="MetadataEnrichmentPanel &gt; formats 0-100 backend match_score values without multiplying by 100 or clamping (UAT-05)" time="0.0496362">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/admin/MovieForm.test.tsx" timestamp="2026-12-19T09:48:55.248Z" hostname="DESKTOP-MC73BIP" tests="17" failures="0" errors="0" skipped="0" time="4.2641288">
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm video section &gt; renders both the local fallback upload and the R2 direct upload for an existing movie" time="0.368332">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm video section &gt; does not render upload controls or load source status before the movie exists" time="0.0719562">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm video section &gt; local upload fallback still uses the multipart server upload" time="0.5678998">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm video section &gt; disables the local upload while an R2 upload is busy" time="0.2868868">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm video section &gt; does not trigger HLS processing after R2 completion and hides local encode" time="0.384394">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm video section &gt; a later local upload restores the local encode action" time="0.4509569">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; after a page refresh, an R2-backed movie is recognised from the server and encode stays blocked" time="0.2193759">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; shows an unavailable R2 source (no verified upload) and still blocks encode" time="0.1854843">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; allows encoding for R2 source when hls_processing_supported is true (Phase 3)" time="0.1960769">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; DEF-R2-ENCODE-BTN-01: shows Start Encoding after R2 upload when movie video_status is still no_video" time="0.200175">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; keeps Start Encoding hidden for R2 movie with video_status no_video when source_available is false" time="0.1585441">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; keeps encode available for local sources" time="0.1660751">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; shows a load error without blocking the form (backend still guards encoding)" time="0.1939804">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm source storage persistence &gt; handles the backend R2 guard (409 hls_r2_source_unsupported) and re-syncs status" time="0.3729222">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm FIN-04G age classification &amp; subtitle management integration &gt; shows save-first subtitle instruction when creating a new movie and submits age_rating/content_warning" time="0.1867057">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm FIN-04G age classification &amp; subtitle management integration &gt; hydrates existing age_rating &amp; content_warning and renders SubtitleManager for existing movie" time="0.1348277">
+        </testcase>
+        <testcase classname="src/components/admin/MovieForm.test.tsx" name="MovieForm UAT-01 source video theme classes &gt; renders video-source-panel without hardcoded light inline styles in create and edit modes (including dark theme)" time="0.1154957">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/admin/MovieTable.test.tsx" timestamp="2026-12-19T09:48:55.250Z" hostname="DESKTOP-MC73BIP" tests="18" failures="0" errors="0" skipped="0" time="0.4354597">
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — semantic DOM structure &gt; renders each movie as a semantic &lt;tr&gt;" time="0.1154642">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — semantic DOM structure &gt; renders data items inside semantic &lt;td&gt; elements" time="0.0112067">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — semantic DOM structure &gt; actions cell has className admin-table-actions" time="0.0190931">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — actions inner wrapper &gt; actions cell contains .admin-table-actions__inner wrapper" time="0.0131568">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — actions inner wrapper &gt; Edit and Delete buttons are inside the inner wrapper" time="0.0128016">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — actions inner wrapper &gt; actions cell itself does not receive a flex-specific inline style" time="0.0114511">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — actions inner wrapper &gt; both buttons use type=&quot;button&quot;" time="0.011894">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — action callbacks &gt; Edit button calls onEdit with the correct movie" time="0.0255859">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — action callbacks &gt; Delete button calls onDelete with the correct movie" time="0.0131458">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — content rendering &gt; renders Vietnamese title fallback when no title_vi" time="0.0207551">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — content rendering &gt; renders Vietnamese title when present" time="0.0120624">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — content rendering &gt; renders quality badges when available_qualities is set" time="0.0632706">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — content rendering &gt; renders video status" time="0.0349705">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — content rendering &gt; renders Encode button for uploaded status" time="0.0185123">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — content rendering &gt; renders Re-encode button for ready status" time="0.0106767">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — multiple movies &gt; renders the correct number of rows for multiple movies" time="0.0144673">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — multiple movies &gt; each row has its own inner wrapper" time="0.0137613">
+        </testcase>
+        <testcase classname="src/components/admin/MovieTable.test.tsx" name="MovieTable — multiple movies &gt; action buttons do not wrap into separate DOM rows" time="0.0099">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/admin/R2DirectUpload.test.tsx" timestamp="2026-12-19T09:48:55.252Z" hostname="DESKTOP-MC73BIP" tests="27" failures="0" errors="0" skipped="0" time="1.8970292">
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; starts idle with no progress bar" time="0.0736298">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; runs requesting_url → uploading → verifying → completed with real progress" time="0.5955511">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; never renders the presigned URL" time="0.0399018">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; rejects an invalid file type without calling the API" time="0.0214229">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; rejects an oversize file without calling the API" time="0.0201371">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; shows presign failure (movie not found) and does not start a PUT" time="0.0455966">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; calls onUnauthorized on 401 from the presign endpoint" time="0.0321194">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; shows forbidden (non-admin) without redirecting" time="0.0308279">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; PUT failure: does not call completion and offers no verification retry" time="0.0895007">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; expired presigned URL during PUT is reported as expired" time="0.0698588">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; network interruption during PUT is reported as network failure" time="0.0545034">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; cancel aborts the XHR and ends in cancelled without completion" time="0.0584226">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; cancel while requesting the URL never starts the PUT" time="0.0416529">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 502 is retryable without re-uploading the file" time="0.0790502">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 503 is retryable without re-uploading the file" time="0.0933583">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 409 is retryable without re-uploading the file" time="0.0827021">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion network drop is retryable" time="0.0829019">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 422 &quot;Uploaded size 999 bytes does not match declared size 1000 bytes.&quot; requires a new upload (no retry button)" time="0.0461657">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 409 &quot;Upload session expired&quot; requires a new upload (no retry button)" time="0.0414723">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 409 &quot;Upload session is failed&quot; requires a new upload (no retry button)" time="0.0575335">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; completion 401 triggers onUnauthorized" time="0.0217908">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; still completes when the movie refresh fails" time="0.0423553">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; reports busy state to the parent and disables the picker while busy" time="0.0299658">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload &gt; aborts an in-flight PUT on unmount" time="0.017245">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload — machine-readable completion codes &gt; offers verification retry from code=upload_object_missing even with reworded text, without re-uploading" time="0.0610573">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload — machine-readable completion codes &gt; code=upload_session_expired requires a new upload regardless of text" time="0.0485077">
+        </testcase>
+        <testcase classname="src/components/admin/R2DirectUpload.test.tsx" name="R2DirectUpload — machine-readable completion codes &gt; uses theme-aware CSS classes without hardcoded light inline backgrounds" time="0.0157495">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/admin/SubtitleManager.test.tsx" timestamp="2026-12-19T09:48:55.255Z" hostname="DESKTOP-MC73BIP" tests="2" failures="0" errors="0" skipped="0" time="1.2596167">
+        <testcase classname="src/components/admin/SubtitleManager.test.tsx" name="SubtitleManager &gt; shows save-first notice when movieId is null" time="0.0483494">
+        </testcase>
+        <testcase classname="src/components/admin/SubtitleManager.test.tsx" name="SubtitleManager &gt; lists tracks, uploads valid VTT, toggles default, replaces file, and deletes with confirmation" time="1.2079908">
+        </testcase>
+    </testsuite>
+</testsuites>
