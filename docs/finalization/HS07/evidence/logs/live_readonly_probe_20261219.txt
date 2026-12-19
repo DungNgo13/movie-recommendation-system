@@ -1,0 +1,28 @@
+# Read-Only Production URL Probe — HS07 Audit
+Captured-At-UTC: 2026-12-19T07:53:02Z
+Captured-At-ICT: 2026-12-19T14:53:02+07:00
+Method: Read-only curl HTTP HEAD/GET (no mutations, no auth tokens)
+Target: https://tltn.laetus.io.vn
+
+--- 1. HEAD https://tltn.laetus.io.vn/ ---
+HTTP/1.1 200 OK
+Date: Sat, 19 Dec 2026 07:53:02 GMT
+Content-Type: text/html
+Server: cloudflare
+cf-cache-status: DYNAMIC
+CF-RAY: a6c4d4d0296f3e53-SIN
+
+--- 2. Live Frontend Asset References in HTML ---
+<script type="module" crossorigin src="/assets/index-Dc2_WCm4.js"></script>
+<link rel="stylesheet" crossorigin href="/assets/index-BmechDy9.css">
+Bundle-Match-ef5a4930-Snapshot: EXACT_MATCH
+
+--- 3. GET https://tltn.laetus.io.vn/api/v1/health ---
+HTTP_STATUS: 404
+Body: {"detail":"Not Found"}
+Finding: Dedicated /api/v1/health endpoint is ABSENT on Production (matches backend/app/main.py).
+
+--- 4. GET https://tltn.laetus.io.vn/api/v1/movies?limit=1 ---
+HTTP_STATUS: 200
+Body: {"items":[{"id":"9e235bf4-8644-465b-8515-af92bf09d2c3","title":"Forest Path Walker","title_vi":"Người bộ hành trên lối mòn trong rừng","genres":["Family","Adventure","Documentary"],"available_qualities":"360p,480p,720p,1080p,1440p,2160p","age_rating":"PG16","poster_url":"/media/images/posters/movie_9e235bf4-8644-465b-8515-af92bf09d2c3/poster_20260720_203328.png","backdrop_url":"/media/images/backdrops/movie_9e235bf4-8644-465b-8515-af92bf09d2c3/backdrop_20260720_203335.png","video_status":"ready","video_progress":100,"video_step":"Ready","hls_playlist_url":"/media/videos/hls/movie_9e235bf4-8644-465b-8515-af92bf09d2c3/master.m3u8","release_year":2026,"quality_score":100}],"total":29,"page":1,"limit":1}
+Note: Public catalog total is 29 (increased from 27 at 2026-12-17T15:09:56+07:00 cutover; matches 29 observed during M05 acceptance on 2026-12-17T21:10:40+07:00).

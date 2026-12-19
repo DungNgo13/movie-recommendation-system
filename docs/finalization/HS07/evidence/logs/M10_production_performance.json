@@ -1,0 +1,181 @@
+{
+  "metric": "M10",
+  "measured_at": "2026-12-17T13:49:39.806134+07:00",
+  "release_sha": "ef5a4930712f03ccb2eec3d50a789d464e522554",
+  "environment": "Production VPS via public HTTPS",
+  "endpoint": "https://tltn.laetus.io.vn/api/v1/movies",
+  "measurement_tool": "curl",
+  "warmup_requests": 5,
+  "measured_requests": 20,
+  "http_success_rate": 100,
+  "percentile_method": "nearest-rank",
+  "min_ms": 206.807,
+  "mean_ms": 279.378,
+  "median_ms": 273.94849999999997,
+  "p95_ms": 327.671,
+  "max_ms": 459.832,
+  "threshold_ms": 2000,
+  "result": "PASS",
+  "samples": [
+    {
+      "http_status": 200,
+      "latency_ms": 298.81,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 1
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 267.329,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 2
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 327.671,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 3
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 261.444,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 4
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 315.453,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 5
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 262.891,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 6
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 272.995,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 7
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 315.925,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 8
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 276.052,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 9
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 299.606,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 10
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 213.292,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 11
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 459.832,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 12
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 229.597,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 13
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 234.094,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 14
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 206.807,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 15
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 260.935,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 16
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 274.902,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 17
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 308.539,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 18
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 208.901,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 19
+    },
+    {
+      "http_status": 200,
+      "latency_ms": 292.482,
+      "cache_status": "DYNAMIC",
+      "items_returned": 20,
+      "catalog_total": 27,
+      "request": 20
+    }
+  ]
+}

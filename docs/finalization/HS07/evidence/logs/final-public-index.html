@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons8-movie-50-DiV1y87y.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MovSug — Movie recommendation and streaming platform powered by AI" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>MovSug — Hệ thống gợi ý phim</title>
+  <script type="module" crossorigin src="/assets/index-Dc2_WCm4.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BmechDy9.css">
+</head>
+
+<body>
+  <script>
+    // Theme init — runs before React to prevent flash of wrong theme
+    !function(){try{var t=localStorage.getItem("movie-app-theme");
+    if(t!=="light"&&t!=="dark"&&t!=="system")t="system";
+    var r=t==="system"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):t;
+    document.documentElement.dataset.theme=r;
+    document.documentElement.style.colorScheme=r}catch(e){}}()
+  </script>
+  <div id="root"></div>
+</body>
+
+</html>
