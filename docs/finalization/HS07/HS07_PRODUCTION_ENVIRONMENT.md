@@ -57,7 +57,11 @@ Từ [`evidence/logs/M10_production_performance.json`](./evidence/logs/M10_produ
 - Tỷ lệ HTTP `200`: **`20 / 20 (100%)`** (`cf-cache-status: DYNAMIC`)
 - `min = 206.807 ms` | `median = 273.948 ms` | `mean = 279.378 ms` | **`p95 = 327.671 ms`** (`nearest-rank`) | `max = 459.832 ms` (ngưỡng cam kết `≤ 2,000 ms` → `PASS`).
 
-### 3.3. Ảnh Chụp Giao Diện Production Xác Thực
+### 3.3. Ảnh Chụp Màn Hình Xác Thực
 
-- [`evidence/screenshots/prod_cs_05_ui_vi_cold_start.png`](./evidence/screenshots/prod_cs_05_ui_vi_cold_start.png): Giao diện tiếng Việt thật của `https://tltn.laetus.io.vn` (bản sao nguyên gốc từ gói `M05_PRODUCTION_EVIDENCE_FINAL.zip` đã nghiệm thu, không chứa thông tin cá nhân hay bí mật).
-- **Thiếu sót ảnh chụp**: Hiện **chưa** có ảnh chụp màn hình giao diện GitHub Actions (ví dụ trang Run `49982582838` `6/6` xanh) hay terminal VPS trong workspace. Tuyệt đối không tạo ảnh giả; Owner có thể tự chụp bổ sung trước khi nộp portal nếu muốn trực quan hơn.
+Toàn bộ ảnh chụp (kèm SHA-256 và tên gốc) được ghi nhận tại [`evidence/screenshots/SCREENSHOT_PROVENANCE.md`](./evidence/screenshots/SCREENSHOT_PROVENANCE.md):
+
+- **Giao diện Production trực tiếp (`https://tltn.laetus.io.vn`)**: [`prod_cs_05_ui_vi_cold_start.png`](./evidence/screenshots/prod_cs_05_ui_vi_cold_start.png) (bản sao nguyên gốc từ gói `M05_PRODUCTION_EVIDENCE_FINAL.zip` đã nghiệm thu, không chứa thông tin cá nhân hay bí mật).
+- **Lịch sử GitHub Actions (`39 workflow runs`)**: `6` ảnh do Owner cung cấp ngày `2026-12-19`: [`p01`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p01.png), [`p02`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p02.png), [`p03`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p03.png), [`p04`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p04.png), [`p05`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p05.png), [`p06`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p06.png).
+- **Chi tiết CI Run `#37` (`49982582838`, `ef5a493`, `6/6` xanh, `2m 59s`)**: [`HS07_02_CI_RUN_SUCCESS.png`](./evidence/screenshots/HS07_02_CI_RUN_SUCCESS.png) (do Owner cung cấp ngày `2026-12-19`).
+- *(Không có ảnh chụp terminal nội bộ VPS trong gói nộp công khai; giữ log cutover đã làm sạch thay thế.)*

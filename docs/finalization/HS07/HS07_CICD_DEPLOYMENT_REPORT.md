@@ -6,7 +6,7 @@
 - **Yêu cầu học thuật**: *"Tệp cấu hình pipeline, lịch sử các lần chạy và triển khai, link môi trường đã triển khai."*
 - **Hạn nộp Project Tracking**: `25/12/2026, 22:35`
 - **Ngày kiểm toán lập hồ sơ**: `2026-12-19` (`UTC+7`)
-- **Trạng thái hiện tại**: **`HS07_STATUS = PENDING_OWNER_SUPPLIED_FILES`** *(đã hoàn thiện toàn bộ phần kiểm toán bằng chứng hiện có; **chưa** nhận được tệp `SRC-01` `.docx` gốc và 2 ảnh chụp GitHub Actions từ Owner để đối chiếu/bổ sung cuối; chưa đánh dấu `CLOSED`)*
+- **Trạng thái hiện tại**: **`HS07_STATUS = READY_FOR_FINAL_OWNER_APPROVAL`** *(hồ sơ nộp đã đầy đủ ảnh chụp xác thực do Owner cung cấp, đối chiếu Rubric từ nguồn thứ cấp do Owner chuyển lại, kiểm tra toàn vẹn & làm sạch xong; **chưa** đánh dấu `CLOSED`)*
 - **Xác nhận GVHD (`SUP-02` — kiến trúc VPS không dùng Docker theo `DEC-09`)**: **`SUP-02 = PENDING_SUPERVISOR_CONFIRMATION`** *(theo dõi độc lập, **chưa** được phê duyệt)*
 - **Bối cảnh đóng băng**: `Production Cutover = CLOSED` (`2026-12-17T15:09:56+07:00`), `Feature Freeze = ACTIVE`, `M05 = CLOSED (PASS 5/5)`
 
@@ -39,9 +39,11 @@
    - **Runtime SHA đang phục vụ**: `ef5a4930712f03ccb2eec3d50a789d464e522554` (khớp live bundle `/assets/index-Dc2_WCm4.js` và `/assets/index-BmechDy9.css` xác nhận lại lúc `2026-12-19T07:53:02Z`).
    - **Lưu ý phân biệt với `origin/main`**: Nhánh `origin/main` hiện ở `21e56522b720e7bba0ded7620718e5b7520a3bf4` (PR #8 chỉ cập nhật 1 tệp tài liệu `TEST_AUTOMATION_TRACEABILITY.csv` ngày `2026-12-18`), **chưa triển khai lại** lên runtime Production và không cần triển khai lại.
    - **Alembic DB Revision**: `e4b8c3f1a907` (PostgreSQL `16.16`, `11` migrations, `14` bảng nghiệp vụ — đối chiếu từ `FINAL_RELEASE_ACCEPTANCE.txt` và `deployment-steps.log`; không truy vấn trực tiếp DB Production trong kiểm toán này).
-6. **Đánh giá mức Rubric `TC2.6` phòng thủ trung thực nhất**:
-   - Về **định lượng từng dòng**: CI có 6 công đoạn (chỉ CI), tỷ lệ pass `71.79%` (Level 3), hậu kiểm `journald`/smoke test (Level 3 "không bắt buộc"), nhưng **`Automatic deployments = 0`** (yêu cầu Level 3 `≥ 1`) và **`Commit-to-staging = N/A`** (không có môi trường staging).
-   - **Kết luận trung thực**: **KHÔNG đủ cơ sở để tuyên bố Level 4 hoặc Level 5**. Theo cách chấm nghiêm ngặt từng dòng định lượng, dự án **chưa đạt trọn vẹn mọi điều kiện Level 3** (thiếu CD tự động và staging); xét tổng thể vận hành học thuật, mức bảo vệ hợp lý nhất là **Level 2–3 (Level 3 một phần — CI mạnh và vận hành VPS thủ công có kiểm soát)**, cần minh bạch với GVHD và xin xác nhận **`SUP-02`** về kiến trúc VPS không dùng Docker (`DEC-09`).
+6. **Đánh giá mức Rubric `TC2.6` (đối chiếu chi tiết tại [`HS07_OFFICIAL_RUBRIC_RECONCILIATION.md`](./HS07_OFFICIAL_RUBRIC_RECONCILIATION.md))**:
+   - **Nguồn đối chiếu**: `RUBRIC_SOURCE_VERIFICATION = OWNER_REPORTED_SECONDARY_SOURCE` (ChatGPT đã kiểm tra trực tiếp `SRC-01` `.docx` theo Owner; tệp gốc chưa có tại `.local/graduation-inputs/` để agent tự kiểm lại).
+   - **Kết luận**: **`TC2_6_ALIGNMENT = PARTIAL_LEVEL_3_ALIGNMENT`**. MovSug đạt các yêu cầu CI của Level 3 (`6` CI jobs song song ≥ 2, CI build/test tự động, tỷ lệ pass `71.79% ≥ 60%`, mô tả định tính L3 cho phép deploy thủ công), nhưng có **`0`** lần deploy tự động nên chưa đạt yêu cầu định lượng `≥ 1` automated deployment của Level 3. *(Thời gian lên staging không áp dụng ở L3 theo nguồn đối chiếu; chỉ tính từ L4 ≤ 30 phút và L5 ≤ 15 phút.)*
+   - **Cổng chặn `G6`**: **`G6 = NOT_TRIGGERED_AS_OF_2026-12-19`** (workflow `ci.yml` đang `active`, run `#39` ngày `2026-12-18` đạt `success`; cần giữ CI hoạt động đến ngày bảo vệ `2027-01-21`).
+   - **Không** gán điểm số chính thức và **không** tuyên bố Level 4 hoặc Level 5. **`SUP-02`** theo dõi riêng ở trạng thái **`PENDING_SUPERVISOR_CONFIRMATION`**.
 
 ---
 
@@ -56,7 +58,8 @@
 | Hồ sơ vận hành, backup & diễn tập PG16 | `.local/fin-06c1-manual-r2/*`, `.local/fin-06c3-a/*`, `.local/fin-06c3-b/*`, `.local/fin-product-release-readiness/*` | Đọc báo cáo backup/restore, runbook `PRODUCTION_RELEASE_RUNBOOK.md`, `deploy-movsug.sh`, `rollback-movsug.sh` |
 | Hồ sơ mô phỏng (loại trừ khỏi deploy) | `.local/fin-06c2-script/SIMULATION_TEST_RESULTS.md`, `.local/fin-06c3-pre/fin06c3_pre_summary.json` | Đọc để tách bạch rõ mock/dry-run (`45` + `53`) |
 | Minh chứng M05 đã đóng (bảo toàn nguyên vẹn) | `.local/final-evidence/M05_FINAL_OWNER_ACCEPTANCE.md`, `M05_PRODUCTION_EVIDENCE_FINAL.zip` | Tham chiếu chéo SHA-256 (`7f4777ba...`) và trích sao 1 ảnh giao diện Production công khai sạch |
-| Quy chuẩn Rubric nội bộ | `docs/finalization/FIN-03/CICD_ACCEPTANCE_SPECIFICATION.md`, `OFFICIAL_RUBRIC_REQUIREMENTS.md`, `METRIC_REGISTRY.md` | Đối chiếu `DEC-03`, `DEC-09`, `SUP-02`, `M12.01..M12.06` *(lưu ý `SRC-01` `.docx` gốc vắng mặt trong workspace)* |
+| Quy chuẩn Rubric nội bộ | `docs/finalization/FIN-03/CICD_ACCEPTANCE_SPECIFICATION.md`, `OFFICIAL_RUBRIC_REQUIREMENTS.md`, `METRIC_REGISTRY.md` & [`HS07_OFFICIAL_RUBRIC_RECONCILIATION.md`](./HS07_OFFICIAL_RUBRIC_RECONCILIATION.md) | Đối chiếu `DEC-03`, `DEC-09`, `SUP-02`, `M12.01..M12.06` (`RUBRIC_SOURCE_VERIFICATION = OWNER_REPORTED_SECONDARY_SOURCE`) |
+| Ảnh chụp màn hình xác thực | `evidence/screenshots/` (chi tiết nguồn gốc tại [`SCREENSHOT_PROVENANCE.md`](./evidence/screenshots/SCREENSHOT_PROVENANCE.md)) | `6` ảnh lịch sử GitHub Actions + `1` ảnh Run `#37` (`49982582838`) do Owner cung cấp + `1` ảnh Production từ gói `M05` |
 
 ---
 
@@ -111,7 +114,7 @@ Chi tiết đầy đủ nằm tại [`HS07_PRODUCTION_ENVIRONMENT.md`](./HS07_PR
 - **Khả năng Rollback**: Kịch bản `rollback-movsug.sh`, Runbook Bước `14A/14B`, kiểm chứng tương thích PG16 rollback (`LC-01..LC-13`: `12 PASS`, `1 PASS_WITH_LIMITATIONS`, `0 FAIL`) hỗ trợ rollback runtime `b71b8bec` đối với DB `e4b8c3f1a907` trong điều kiện ràng buộc. *(Chưa từng phải kích hoạt rollback thật trong Cutover ngày `2026-12-16`–`17`.)*
 - **Khoảng trống vận hành cần nêu trung thực**:
   1. **Không có Docker packaging** (`Dockerfile` / `docker-compose.yml` vắng mặt; cần `SUP-02` xác nhận từ GVHD theo `DEC-09`).
-  2. **Không có CD tự động & môi trường Staging** (`0` auto-deploy, không đo được `commit-to-staging`).
+  2. **Không có CD tự động & môi trường Staging** (`0` auto-deploy; không có staging để đo thời gian triển khai cho L4/L5).
   3. **Thiếu endpoint `/api/v1/health`** (trả HTTP `404` xác nhận lại ngày `2026-12-19T07:53:02Z`).
   4. **Thiếu giám sát tập trung & cảnh báo tự động** (chỉ có log cục bộ `journald` và Nginx log; chưa có Prometheus/Grafana/Sentry/Alertmanager/ELK).
   5. **Backup DB cùng máy chủ** (chưa có off-host backup tự động; chưa bao gồm backup tệp media/subtitle vật lý).
@@ -134,13 +137,14 @@ Chi tiết đầy đủ nằm tại [`HS07_PRODUCTION_ENVIRONMENT.md`](./HS07_PR
 
 ---
 
-## 7. Kết Luận, Hồ Sơ Còn Thiếu & Sẵn Sàng Phê Duyệt
+## 7. Kết Luận, Ảnh Chụp Đã Đính Kèm & Hạng Mục Theo Dõi
 
-- Phần bằng chứng kỹ thuật hiện có trong workspace & GitHub REST API đã được kiểm toán đầy đủ, làm sạch và truy vết SHA-256; không phát sinh thay đổi mã nguồn hay triển khai mới.
-- **Tệp từ Owner chưa tìm thấy trong workspace (`PENDING_OWNER_SUPPLIED_FILES`)**:
-  1. `SRC-01` — `Rubric_Do_An_Mon_Hoc_CNPM_v2.docx` (cần để đối chiếu nguyên văn `TC2.6` và mọi gating rule liên quan; chưa có trong workspace hay thư mục người dùng).
-  2. Ảnh chụp màn hình **GitHub Actions run history** do Owner cung cấp.
-  3. Ảnh chụp màn hình **CI Run `49982582838`** do Owner cung cấp.
-  *(Riêng ảnh giao diện **Live Production website** hiện đã có bản sao xác thực `evidence/screenshots/prod_cs_05_ui_vi_cold_start.png` từ gói `M05`.)*
-- **Xác nhận GVHD theo dõi riêng**: **`SUP-02 = PENDING_SUPERVISOR_CONFIRMATION`** (`DEC-09` — kiến trúc VPS Ubuntu/systemd/Nginx/PG16/R2 không dùng Docker); **chưa** được xem là đã chấp thuận.
-- **Trạng thái hiện tại**: **`HS07_STATUS = PENDING_OWNER_SUPPLIED_FILES`** (chuyển sang `READY_FOR_FINAL_OWNER_APPROVAL` ngay sau khi đối chiếu `SRC-01` và nhúng đủ ảnh Owner cung cấp; **chưa** đánh dấu `CLOSED`).
+- Toàn bộ bằng chứng kỹ thuật, lịch sử chạy CI, lịch sử triển khai, báo cáo đối chiếu Rubric và ảnh chụp màn hình xác thực đã được tập hợp, làm sạch và kiểm tra SHA-256; không phát sinh thay đổi mã nguồn hay triển khai mới.
+- **Ảnh chụp màn hình xác thực đã đính kèm** (xem [`evidence/screenshots/SCREENSHOT_PROVENANCE.md`](./evidence/screenshots/SCREENSHOT_PROVENANCE.md)):
+  1. **Lịch sử GitHub Actions (39 runs)**: `6` ảnh [`p01`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p01.png) … [`p06`](./evidence/screenshots/HS07_01_GITHUB_ACTIONS_HISTORY_p06.png) do Owner cung cấp ngày `2026-12-19`.
+  2. **Chi tiết CI Run `#37` (`49982582838`, `ef5a493`, `6/6` xanh, `2m 59s`)**: [`HS07_02_CI_RUN_SUCCESS.png`](./evidence/screenshots/HS07_02_CI_RUN_SUCCESS.png) do Owner cung cấp ngày `2026-12-19`.
+  3. **Giao diện Production trực tiếp (`https://tltn.laetus.io.vn`)**: [`prod_cs_05_ui_vi_cold_start.png`](./evidence/screenshots/prod_cs_05_ui_vi_cold_start.png) sao chép nguyên trạng từ gói `M05` đã nghiệm thu.
+- **Hạng mục theo dõi riêng (không chặn việc nộp hồ sơ HS07)**:
+  1. Bản cục bộ `SRC-01` (`Rubric_Do_An_Mon_Hoc_CNPM_v2.docx`) không nằm tại `.local/graduation-inputs/`; đối chiếu hiện giữ nhãn **`RUBRIC_SOURCE_VERIFICATION = OWNER_REPORTED_SECONDARY_SOURCE`**.
+  2. **`SUP-02 = PENDING_SUPERVISOR_CONFIRMATION`** (`DEC-09` — kiến trúc VPS Ubuntu/systemd/Nginx/PG16/R2 không dùng Docker); **chưa** được xem là đã chấp thuận.
+- **Trạng thái hiện tại**: **`HS07_STATUS = READY_FOR_FINAL_OWNER_APPROVAL`** (xem mẫu ký duyệt tại [`HS07_FINAL_OWNER_ACCEPTANCE.md`](./HS07_FINAL_OWNER_ACCEPTANCE.md); **chưa** đánh dấu `CLOSED`).
