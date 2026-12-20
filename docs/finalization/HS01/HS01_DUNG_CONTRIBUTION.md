@@ -3,7 +3,7 @@
 - **Họ và tên**: Ngô Đình Dũng
 - **MSSV**: `24810080`
 - **GitHub Handle**: [`DungNgo13`](https://github.com/DungNgo13) *(ghi nhận dưới 2 tên Git `DungNgo13` và `Đình Dũng`)*
-- **Trạng thái đối chiếu**: `READY_FOR_MEMBER_REVIEW` *(chưa ký xác nhận cuối)*
+- **Trạng thái đối chiếu**: `CLOSED` *(đã ghi nhận xác nhận `OWNER_REPORTED_CONFIRMATION` ngày `2026-12-20 19:26:42 +07:00`; không tạo chữ ký giả)*
 - **Nguyên tắc**: Phân tách rõ **8 nhóm công việc**, dẫn chiếu bằng chứng xác thực và **không** tự quy số giờ hay tỷ lệ `%` đóng góp cuối khi chưa có xác nhận hai bên.
 
 ---

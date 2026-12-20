@@ -14,9 +14,9 @@
 | [`HS01_DUNG_CONTRIBUTION.md`](./HS01_DUNG_CONTRIBUTION.md) | Báo cáo đóng góp Ngô Đình Dũng (`24810080`) |
 | [`HS01_HOANG_CONTRIBUTION.md`](./HS01_HOANG_CONTRIBUTION.md) | Báo cáo đóng góp Nguyễn Thanh Hoàng (`24810082`) |
 | [`HS01_M02_TRACEABILITY.md`](./HS01_M02_TRACEABILITY.md) | Đối chiếu M02, dual-gap (`56đ` / `45đ`), yêu cầu `SUP-02`/`FIN4-09` & lộ trình 17 gói |
-| [`HS01_MEMBER_CONFIRMATION.md`](./HS01_MEMBER_CONFIRMATION.md) | Phiếu xác nhận hai thành viên (chưa ký) |
-| [`HS01_DUNG_MEMBER_CONFIRMATION.docx`](./HS01_DUNG_MEMBER_CONFIRMATION.docx) | Bản Word dự thảo điền sẵn dữ liệu thực tế cho Dũng (chưa ký) |
-| [`HS01_HOANG_MEMBER_CONFIRMATION.docx`](./HS01_HOANG_MEMBER_CONFIRMATION.docx) | Bản Word dự thảo điền sẵn dữ liệu thực tế cho Hoàng (chưa ký) |
+| [`HS01_MEMBER_CONFIRMATION.md`](./HS01_MEMBER_CONFIRMATION.md) | Phiếu xác nhận hai thành viên (đã ghi nhận xác nhận OWNER_REPORTED_CONFIRMATION; không chữ ký giả) |
+| [`HS01_DUNG_MEMBER_CONFIRMATION.docx`](./HS01_DUNG_MEMBER_CONFIRMATION.docx) | Bản Word dự thảo điền sẵn dữ liệu thực tế cho Dũng (đã ghi nhận xác nhận OWNER_REPORTED_CONFIRMATION; không chữ ký giả) |
+| [`HS01_HOANG_MEMBER_CONFIRMATION.docx`](./HS01_HOANG_MEMBER_CONFIRMATION.docx) | Bản Word dự thảo điền sẵn dữ liệu thực tế cho Hoàng (đã ghi nhận xác nhận OWNER_REPORTED_CONFIRMATION; không chữ ký giả) |
 | [`HS01_SUBMISSION_CONTENT.md`](./HS01_SUBMISSION_CONTENT.md) | Nội dung tiếng Việt dự kiến nộp cổng trường |
 | [`SHA256SUMS.txt`](./SHA256SUMS.txt) | Mã băm SHA-256 cho toàn bộ tệp trong `HS01/` |
 

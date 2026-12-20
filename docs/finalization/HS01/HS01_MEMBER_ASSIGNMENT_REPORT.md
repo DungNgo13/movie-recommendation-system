@@ -5,7 +5,7 @@
 - **Production URL**: <https://tltn.laetus.io.vn> (`ef5a4930712f03ccb2eec3d50a789d464e522554`, DB `e4b8c3f1a907`)
 - **Hạn nộp**: `25/12/2026, 16:48 UTC+7`
 - **Ngày lập báo cáo**: `2026-12-19` (`UTC+7`)
-- **Trạng thái đề xuất**: **`HS01_STATUS = READY_FOR_MEMBER_REVIEW`** *(chưa đánh dấu `CLOSED` — cần xác nhận của cả 2 thành viên)*
+- **Trạng thái đề xuất**: **`HS01_STATUS = CLOSED`** *(đã đóng ngày `2026-12-20 19:26:42 +07:00` theo xác nhận của 2 thành viên & phê duyệt Owner; không tạo chữ ký giả)*
 - **Trạng thái `M02` liên kết**: **`M02_STATUS = PARTIAL / NOT_READY_FOR_PASS`** *(không tự động kết luận đạt `M02 >= 80%`)*
 
 ---
