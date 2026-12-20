@@ -11,7 +11,7 @@
 ## 1. Phân Tách Đóng Góp Thực Tế Theo 8 Nhóm Công Việc
 
 ### 1.1. Technical Implementation (Triển khai kỹ thuật)
-- **Lịch sử Git**: `284` commits trên `origin/main` (`2026-03-19` → `2026-12-18`), `290` commits trên `--all` (`272` `DungNgo13` + `18` `Đình Dũng`).
+- **Lịch sử Git**: `284` commits trên `origin/main` (`2026-03-19` → `2026-12-18`), `291` commits trên `--all` (`273` `DungNgo13` + `18` `Đình Dũng`).
 - **Đầu việc chính đã xác minh**:
   - Khung FastAPI/React 19/Vite, mô hình SQLAlchemy & `11` Alembic migrations (`e4b8c3f1a907`, `14` bảng nghiệp vụ) — [`75d37667`](https://github.com/DungNgo13/movie-recommendation-system/commit/75d37667c76134640382041e580c786401d8f8b5), [`a7b1131`](https://github.com/DungNgo13/movie-recommendation-system/commit/a7b1131), [`47c4ebe5`](https://github.com/DungNgo13/movie-recommendation-system/commit/47c4ebe5f383adc76dca20a2f6266cb32fb02ae5).
   - Xác thực & gia cố bảo mật `F01` (`P0-04..07`, `F-01/02/03`, di chuyển `python-jose` → `PyJWT==2.15.1` sạch CVE, SHA-256 reset token digest, bỏ password oracle) — [`1adb825f`](https://github.com/DungNgo13/movie-recommendation-system/commit/1adb825f42822a86373255b074ab204f06f5f4d3), [`ab8154e2`](https://github.com/DungNgo13/movie-recommendation-system/commit/ab8154e2dec4aa34b0e718eff6707335bda4be8c).
@@ -32,8 +32,8 @@
 - **Chưa hoàn tất**: Chu kỳ cải tiến `Round 1 → Round 2` gắn với người dùng thật (`M08 = 0/15` người) và xác nhận `SUP-03` từ GVHD.
 
 ### 1.5. Documentation (Tài liệu hóa)
-- Biên soạn các hồ sơ `FIN-01..FIN-07`, `HS07`, `HS06`, `HS01`, và `11` dòng trong [`AI_USAGE_LOG.md`](../FIN-07/AI_USAGE_LOG.md).
-- **Chưa hoàn tất**: Bản thảo Chương 2–4 `Bao cao KLTN` (`SRC-11`) và sơ đồ `.drawio` đồng bộ (`WP-D10`).
+- Biên soạn các hồ sơ `FIN-01..FIN-07`, `HS07`, `HS06`, `HS01`, và `11` dòng trong [`AI_USAGE_LOG.md`](../FIN-07/AI_USAGE_LOG.md), hồ sơ `HS04` (`137` prompt xác minh), `HS05` (`TC2.4`), và các gói tiếp quản `HOANG_EVIDENCE_RECOVERY` (`2026-12-20`).
+- **Cập nhật `2026-12-20`**: Đã có bản thảo `Báo cáo KLTN xây dựng website gợi ý phim.docx` (`Ch.1–6`, `19/12/2026`), `W1–W7`, `W9–W11`, `Architecture Diagram.png`, `Use Case UML.png` (tất cả metadata `Will Dung`). Còn thiếu tệp `.drawio` chỉnh sửa được.
 
 ### 1.6. Deployment and Operations (Triển khai & vận hành)
 - Cấu hình `.github/workflows/ci.yml` (`6` job song song, `39` runs, `28/39 = 71.79%`, Run [`49982582838`](https://github.com/DungNgo13/movie-recommendation-system/actions/runs/49982582838) `6/6` xanh).
@@ -46,7 +46,7 @@
 
 ### 1.8. Human Review of AI-Assisted Work (Kiểm soát & rà soát đầu ra AI)
 - Thực hiện `GUIDED_OWNER_REVIEW = COMPLETE_15_OF_15` trên PR #5 (`ab8154e2`), rà soát kết quả CI/SAST/CVE và chốt đóng `M05` sau independent artifact review.
-- Ghi nhận **`11` dòng** (`AI-001..003, 005..009, 011..013`) trong `AI_USAGE_LOG.md` *(cần xác nhận lại nguyên văn prompt cho `AI-001..007`)*.
+- Ghi nhận **`11` dòng** (`AI-001..003, 005..009, 011..013`) trong `AI_USAGE_LOG.md` *(đã đối chiếu nguyên văn với `HS04_NHAT_KY_PROMPT_DAY_DU.md` tại `HOANG_AI_USAGE_RECONCILIATION.md`)*.
 
 ---
 

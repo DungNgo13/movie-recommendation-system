@@ -11,7 +11,7 @@
 ## 1. Phân Tách Đóng Góp Theo 8 Nhóm Công Việc
 
 ### 1.1. Technical Implementation (Triển khai kỹ thuật)
-- **Minh chứng Git**: **`0` commits** mang tên/email `Nguyễn Thanh Hoàng` hoặc `hoangrua974` trên toàn bộ lịch sử `290` commits (`--all`).
+- **Minh chứng Git**: **`0` commits** mang tên/email `Nguyễn Thanh Hoàng` hoặc `hoangrua974` trên toàn bộ lịch sử `291` commits (`--all`).
 - **Liên kết gián tiếp**: Dòng `AI-004` trong [`AI_USAGE_LOG.md`](../FIN-07/AI_USAGE_LOG.md) ghi nhận Hoàng phối hợp xử lý trùng khóa JSON EN/VI (`P0-03` / `DEF-03`), nhưng commit tích hợp `dbd8c4c4` đứng tên `DungNgo13` và `AI-004` đang ở trạng thái `NEEDS_PROMPT_CONFIRMATION`.
 
 ### 1.2. Analysis and Design (Phân tích & thiết kế)
@@ -59,10 +59,10 @@
 
 - `VERIFIED_COMPLETED`: **`0 / 45`** điểm
 - `COMPLETED_PENDING_VERIFICATION`: **`0 / 45`** điểm
-- `IN_PROGRESS`: **`8 / 45`** điểm (`WP-H03` [`5`], `WP-H09` [`3`])
-- `NOT_VERIFIED`: **`17 / 45`** điểm (`WP-H01` [`4`], `WP-H02` [`5`], `WP-H04` [`4`], `WP-H07` [`4`])
+- `IN_PROGRESS`: **`26 / 45`** điểm (`WP-H01` [`4`], `WP-H02` [`5`], `WP-H03` [`5`], `WP-H07` [`4`], `WP-H08` [`5`], `WP-H09` [`3`] — lưu ý các tệp gốc mới nhập ghi metadata `Will Dung`, không gán nhầm cho Hoàng)
+- `NOT_VERIFIED`: **`4 / 45`** điểm (`WP-H04` [`4`])
 - `BLOCKED`: **`12 / 45`** điểm (`WP-H05` [`6`], `WP-H06` [`6`])
-- `PLANNED`: **`8 / 45`** điểm (`WP-H08` [`5`], `WP-H10` [`3`])
+- `PLANNED`: **`3 / 45`** điểm (`WP-H10` [`3`])
 
 ## 3. Tài Liệu Hoàng Cần Bổ Sung Để Bảo Vệ Đóng Góp Thực Tế (Trước `25/12/2026`)
 

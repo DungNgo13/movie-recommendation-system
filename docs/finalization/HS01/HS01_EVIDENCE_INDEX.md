@@ -1,55 +1,36 @@
 # Chỉ Mục Minh Chứng HS01 (`HS01_EVIDENCE_INDEX.md`)
 
-- **Gói nén nộp bài**: `MovSug_HS01_MEMBER_CONTRIBUTION_EVIDENCE_FINAL.zip` (`< 5,000,000` bytes; mã băm tại `MovSug_HS01_MEMBER_CONTRIBUTION_EVIDENCE_FINAL.zip.sha256`)
-- **Repository**: <https://github.com/DungNgo13/movie-recommendation-system>
-- **Xác minh toàn vẹn tệp**: [`SHA256SUMS.txt`](./SHA256SUMS.txt)
+- **Cập nhật**: `2026-12-20 19:20:23 +07:00`
+- **Gói nén nộp bài**: `MovSug_HS01_MEMBER_CONTRIBUTION_EVIDENCE_FINAL.zip` (`< 5,000,000` bytes; SHA-256 tại tệp `.sha256` đi kèm)
+- **Baseline cũ bảo toàn**: `MovSug_HS01_MEMBER_CONTRIBUTION_EVIDENCE_v1_baseline_20261219.zip`
 
----
-
-## 1. Danh Mục Tệp Trong `docs/finalization/HS01/`
+## 1. Tệp trong `docs/finalization/HS01/`
 
 | Tệp | Nội dung |
 |---|---|
-| [`HS01_MEMBER_ASSIGNMENT_REPORT.md`](./HS01_MEMBER_ASSIGNMENT_REPORT.md) | Báo cáo tổng hợp phân công & đóng góp thành viên (tiếng Việt) |
-| [`HS01_WORK_BREAKDOWN_STRUCTURE.xlsx`](./HS01_WORK_BREAKDOWN_STRUCTURE.xlsx) | Bảng tính WBS 5 sheet tiếng Việt có công thức Excel (`COUNTIF`, `SUMIF`, `SUM`) |
-| [`HS01_CONTRIBUTION_MATRIX.csv`](./HS01_CONTRIBUTION_MATRIX.csv) | Ma trận WBS `32` dòng (`6` lịch sử + `22` `M02` + `4` mở rộng), `19` cột chuẩn |
-| [`HS01_DUNG_CONTRIBUTION.md`](./HS01_DUNG_CONTRIBUTION.md) | Báo cáo đóng góp cá nhân của Ngô Đình Dũng (`24810080`) theo 8 nhóm công việc |
-| [`HS01_HOANG_CONTRIBUTION.md`](./HS01_HOANG_CONTRIBUTION.md) | Báo cáo đóng góp cá nhân của Nguyễn Thanh Hoàng (`24810082`) theo 8 nhóm công việc |
-| [`HS01_M02_TRACEABILITY.md`](./HS01_M02_TRACEABILITY.md) | Đối chiếu ngưỡng `M02 >= 80%` và phân tách toàn nhóm vs cá nhân |
-| [`HS01_MEMBER_CONFIRMATION.md`](./HS01_MEMBER_CONFIRMATION.md) | Phiếu xác nhận hai thành viên & bổ sung minh chứng ngoài Git (chưa ký) |
-| [`HS01_SUBMISSION_CONTENT.md`](./HS01_SUBMISSION_CONTENT.md) | Nội dung tiếng Việt sẵn sàng dán vào cổng nộp |
-| [`HS01_EVIDENCE_INDEX.md`](./HS01_EVIDENCE_INDEX.md) | Tệp chỉ mục này |
-| [`SHA256SUMS.txt`](./SHA256SUMS.txt) | Danh sách mã băm SHA-256 cho toàn bộ tệp trong gói `HS01` |
+| [`HS01_MEMBER_ASSIGNMENT_REPORT.md`](./HS01_MEMBER_ASSIGNMENT_REPORT.md) | Báo cáo phân công & đóng góp thành viên (đã đồng bộ `16` tài liệu gốc & dual-gap M02) |
+| [`HS01_WORK_BREAKDOWN_STRUCTURE.xlsx`](./HS01_WORK_BREAKDOWN_STRUCTURE.xlsx) | 3 sheet: `WBS_32_Rows`, `M02_Score_Summary` (gap `56` / `45`), `Shortest_M02_Path` (`17` gói) |
+| [`HS01_CONTRIBUTION_MATRIX.csv`](./HS01_CONTRIBUTION_MATRIX.csv) | Ma trận WBS `32` dòng (`6` lịch sử + `22` `M02` + `4` mở rộng) |
+| [`HS01_DUNG_CONTRIBUTION.md`](./HS01_DUNG_CONTRIBUTION.md) | Báo cáo đóng góp Ngô Đình Dũng (`24810080`) |
+| [`HS01_HOANG_CONTRIBUTION.md`](./HS01_HOANG_CONTRIBUTION.md) | Báo cáo đóng góp Nguyễn Thanh Hoàng (`24810082`) |
+| [`HS01_M02_TRACEABILITY.md`](./HS01_M02_TRACEABILITY.md) | Đối chiếu M02, dual-gap (`56đ` / `45đ`), yêu cầu `SUP-02`/`FIN4-09` & lộ trình 17 gói |
+| [`HS01_MEMBER_CONFIRMATION.md`](./HS01_MEMBER_CONFIRMATION.md) | Phiếu xác nhận hai thành viên (chưa ký) |
+| [`HS01_DUNG_MEMBER_CONFIRMATION.docx`](./HS01_DUNG_MEMBER_CONFIRMATION.docx) | Bản Word dự thảo điền sẵn dữ liệu thực tế cho Dũng (chưa ký) |
+| [`HS01_HOANG_MEMBER_CONFIRMATION.docx`](./HS01_HOANG_MEMBER_CONFIRMATION.docx) | Bản Word dự thảo điền sẵn dữ liệu thực tế cho Hoàng (chưa ký) |
+| [`HS01_SUBMISSION_CONTENT.md`](./HS01_SUBMISSION_CONTENT.md) | Nội dung tiếng Việt dự kiến nộp cổng trường |
+| [`SHA256SUMS.txt`](./SHA256SUMS.txt) | Mã băm SHA-256 cho toàn bộ tệp trong `HS01/` |
 
-## 2. Liên Kết GitHub Trực Tiếp (Truy Cập Công Khai)
+## 2. Kiểm kê `16` tài liệu học thuật gốc hiện có trong `.local/graduation-inputs/`
 
-- **PR #1 (TMDB VI fallback provenance)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/1> (`582234a1`)
-- **PR #2 (FIN-06A Linux & PG16 CI)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/2>
-- **PR #3 (FIN-04D R2/HLS streaming, tham chiếu)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/3>
-- **PR #4 (FIN-06B quality gates, tham chiếu)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/4>
-- **PR #5 (Release integration + PyJWT)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/5> (`9e752da2`)
-- **PR #5 Review bởi `hoangrua974` (`Nguyễn Thanh Hoàng`)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/5#pullrequestreview-6372332527> (`APPROVED`, `2026-12-16T13:41:00Z`)
-- **PR #6 (UAT Hotfix #1)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/6> (`035a23ba`)
-- **PR #7 (UAT Hotfix #2 — Production SHA `ef5a4930`)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/7> (`ef5a4930`)
-- **PR #8 (Docs-only traceability reconciliation)**: <https://github.com/DungNgo13/movie-recommendation-system/pull/8> (`21e56522`)
-- **GitHub Actions CI Run `#37` (`ef5a4930`, `6/6` xanh)**: <https://github.com/DungNgo13/movie-recommendation-system/actions/runs/49982582838>
-- **GitHub Actions CI Run `#39` (`21e56522`, `6/6` xanh)**: <https://github.com/DungNgo13/movie-recommendation-system/actions/runs/50319081810>
+| # | Tệp | Ghi chú đối chiếu |
+|---:|---|---|
+| 1 | `Rubric_Do_An_Mon_Hoc_CNPM_v2 (1).docx` (`SRC-01`) | Đã có mặt (tên tệp có `(1)`, SHA-256 `97cf8d7e...`) |
+| 2 | `Mục tiêu của đề tài.docx` (`SRC-02`) | Mới nhập (`creator/lastModifiedBy = Will Dung`) |
+| 3 | `Bản cam kết sản phẩm cuối cùng và bộ metric đánh giá.docx` (`SRC-03`) | Mới nhập (`Will Dung`, ngày ghi `20/11/2026`, **chưa ký**) |
+| 4–10 | `Báo cáo tuần 1.docx` .. `Báo cáo tuần 7.docx` (`SRC-04..10`) | Mới nhập (đủ 7 tệp, `Will Dung`) |
+| 11–13 | `báo cáo tuần 9.docx`, `10.docx`, `11.docx` | Mới nhập (`Will Dung`; W11 nhắc PR #5 review của Hoàng) |
+| 14 | `Báo cáo KLTN xây dựng website gợi ý phim.docx` (`SRC-11`) | Mới nhập (`10.97 MB`, bản thảo Ch.1–6 ngày `19/12/2026`; Ch.5 ghi `0` dữ liệu M08 thật) |
+| 15 | `Architecture Diagram.png` | Mới nhập (`208 KB`) |
+| 16 | `Use Case UML.png` | Mới nhập (`282 KB`) |
 
-## 3. Tham Chiếu Nội Bộ Repository & Gói Bảo Toàn
-
-- Kế hoạch phân công & chính sách: [`FIN-02/STUDENT_CONTRIBUTION_MATRIX.md`](../FIN-02/STUDENT_CONTRIBUTION_MATRIX.md), [`FIN-03/STUDENT_WORK_ALLOCATION_PLAN.md`](../FIN-03/STUDENT_WORK_ALLOCATION_PLAN.md), [`FIN-03/student_work_allocation.csv`](../FIN-03/student_work_allocation.csv)
-- Nhật ký sử dụng AI: [`FIN-07/AI_USAGE_LOG.md`](../FIN-07/AI_USAGE_LOG.md)
-- Báo cáo kiểm thử & CI/CD đã hoàn tất: [`HS06/HS06_SOFTWARE_TESTING_REPORT.md`](../HS06/HS06_SOFTWARE_TESTING_REPORT.md), [`HS07/HS07_CICD_DEPLOYMENT_REPORT.md`](../HS07/HS07_CICD_DEPLOYMENT_REPORT.md)
-- Hồ sơ `M05` đã đóng (nguyên vẹn): `.local/final-evidence/M05_PRODUCTION_EVIDENCE_FINAL.zip` (`SHA-256: 7f4777ba...`)
-- Hồ sơ `HS07` (nguyên vẹn): `.local/final-evidence/MovSug_HS07_CICD_DEPLOYMENT_EVIDENCE_FINAL.zip` (`SHA-256: d573d770...`)
-- Hồ sơ `HS06` (nguyên vẹn): `.local/final-evidence/MovSug_HS06_SOFTWARE_TESTING_EVIDENCE_FINAL.zip` (`SHA-256: b1b548ec...`)
-
-## 4. Tài Liệu Ngoài Workspace Chưa Có Mặt Cục Bộ (`MISSING_FROM_WORKSPACE`)
-
-- `SRC-01`: `Rubric_Do_An_Mon_Hoc_CNPM_v2.docx`
-- `SRC-02`: `Mục tiêu của đề tài.docx`
-- `SRC-03`: `MovSug_Ban_cam_ket_san_pham_va_metric_DU_THAO.docx`
-- `SRC-04..SRC-10`: `Báo cáo tuần 1–7.docx`
-- `SRC-11`: `Bao cao KLTN Xay dung website goi y phim.docx`
-- `SRC-12..SRC-13`: `Architecture Diagram.drawio`, `Use Case UML.drawio`
-- `SRC-14`: `MovSug_Week10_H01-H09_Hoang.docx`
+**Còn thiếu**: tệp nguồn `.drawio` gốc (`SRC-12..13`), báo cáo `W8` (nếu có), `W12`/`W14` (chưa đến hạn), bản gốc `SRC-14` manual QA log của Hoàng, biên bản phỏng vấn `STK-01..03`, dữ liệu thật `M08`, và chữ ký `SUP-01..04`.

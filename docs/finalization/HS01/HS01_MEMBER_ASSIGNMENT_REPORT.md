@@ -22,12 +22,12 @@
      - **Lớp B (`OFFICIAL_M02_WBS`)**: Đúng **`22` gói cam kết `M02`** (`WP-D01..D12` = `55` điểm Dũng; `WP-H01..H10` = `45` điểm Hoàng; **Tổng = `100` điểm**).
      - **Lớp C (`POST_FIN03_EXTENSION_EVIDENCE`)**: `4` gói mở rộng & đóng gói minh chứng (`WP-EXT-01..04`, `wbs_weight_m02 = 0`): `FIN-04G` (`F11/F12`), `M05` (`CLOSED`), `HS07`, `HS06`.
 3. **Thống kê theo 6 trạng thái chuẩn (`32` dòng / `100` điểm `M02`)**:
-   - `VERIFIED_COMPLETED`: `12` dòng (**`24 / 100` điểm `M02`**)
+   - `VERIFIED_COMPLETED`: `13` dòng (**`24 / 100` điểm `M02`** — gồm `WP-HIST-06` Layer A `0đ` đã khôi phục)
    - `COMPLETED_PENDING_VERIFICATION`: `4` dòng (**`11 / 100` điểm `M02`**)
-   - `IN_PROGRESS`: `6` dòng (**`24 / 100` điểm `M02`**)
+   - `IN_PROGRESS`: `10` dòng (**`42 / 100` điểm `M02`** — sau khi nhập `15` tệp gốc `WP-H01`, `WP-H07`, `WP-H08`)
    - `BLOCKED`: `2` dòng (**`12 / 100` điểm `M02`** — `WP-H05`, `WP-H06` phụ thuộc `M08`)
-   - `NOT_VERIFIED`: `5` dòng (**`17 / 100` điểm `M02`** — thiếu tệp gốc ngoài workspace)
-   - `PLANNED`: `3` dòng (**`12 / 100` điểm `M02`** — hạn `2026-12-26` → `2027-01-21`)
+   - `NOT_VERIFIED`: `1` dòng (**`4 / 100` điểm `M02`** — chỉ còn `WP-H04` thiếu phỏng vấn thật `STK-01..03`)
+   - `PLANNED`: `2` dòng (**`7 / 100` điểm `M02`** — `WP-D12`, `WP-H10`)
 4. **Nguyên tắc công bằng & trung thực học thuật**:
    - **KHÔNG** ấn định tỷ lệ đóng góp `50/50` hay `55/45` cho kết quả thực tế (vì `55/45` chỉ là trọng số **kế hoạch phần việc còn lại** `PROPOSED_REMAINING_WORK_ALLOCATION`).
    - **KHÔNG** suy diễn Hoàng không đóng góp chỉ vì Git ghi nhận `0` commit mang tên Hoàng; **cũng KHÔNG** bịa đặt commit, giờ công, báo cáo tuần hay chữ ký.
@@ -39,11 +39,11 @@
 
 | Nguồn minh chứng | Tình trạng | Phát hiện chính |
 |---|---|---|
-| Lịch sử Git (`origin/main`) | Đã kiểm toán | **`284` commits** (`2026-03-19` → `2026-12-18`); `290` trên `--all` (`272` `DungNgo13`, `18` `Đình Dũng`; `0` Hoàng) |
+| Lịch sử Git (`origin/main`) | Đã kiểm toán | **`284` commits** (`2026-03-19` → `2026-12-18`); `291` trên `--all` (`273` `DungNgo13`, `18` `Đình Dũng`; `0` Hoàng) |
 | GitHub PRs & Reviews (`#1`–`#8`) | Đã kiểm toán | `PR #1, #2, #5, #6, #7, #8` đã merge; `PR #3, #4` còn mở (mã đã tích hợp qua PR #5). **PR #5 review [`6372332527`](https://github.com/DungNgo13/movie-recommendation-system/pull/5#pullrequestreview-6372332527)** do `hoangrua974` (`Nguyễn Thanh Hoàng`) gửi `APPROVED` (`2026-12-16T13:41:00Z`) |
 | `AI_USAGE_LOG.md` (`FIN-07`) | Đã kiểm toán | `13` dòng (`11` Dũng, `2` Hoàng: `AI-004`, `AI-010`). Các dòng `AI-001..007` & `AI-010` đang gắn `NEEDS_PROMPT_CONFIRMATION` |
 | `M05`, `HS06`, `HS07`, `FIN-04*` | Bảo toàn nguyên trạng | `M05 = CLOSED (5/5)`; `HS07 = READY_FOR_FINAL_OWNER_APPROVAL`; `HS06/M07 = READY_FOR_OWNER_REVIEW` |
-| Tài liệu ngoài workspace (`SRC-01..14`) | `MISSING_FROM_WORKSPACE` | Thiếu `W1–W7`, `Rubric DOCX`, `Mục tiêu`, `Bản cam kết`, `KLTN`, `.drawio`, và **`SRC-14` (`MovSug_Week10_H01-H09_Hoang.docx`)** |
+| Tài liệu ngoài workspace (`SRC-01..14`) | `PARTIAL (16 tệp gốc đã có)` | Đã nhập `Rubric (1)`, `Mục tiêu`, `Bản cam kết` (chưa ký), `W1–W7`, `W9–W11`, `KLTN Ch.1–6`, `Architecture/UC PNG`; còn thiếu `.drawio`, `W8`, `SRC-14` gốc, `STK-01..03`, `M08` |
 
 ---
 
@@ -51,7 +51,7 @@
 
 ### 3.1. Tại sao chưa chốt tỷ lệ `%` đóng góp cá nhân?
 - Trọng số **`55` (Dũng) / `45` (Hoàng)** trong `docs/finalization/FIN-03/student_work_allocation.csv` được gắn nhãn rõ **`PROPOSED_REMAINING_WORK_ALLOCATION`** — chỉ phản ánh **phân công dự kiến** từ `FIN-03` đến `FIN-10`, **KHÔNG phải** tỷ lệ đóng góp thực tế đã nghiệm thu.
-- Hiện còn `17` điểm `M02` ở trạng thái `NOT_VERIFIED` (ngoài Git, thiếu file gốc `SRC-04..10`, `SRC-14`, Rights CSV, `STK-01..03`) và `12` điểm `BLOCKED` (`M08`).
+- Hiện còn `4` điểm `M02` ở trạng thái `NOT_VERIFIED` (gap xác minh chính thức: `56đ`; gap có điều kiện sau `11đ` chờ: `45đ`) (ngoài Git, thiếu file gốc `SRC-04..10`, `SRC-14`, Rights CSV, `STK-01..03`) và `12` điểm `BLOCKED` (`M08`).
 
 ### 3.2. Công thức minh bạch khi chốt cuối kỳ (`30/12/2026`, `DEL-14`)
 Chỉ sau khi **cả hai thành viên** bổ sung đầy đủ minh chứng còn thiếu và ký xác nhận tại [`HS01_MEMBER_CONFIRMATION.md`](./HS01_MEMBER_CONFIRMATION.md), tỷ lệ đóng góp thực tế theo `M02` mới được tính bằng:
@@ -63,7 +63,7 @@ $$\text{Tỷ lệ thành viên } i = \frac{\sum \text{Trọng số các gói WP 
 ## 4. Tóm Tắt Đóng Góp Thực Tế Theo Thành Viên
 
 - **Ngô Đình Dũng (`24810080`)**: Xem báo cáo chi tiết 8 mảng tại [`HS01_DUNG_CONTRIBUTION.md`](./HS01_DUNG_CONTRIBUTION.md). Thực hiện chính phần kiến trúc, backend/frontend, CSDL/migration (`e4b8c3f1a907`), RecSys `TF-IDF v1.1`, bảo mật Auth/PyJWT, streaming HLS/R2, CI/CD & triển khai Production, kiểm thử tự động (`1,264/1,264` active pass), và đóng gói `M05`/`HS06`/`HS07`. Có `5` gói `M02` đã `VERIFIED_COMPLETED` (`24` điểm) + `2` gói `COMPLETED_PENDING_VERIFICATION` (`11` điểm) = **`35/55` điểm kế hoạch của Dũng**.
-- **Nguyễn Thanh Hoàng (`24810082`)**: Xem báo cáo chi tiết 8 mảng tại [`HS01_HOANG_CONTRIBUTION.md`](./HS01_HOANG_CONTRIBUTION.md). Minh chứng xác minh được trong kho/GitHub gồm: **PR #5 guided review [`#6372332527`](https://github.com/DungNgo13/movie-recommendation-system/pull/5#pullrequestreview-6372332527) (`APPROVED`, `HCR-01..05`)**, **2 dòng nhật ký AI (`AI-004`, `AI-010`, chờ xác nhận prompt)**, và **1 video kiểm thử phát ngắn một phần (`FIN-04D`)**. Các đầu việc lớn (`WP-H01..H10`, `45` điểm) còn lại đang ở trạng thái `IN_PROGRESS` (`8` điểm), `NOT_VERIFIED` (`17` điểm), `BLOCKED` (`12` điểm) hoặc `PLANNED` (`8` điểm).
+- **Nguyễn Thanh Hoàng (`24810082`)**: Xem báo cáo chi tiết 8 mảng tại [`HS01_HOANG_CONTRIBUTION.md`](./HS01_HOANG_CONTRIBUTION.md). Minh chứng xác minh được trong kho/GitHub gồm: **PR #5 guided review [`#6372332527`](https://github.com/DungNgo13/movie-recommendation-system/pull/5#pullrequestreview-6372332527) (`APPROVED`, `HCR-01..05`)**, **2 dòng nhật ký AI (`AI-004`, `AI-010`, chờ xác nhận prompt)**, và **1 video kiểm thử phát ngắn một phần (`FIN-04D`)**. Các đầu việc lớn (`WP-H01..H10`, `45` điểm) còn lại đang ở trạng thái `IN_PROGRESS` (`17` điểm — có phần Dũng/AI Agent tiếp quản ngày `2026-12-20`), `NOT_VERIFIED` (`8` điểm), `BLOCKED` (`12` điểm) hoặc `PLANNED` (`8` điểm).
 
 ---
 

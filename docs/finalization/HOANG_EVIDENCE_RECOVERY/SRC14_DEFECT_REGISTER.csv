@@ -1,0 +1,2 @@
+﻿defect_id,qa_id,severity,category,description,status,evidence
+NONE_NEW_BLOCKING,QA-01..QA-10,INFO,No new blocking defect,Không phát hiện lỗi chặn mới trong các kịch bản Playwright cô lập PASS.,OBSERVED_CLEAN,SRC14_TEST_RESULTS.csv

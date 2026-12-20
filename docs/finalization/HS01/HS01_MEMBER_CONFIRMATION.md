@@ -4,6 +4,8 @@
 - **Hạn nộp**: `25/12/2026, 16:48 UTC+7`
 - **Lưu ý**: Phiếu này chưa được ký; **tuyệt đối không** tự điền chữ ký, giờ làm việc hay tỷ lệ `%` đóng góp cuối khi chưa có đồng thuận của cả hai thành viên.
 
+> Bản Word điền sẵn dữ liệu thực tế (chưa ký) đã tạo tại [`HS01_DUNG_MEMBER_CONFIRMATION.docx`](./HS01_DUNG_MEMBER_CONFIRMATION.docx) và [`HS01_HOANG_MEMBER_CONFIRMATION.docx`](./HS01_HOANG_MEMBER_CONFIRMATION.docx).
+
 ---
 
 ## 1. Danh Sách Kiểm Tra Trước Khi Ký Xác Nhận
@@ -11,7 +13,7 @@
 ### A. Ngô Đình Dũng (`24810080` — GitHub `DungNgo13`)
 - [ ] Xác nhận thông tin các gói `WP-D01..WP-D12` và dữ liệu Git (`284` commits trên `origin/main`) trong [`HS01_CONTRIBUTION_MATRIX.csv`](./HS01_CONTRIBUTION_MATRIX.csv) và [`HS01_DUNG_CONTRIBUTION.md`](./HS01_DUNG_CONTRIBUTION.md).
 - [ ] Xác nhận lại prompt gốc cho các dòng `AI-001..AI-007` đang gắn `NEEDS_PROMPT_CONFIRMATION` trong [`AI_USAGE_LOG.md`](../FIN-07/AI_USAGE_LOG.md).
-- [ ] Xác nhận `M02` hiện là `PARTIAL / NOT_READY_FOR_PASS` (`24` điểm `VERIFIED_COMPLETED` + `11` điểm `COMPLETED_PENDING_VERIFICATION` = `35/100`).
+- [ ] Xác nhận `M02` hiện là `PARTIAL / NOT_READY_FOR_PASS` (`24/100` `VERIFIED_COMPLETED`; `11/100` `COMPLETED_PENDING_VERIFICATION`; **official verified gap = `56đ`**, **conditional gap = `45đ`**).
 - [ ] Đồng ý không ấn định tỷ lệ `%` đóng góp cuối cùng (`50/50` hay `55/45`) cho đến khi bổ sung đủ minh chứng ngoài Git.
 
 ### B. Nguyễn Thanh Hoàng (`24810082` — GitHub `hoangrua974`)
