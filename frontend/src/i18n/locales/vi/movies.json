@@ -59,7 +59,19 @@
     "noFavoritesGuestDesc": "Khám phá phim và nhấn biểu tượng trái tim để lưu. ",
     "noFavoritesDesc": "Khám phá phim và lưu phim yêu thích của bạn tại đây.",
     "add": "Thêm {{title}} vào danh sách yêu thích",
-    "remove": "Xóa {{title}} khỏi danh sách yêu thích"
+    "remove": "Xóa {{title}} khỏi danh sách yêu thích",
+    "sectionTitle": "Phim yêu thích",
+    "addButtonLabel": "Thêm vào yêu thích",
+    "savedButtonLabel": "Đã lưu yêu thích",
+    "openSaved": "Mở danh sách đã lưu",
+    "openSavedWithCount": "Mở danh sách đã lưu ({{count}})",
+    "shortcut": "Phim đã lưu",
+    "shortcutWithCount": "Phim đã lưu ({{count}})",
+    "addedToast": "Đã lưu vào danh sách yêu thích.",
+    "addedToastWithTitle": "Đã lưu \"{{title}}\" vào danh sách yêu thích.",
+    "removedToast": "Đã xóa khỏi danh sách yêu thích.",
+    "viewListNow": "Xem danh sách đã lưu →",
+    "dismissNotice": "Đóng thông báo"
   },
   "metadata": {
     "moreByDirector": "Thêm phim của {{director}}",
@@ -75,6 +87,8 @@
   },
   "home": {
     "moviesByGenre": "Phim theo Thể loại",
+    "catalogBadge": "Danh mục chung",
+    "catalogSubtitle": "Toàn bộ phim trên hệ thống được phân nhóm theo thể loại — không sắp xếp theo hồ sơ cá nhân.",
     "noMoviesFound": "Không tìm thấy phim",
     "noMoviesDesc": "Hãy thử thay đổi bộ lọc hoặc từ khóa tìm kiếm để khám phá thêm phim.",
     "resetFilters": "Xóa bộ lọc",

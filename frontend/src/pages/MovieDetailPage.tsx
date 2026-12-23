@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedTitle, getLocalizedOverview, getLocalizedKeywordLabel } from '../utils/localizedMovie';
 import type { AppLanguage } from '../i18n/languageStorage';
@@ -24,6 +24,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import { useAuth } from '../hooks/useAuthHook';
 import RecommendationCard from '../components/RecommendationCard';
 import MovieCard from '../components/MovieCard';
+import HeartIcon from '../components/HeartIcon';
 import StarRating from '../components/StarRating';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
@@ -43,6 +44,14 @@ const SAVE_INTERVAL_SECONDS = 15;
 // Only prompt to resume if position is at least this many seconds in.
 // Lowered to 3 so short videos (e.g. 31s) can show a resume prompt.
 const MIN_RESUME_SECONDS = 3;
+
+/** True when a recommendation came from the cold-start / popular fallback. */
+const isColdStartRec = (movie: RecommendedMovie): boolean =>
+  Boolean(movie.explanation?.is_cold_start) ||
+  movie.explanation?.explanation_type === 'cold_start_recent' ||
+  movie.score === 0 ||
+  (movie.reason ?? '').toLowerCase().includes('popular movie') ||
+  (movie.reason ?? '').toLowerCase().includes('recently released');
 
 const MovieDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -369,7 +378,45 @@ const MovieDetailPage: React.FC = () => {
     setShowResumePrompt(false);
   };
 
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { favoriteIds, isFavorite, toggleFavorite, loading: favoritesLoading } = useFavorites();
+  const savedCount = favoriteIds?.length ?? 0;
+  const [favoriteNotice, setFavoriteNotice] = useState<{ message: string; showLink: boolean } | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current != null) window.clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
+  const handleToggleFavorite = useCallback(async (movieId: string, titleOverride?: string) => {
+    const wasFavorite = isFavorite(movieId);
+    const matchedTitle =
+      titleOverride ||
+      (movie && movie.id === movieId ? getLocalizedTitle(movie, i18n.language as AppLanguage) : '') ||
+      (() => {
+        const rec = personalizedRecs.find((r) => r.id === movieId);
+        return rec ? getLocalizedTitle(rec, i18n.language as AppLanguage) : '';
+      })() ||
+      (() => {
+        const m = metadataMovies.find((item) => item.id === movieId);
+        return m ? getLocalizedTitle(m, i18n.language as AppLanguage) : '';
+      })();
+
+    await toggleFavorite(movieId);
+
+    if (noticeTimerRef.current != null) window.clearTimeout(noticeTimerRef.current);
+    const message = wasFavorite
+      ? t('movies:favorites.removedToast', 'Removed from your favorites list.')
+      : matchedTitle
+        ? t('movies:favorites.addedToastWithTitle', 'Saved "{{title}}" to your favorites list.', { title: matchedTitle })
+        : t('movies:favorites.addedToast', 'Saved to your favorites list.');
+    setFavoriteNotice({ message, showLink: !wasFavorite });
+    noticeTimerRef.current = window.setTimeout(() => {
+      setFavoriteNotice(null);
+      noticeTimerRef.current = null;
+    }, 6000);
+  }, [isFavorite, movie, personalizedRecs, metadataMovies, i18n.language, toggleFavorite, t]);
 
   const handleImageError = () => {
     if (!movie) { setImageSrc(PLACEHOLDER_IMAGE); return; }
@@ -385,6 +432,8 @@ const MovieDetailPage: React.FC = () => {
 
   const formattedSavedTime = formatPlaybackTime(savedPosition);
   const localizedMovieTitle = getLocalizedTitle(movie, i18n.language as AppLanguage);
+  const isCurrentFavorite = isFavorite(movie.id);
+  const detailHasPersonalized = personalizedRecs.some((rec) => !isColdStartRec(rec));
   const restrictedRating: 'PG16' | 'PG18' | null =
     movie.age_rating === 'PG16' || movie.age_rating === 'PG18' ? movie.age_rating : null;
   const expectedAckKey = restrictedRating ? `${movie.id}:${restrictedRating}` : null;
@@ -566,6 +615,31 @@ const MovieDetailPage: React.FC = () => {
         />
       ))}
 
+      <div className="favorite-section" data-testid="detail-favorite-section">
+        <h3>{t('movies:favorites.sectionTitle', 'Favorites')}</h3>
+        <div className="favorite-section__actions">
+          <button
+            type="button"
+            className={`detail-favorite-btn${isCurrentFavorite ? ' detail-favorite-btn--active' : ''}`}
+            onClick={() => handleToggleFavorite(movie.id, localizedMovieTitle)}
+            disabled={Boolean(favoritesLoading)}
+            aria-pressed={isCurrentFavorite}
+          >
+            <HeartIcon filled={isCurrentFavorite} className="detail-favorite-btn__icon" />
+            <span>
+              {isCurrentFavorite
+                ? t('movies:favorites.savedButtonLabel', 'Saved in Favorites')
+                : t('movies:favorites.addButtonLabel', 'Add to Favorites')}
+            </span>
+          </button>
+          <Link to="/favorites" className="detail-favorites-shortcut">
+            {savedCount > 0
+              ? t('movies:favorites.openSavedWithCount', 'Open saved list ({{count}})', { count: savedCount })
+              : t('movies:favorites.openSaved', 'Open saved list')}
+          </Link>
+        </div>
+      </div>
+
       <div className="rating-section">
         <h3>{t('movies:detail.yourRating', 'Your Rating')}</h3>
         {user ? (
@@ -580,7 +654,14 @@ const MovieDetailPage: React.FC = () => {
 
       {/* ── Recommendation / Metadata Discovery Section ────────────── */}
       {(personalizedRecs.length > 0 || isMetadataMode) && (
-        <section className="recommendations-section">
+        <section
+          data-rec-mode={isMetadataMode ? 'metadata' : detailHasPersonalized ? 'personalized' : 'cold-start'}
+          className={`recommendations-section${
+            !isMetadataMode
+              ? ` recommendations-spotlight${detailHasPersonalized ? '' : ' recommendations-spotlight--cold-start'}`
+              : ''
+          }`}
+        >
 
           {/* Section header with filter controls */}
           {isMetadataMode ? (
@@ -612,7 +693,35 @@ const MovieDetailPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <h2>{t("recommendation:title", "Recommended for You")}</h2>
+            <div className="recommendations-header-block">
+              <span
+                className={`recommendations-badge ${
+                  detailHasPersonalized
+                    ? 'recommendations-badge--personalized'
+                    : 'recommendations-badge--cold-start'
+                }`}
+              >
+                {detailHasPersonalized
+                  ? t('recommendation:badgePersonalized', 'Personalized picks')
+                  : t('recommendation:badgeColdStart', 'Not personalized yet · Recent releases')}
+              </span>
+              <h2>
+                {detailHasPersonalized
+                  ? t('recommendation:title', 'Recommended for You')
+                  : t('recommendation:coldStartTitle', 'Starter Picks (Recent Releases)')}
+              </h2>
+              <p className="recommendations-subtitle">
+                {detailHasPersonalized
+                  ? t(
+                      'recommendation:subtitlePersonalized',
+                      'Tailored from movies you watched, rated, and favorited — separate from the general catalog below.',
+                    )
+                  : t(
+                      'recommendation:subtitleColdStart',
+                      'Your account has no interaction signals yet, so recent releases are shown. Rate movies (3–5★) or add favorites to activate personalized recommendations.',
+                    )}
+              </p>
+            </div>
           )}
 
           {/* Metadata mode content */}
@@ -646,7 +755,7 @@ const MovieDetailPage: React.FC = () => {
                       <MovieCard
                         movie={m}
                         isFavorite={isFavorite(m.id)}
-                        onToggleFavorite={toggleFavorite}
+                        onToggleFavorite={handleToggleFavorite}
                       />
                       <span className="metadata-match-label">
                         {activeMetadataFilter.type === 'director' && t('movies:metadata.directorMatch', 'Director: {{value}}', { value: activeMetadataFilter.value })}
@@ -668,12 +777,31 @@ const MovieDetailPage: React.FC = () => {
                   key={rec.id}
                   movie={rec}
                   isFavorite={isFavorite(rec.id)}
-                  onToggleFavorite={toggleFavorite}
+                  onToggleFavorite={handleToggleFavorite}
                 />
               ))}
             </div>
           )}
         </section>
+      )}
+
+      {favoriteNotice && (
+        <div className="favorite-status-toast" role="status" aria-live="polite">
+          <span>{favoriteNotice.message}</span>
+          {favoriteNotice.showLink && (
+            <Link to="/favorites" className="favorite-status-toast__link">
+              {t('movies:favorites.viewListNow', 'View saved list →')}
+            </Link>
+          )}
+          <button
+            type="button"
+            className="favorite-status-toast__close"
+            onClick={() => setFavoriteNotice(null)}
+            aria-label={t('movies:favorites.dismissNotice', 'Dismiss notification')}
+          >
+            ×
+          </button>
+        </div>
       )}
     </div>
   );

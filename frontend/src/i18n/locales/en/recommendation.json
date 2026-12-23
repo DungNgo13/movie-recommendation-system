@@ -22,5 +22,16 @@
     "similarTo": "Based on {{movie}}"
   },
   "new_for_you": "New for you",
-  "match": "{{percent}}% match"
+  "match": "{{percent}}% match",
+  "badgePersonalized": "Personalized picks",
+  "subtitlePersonalized": "Tailored from movies you watched, rated, and favorited — separate from the general catalog below.",
+  "badgeColdStart": "Not personalized yet · Recent releases",
+  "coldStartTitle": "Starter Picks (Recent Releases)",
+  "subtitleColdStart": "Your account has no interaction signals yet, so recent releases are shown. Rate movies (3–5★) or add favorites to activate personalized recommendations.",
+  "badgeGuest": "Sign in required",
+  "subtitleGuest": "Sign in and rate or favorite movies so the system can build your personalized recommendations, separate from the general catalog.",
+  "guestLoginCta": "Sign in for personalized picks",
+  "jumpToPersonalized": "Recommended for You",
+  "jumpToColdStart": "Starter Picks",
+  "jumpToGuest": "Personalized Section"
 }

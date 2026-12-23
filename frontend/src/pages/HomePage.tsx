@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedTitle } from '../utils/localizedMovie';
@@ -6,6 +6,7 @@ import type { AppLanguage } from '../i18n/languageStorage';
 import MovieCard from '../components/MovieCard';
 import ContinueWatchingCard from '../components/ContinueWatchingCard';
 import RecommendationCard from '../components/RecommendationCard';
+import HeartIcon from '../components/HeartIcon';
 import SkeletonCard from '../components/SkeletonCard';
 import ErrorMessage from '../components/ErrorMessage';
 import { useMovies } from '../hooks/useMovies';
@@ -28,6 +29,14 @@ type SortOption = 'title-asc' | 'title-desc' | 'year-desc' | 'year-asc';
 const DEBOUNCE_MS = 500;
 const SKELETON_COUNT = 12;
 
+/** True when a recommendation came from the cold-start / popular fallback. */
+const isColdStartRec = (movie: RecommendedMovie): boolean =>
+  Boolean(movie.explanation?.is_cold_start) ||
+  movie.explanation?.explanation_type === 'cold_start_recent' ||
+  movie.score === 0 ||
+  (movie.reason ?? '').toLowerCase().includes('popular movie') ||
+  (movie.reason ?? '').toLowerCase().includes('recently released');
+
 /** Pick a random hero movie from those that have a backdrop image. */
 const pickHeroMovie = (movies: MovieListItem[]): MovieListItem | null => {
   const withBackdrop = movies.filter((m) => m.backdrop_url);
@@ -45,12 +54,21 @@ interface GuestContinueItem extends MovieListItem {
 
 const HomePage: React.FC = () => {
   const { t, i18n } = useTranslation(['movies', 'recommendation']);
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { favoriteIds, isFavorite, toggleFavorite } = useFavorites();
+  const savedCount = favoriteIds?.length ?? 0;
   const { user } = useAuth();
   const location = useLocation();
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [recommendations, setRecommendations] = useState<RecommendedMovie[]>([]);
   const [guestEventVersion, setGuestEventVersion] = useState(0);
+  const [favoriteNotice, setFavoriteNotice] = useState<{ message: string; showLink: boolean } | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current != null) window.clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
 
   // Search / Filter / Sort state
   const [searchInput, setSearchInput] = useState('');
@@ -224,6 +242,38 @@ const HomePage: React.FC = () => {
     return Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
   }, [sortedMovies]);
 
+  const handleToggleFavorite = useCallback(async (movieId: string) => {
+    const wasFavorite = isFavorite(movieId);
+    const matchedMovie =
+      movies.find((m) => m.id === movieId) ||
+      recommendations.find((r) => r.id === movieId) ||
+      historyItems.find((h) => h.id === movieId);
+    const movieTitle = matchedMovie
+      ? getLocalizedTitle(matchedMovie, i18n.language as AppLanguage)
+      : '';
+
+    await toggleFavorite(movieId);
+
+    if (noticeTimerRef.current != null) window.clearTimeout(noticeTimerRef.current);
+    const message = wasFavorite
+      ? t('movies:favorites.removedToast', 'Removed from your favorites list.')
+      : movieTitle
+        ? t('movies:favorites.addedToastWithTitle', 'Saved "{{title}}" to your favorites list.', { title: movieTitle })
+        : t('movies:favorites.addedToast', 'Saved to your favorites list.');
+    setFavoriteNotice({ message, showLink: !wasFavorite });
+    noticeTimerRef.current = window.setTimeout(() => {
+      setFavoriteNotice(null);
+      noticeTimerRef.current = null;
+    }, 6000);
+  }, [isFavorite, movies, recommendations, historyItems, i18n.language, toggleFavorite, t]);
+
+  const scrollToRecommendations = useCallback(() => {
+    const el = document.getElementById('recommendations-spotlight');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   if (error) {
     return <ErrorMessage message={error} />;
   }
@@ -232,6 +282,16 @@ const HomePage: React.FC = () => {
   const authContinueItems = historyItems.filter(
     (item) => !item.is_completed && (item.playback_position_seconds ?? 0) > 0,
   );
+  const hasActiveCatalogFilter = Boolean(searchInput.trim() || genreFilter || yearFilter);
+  const hasPersonalizedRecs = recommendations.some((rec) => !isColdStartRec(rec));
+  const showRecSpotlight = Boolean(
+    (user && recommendations.length > 0) || (!user && !hasActiveCatalogFilter),
+  );
+  const recJumpLabel = user
+    ? hasPersonalizedRecs
+      ? t('recommendation:jumpToPersonalized', 'Recommended for You')
+      : t('recommendation:jumpToColdStart', 'Starter Picks')
+    : t('recommendation:jumpToGuest', 'Personalized Section');
 
   return (
     <div className="home-page">
@@ -326,6 +386,32 @@ const HomePage: React.FC = () => {
             <option value="year-asc">{t("movies:home.sort.yearAsc")}</option>
           </select>
         </div>
+
+        <div className="sticky-shortcuts">
+          {showRecSpotlight && (
+            <button
+              type="button"
+              className="sticky-shortcut-pill sticky-shortcut-pill--rec"
+              data-testid="home-recommendations-shortcut"
+              onClick={scrollToRecommendations}
+            >
+              <span aria-hidden="true">✦</span>
+              <span>{recJumpLabel}</span>
+            </button>
+          )}
+          <Link
+            to="/favorites"
+            className="sticky-shortcut-pill sticky-shortcut-pill--favorites"
+            data-testid="home-favorites-shortcut"
+          >
+            <HeartIcon filled={savedCount > 0} className="sticky-shortcut-pill__icon" />
+            <span>
+              {savedCount > 0
+                ? t('movies:favorites.shortcutWithCount', 'Saved Movies ({{count}})', { count: savedCount })
+                : t('movies:favorites.shortcut', 'Saved Movies')}
+            </span>
+          </Link>
+        </div>
       </div>
 
       {/* ===== Skeleton Loading State ===== */}
@@ -361,7 +447,7 @@ const HomePage: React.FC = () => {
                     progressPercent={item.progress_percent ?? 0}
                     playbackPositionSeconds={item.playback_position_seconds ?? 0}
                     isFavorite={isFavorite(item.id)}
-                    onToggleFavorite={toggleFavorite}
+                    onToggleFavorite={handleToggleFavorite}
                   />
                 ))}
               </div>
@@ -380,7 +466,7 @@ const HomePage: React.FC = () => {
                     progressPercent={item.progress_percent}
                     playbackPositionSeconds={item.playback_position_seconds}
                     isFavorite={isFavorite(item.id)}
-                    onToggleFavorite={toggleFavorite}
+                    onToggleFavorite={handleToggleFavorite}
                   />
                 ))}
               </div>
@@ -388,22 +474,91 @@ const HomePage: React.FC = () => {
           )}
 
           {user && recommendations.length > 0 && (
-            <section className="recommendations-section recommendations-home">
-              <h2>{t("recommendation:title")}</h2>
+            <section
+              id="recommendations-spotlight"
+              data-rec-mode={hasPersonalizedRecs ? 'personalized' : 'cold-start'}
+              className={`recommendations-section recommendations-home recommendations-spotlight${
+                hasPersonalizedRecs ? '' : ' recommendations-spotlight--cold-start'
+              }`}
+            >
+              <div className="recommendations-header-block">
+                <span
+                  className={`recommendations-badge ${
+                    hasPersonalizedRecs
+                      ? 'recommendations-badge--personalized'
+                      : 'recommendations-badge--cold-start'
+                  }`}
+                >
+                  {hasPersonalizedRecs
+                    ? t('recommendation:badgePersonalized', 'Personalized picks')
+                    : t('recommendation:badgeColdStart', 'Not personalized yet · Recent releases')}
+                </span>
+                <h2>
+                  {hasPersonalizedRecs
+                    ? t('recommendation:title', 'Recommended for You')
+                    : t('recommendation:coldStartTitle', 'Starter Picks (Recent Releases)')}
+                </h2>
+                <p className="recommendations-subtitle">
+                  {hasPersonalizedRecs
+                    ? t(
+                        'recommendation:subtitlePersonalized',
+                        'Tailored from movies you watched, rated, and favorited — separate from the general catalog below.',
+                      )
+                    : t(
+                        'recommendation:subtitleColdStart',
+                        'Your account has no interaction signals yet, so recent releases are shown. Rate movies (3–5★) or add favorites to activate personalized recommendations.',
+                      )}
+                </p>
+              </div>
               <div className="movie-list movie-row">
                 {recommendations.map((rec) => (
                   <RecommendationCard
                     key={rec.id}
                     movie={rec}
                     isFavorite={isFavorite(rec.id)}
-                    onToggleFavorite={toggleFavorite}
+                    onToggleFavorite={handleToggleFavorite}
                   />
                 ))}
               </div>
             </section>
           )}
 
-          <h1>{t("movies:home.moviesByGenre")}</h1>
+          {!user && !hasActiveCatalogFilter && (
+            <section
+              id="recommendations-spotlight"
+              data-rec-mode="guest"
+              className="recommendations-section recommendations-home recommendations-spotlight recommendations-spotlight--guest"
+            >
+              <div className="recommendations-header-block">
+                <span className="recommendations-badge recommendations-badge--guest">
+                  {t('recommendation:badgeGuest', 'Sign in required')}
+                </span>
+                <h2>{t('recommendation:title', 'Recommended for You')}</h2>
+                <p className="recommendations-subtitle">
+                  {t(
+                    'recommendation:subtitleGuest',
+                    'Sign in and rate or favorite movies so the system can build your personalized recommendations, separate from the general catalog.',
+                  )}
+                </p>
+                <Link to="/login" className="btn btn--primary recommendations-guest-cta">
+                  {t('recommendation:guestLoginCta', 'Sign in for personalized picks')}
+                </Link>
+              </div>
+            </section>
+          )}
+
+          <div className="catalog-section-header">
+            <span className="catalog-section-badge">
+              {t('movies:home.catalogBadge', 'General Catalog')}
+            </span>
+            <h1>{t("movies:home.moviesByGenre")}</h1>
+            <p className="catalog-section-subtitle">
+              {t(
+                'movies:home.catalogSubtitle',
+                'All movies on the platform grouped by genre — not ranked by personal profile.',
+              )}
+            </p>
+          </div>
 
           {moviesByGenre.length === 0 ? (
             <div className="empty-state">
@@ -436,7 +591,7 @@ const HomePage: React.FC = () => {
                       key={movie.id}
                       movie={movie}
                       isFavorite={isFavorite(movie.id)}
-                      onToggleFavorite={toggleFavorite}
+                      onToggleFavorite={handleToggleFavorite}
                       enableImageSwap={true}
                     />
                   ))}
@@ -445,6 +600,25 @@ const HomePage: React.FC = () => {
             ))
           )}
         </>
+      )}
+
+      {favoriteNotice && (
+        <div className="favorite-status-toast" role="status" aria-live="polite">
+          <span>{favoriteNotice.message}</span>
+          {favoriteNotice.showLink && (
+            <Link to="/favorites" className="favorite-status-toast__link">
+              {t('movies:favorites.viewListNow', 'View saved list →')}
+            </Link>
+          )}
+          <button
+            type="button"
+            className="favorite-status-toast__close"
+            onClick={() => setFavoriteNotice(null)}
+            aria-label={t('movies:favorites.dismissNotice', 'Dismiss notification')}
+          >
+            ×
+          </button>
+        </div>
       )}
     </div>
   );

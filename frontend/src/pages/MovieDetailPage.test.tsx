@@ -33,11 +33,13 @@ vi.mock('../hooks/useAuthHook', () => ({
 }));
 
 // Mock useFavorites
+let mockFavoriteIds: string[] = [];
+const mockToggleFavorite = vi.fn();
 vi.mock('../hooks/useFavorites', () => ({
   useFavorites: () => ({
-    favoriteIds: [],
-    isFavorite: () => false,
-    toggleFavorite: vi.fn(),
+    favoriteIds: mockFavoriteIds,
+    isFavorite: (id: string) => mockFavoriteIds.includes(id),
+    toggleFavorite: mockToggleFavorite,
     loading: false,
   }),
 }));
@@ -721,5 +723,78 @@ describe('MovieDetailPage — FIN-04G Content Classification & Subtitle Integrat
     await screen.findByTestId('mock-hls-player');
     expect(screen.queryByTestId('age-warning-gate')).not.toBeInTheDocument();
     expect(screen.getByText('General')).toBeInTheDocument();
+  });
+});
+
+describe('MovieDetailPage — M08 UX Improvements (IMP-01 & IMP-02)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockMovieId = 'movie-1';
+    mockUser = { email: 'viewer@example.com' };
+    mockFavoriteIds = [];
+    globalThis.fetch = mockFetch;
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ items: [] }),
+    });
+    mockGetMovieById.mockResolvedValue(movieWithoutVideo);
+  });
+
+  it('renders labeled Favorite button and open-saved-list link outside banner and metadata block (IMP-02)', async () => {
+    const { container } = renderPage();
+    const favSection = await screen.findByTestId('detail-favorite-section');
+    expect(container.querySelector('.movie-banner')?.contains(favSection)).toBe(false);
+    expect(container.querySelector('.movie-meta-block')?.contains(favSection)).toBe(false);
+
+    const favBtn = screen.getByRole('button', { name: /add to favorites/i });
+    expect(favBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(favSection.querySelector('a[href="/favorites"]')).toBeInTheDocument();
+
+    await userEvent.click(favBtn);
+    expect(mockToggleFavorite).toHaveBeenCalledWith('movie-1');
+
+    const toast = await screen.findByRole('status');
+    expect(toast.querySelector('a[href="/favorites"]')).toBeInTheDocument();
+  });
+
+  it('shows Saved in Favorites label when movie is already favorited (IMP-02)', async () => {
+    mockFavoriteIds = ['movie-1'];
+    renderPage();
+    const favBtn = await screen.findByRole('button', { name: /saved in favorites/i });
+    expect(favBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('labels cold-start vs personalized recommendation section accurately (IMP-01)', async () => {
+    mockGetRecommendations.mockResolvedValue([
+      {
+        id: 'cs-1',
+        title: 'Newest Film',
+        poster_url: null,
+        release_year: 2026,
+        score: 0,
+        reason: 'Recently released movie — rate or favorite some movies for personalized picks!',
+        explanation: { explanation_type: 'cold_start_recent', is_cold_start: true },
+      },
+    ]);
+
+    const { container, unmount } = renderPage();
+    await screen.findByTestId('mock-recommendation-card');
+    expect(container.querySelector('.recommendations-section')).toHaveAttribute('data-rec-mode', 'cold-start');
+    unmount();
+
+    mockGetRecommendations.mockResolvedValue([
+      {
+        id: 'pr-1',
+        title: 'Personalized Film',
+        poster_url: null,
+        release_year: 2025,
+        score: 0.72,
+        reason: 'Based on your ratings · Good match',
+        explanation: { explanation_type: 'grounded_metadata_overlap', is_cold_start: false },
+      },
+    ]);
+    const res2 = renderPage();
+    await screen.findByTestId('mock-recommendation-card');
+    expect(res2.container.querySelector('.recommendations-section')).toHaveAttribute('data-rec-mode', 'personalized');
   });
 });

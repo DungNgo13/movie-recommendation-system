@@ -4317,3 +4317,348 @@
 :root[data-theme="dark"] .metadata-enrichment-panel__status--fill {
   color: #86efac;
 }
+
+/* ===== M08 UX Improvements (IMP-01 & IMP-02) ===== */
+
+/* Sticky quick shortcuts bar (HomePage) */
+.sticky-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sticky-shortcut-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sticky-shortcut-pill:hover {
+  background: var(--accent);
+  border-color: var(--ring);
+}
+
+.sticky-shortcut-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.sticky-shortcut-pill--rec {
+  background: var(--rec-hover-bg);
+  border-color: var(--rec-hover-border);
+  color: var(--primary);
+}
+
+.sticky-shortcut-pill--rec:hover {
+  background: var(--rec-active-bg);
+}
+
+.sticky-shortcut-pill--favorites {
+  color: var(--foreground);
+}
+
+.sticky-shortcut-pill__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--destructive);
+}
+
+/* Recommendation spotlight container (IMP-01) */
+.recommendations-spotlight {
+  padding: 20px 22px;
+  border: 1px solid var(--rec-hover-border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: var(--rec-hover-bg);
+  scroll-margin-top: 140px;
+}
+
+.recommendations-spotlight--cold-start {
+  border-color: var(--border-warning);
+  border-left: 4px solid var(--warning);
+  background: var(--warning-bg);
+}
+
+.recommendations-spotlight--guest {
+  border-color: var(--border);
+  border-left: 4px solid var(--primary);
+  background: var(--card);
+}
+
+.recommendations-header-block {
+  margin-bottom: 14px;
+}
+
+.recommendations-header-block h2 {
+  margin: 8px 0 6px;
+}
+
+.recommendations-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.recommendations-badge--personalized {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.recommendations-badge--cold-start {
+  background: var(--warning);
+  color: #1f2937;
+}
+
+.recommendations-badge--guest {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+}
+
+.recommendations-subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+  line-height: 1.5;
+  max-width: 78ch;
+}
+
+:root[data-theme="dark"] .recommendations-spotlight--cold-start .recommendations-subtitle {
+  color: var(--foreground);
+}
+
+.recommendations-guest-cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.recommendations-guest-cta:hover {
+  opacity: 0.92;
+}
+
+/* General catalog header to clearly separate from recommendations (IMP-01) */
+.catalog-section-header {
+  margin: 12px 0 var(--space-lg);
+  padding-top: var(--space-sm);
+}
+
+.catalog-section-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.catalog-section-header h1 {
+  margin-bottom: 4px;
+}
+
+.catalog-section-subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+
+/* MovieDetailPage favorite action section (IMP-02) */
+.favorite-section {
+  margin: 20px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.favorite-section h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.favorite-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-favorite-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.detail-favorite-btn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--destructive);
+}
+
+.detail-favorite-btn--active {
+  background: var(--danger-bg);
+  border-color: var(--border-danger);
+  color: var(--destructive);
+}
+
+.detail-favorite-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.detail-favorite-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.detail-favorite-btn__icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--destructive);
+}
+
+.detail-favorites-shortcut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.detail-favorites-shortcut:hover {
+  color: var(--link-hover);
+}
+
+/* Status notification toast after saving/removing favorite (IMP-02) */
+.favorite-status-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 250;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-success);
+  background: var(--success-bg);
+  color: #14532d;
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+:root[data-theme="dark"] .favorite-status-toast {
+  color: #dcfce7;
+}
+
+.favorite-status-toast__link {
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .favorite-status-toast__link {
+  color: #93c5fd;
+}
+
+.favorite-status-toast__close {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.favorite-status-toast__close:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 768px) {
+  .sticky-shortcuts {
+    gap: 6px;
+  }
+
+  .sticky-shortcut-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+
+  .recommendations-spotlight {
+    padding: 14px 14px;
+    scroll-margin-top: 230px;
+  }
+
+  .favorite-section__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .detail-favorite-btn,
+  .detail-favorites-shortcut {
+    justify-content: center;
+  }
+
+  .favorite-status-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+}

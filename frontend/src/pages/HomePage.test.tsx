@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 // ── Controllable i18n mock ─────────────────────────────────────────────
@@ -136,16 +137,21 @@ vi.mock('../hooks/useMovies', () => ({
   }),
 }));
 
+let mockFavoriteIds: string[] = [];
+const mockToggleFavorite = vi.fn();
+
 vi.mock('../hooks/useFavorites', () => ({
   useFavorites: () => ({
-    isFavorite: () => false,
-    toggleFavorite: vi.fn(),
+    favoriteIds: mockFavoriteIds,
+    isFavorite: (id: string) => mockFavoriteIds.includes(id),
+    toggleFavorite: mockToggleFavorite,
   }),
 }));
 
+let mockUser: { email: string } | null = null;
 vi.mock('../hooks/useAuthHook', () => ({
   useAuth: () => ({
-    user: null,
+    user: mockUser,
   }),
 }));
 
@@ -365,6 +371,101 @@ describe('HomePage — Hero Banner i18n', () => {
     const initialTheme = document.documentElement.dataset.theme;
     renderHomePage();
     expect(document.documentElement.dataset.theme).toBe(initialTheme);
+  });
+});
+
+describe('HomePage — M08 UX Improvements (IMP-01 & IMP-02)', () => {
+  beforeEach(async () => {
+    mockLanguage = 'vi';
+    mockMovies = [heroMovie];
+    mockUser = null;
+    mockFavoriteIds = [];
+    mockToggleFavorite.mockReset();
+    const { getRecommendations: mockGetRecs } = await import('../services/recommendationService') as {
+      getRecommendations: ReturnType<typeof vi.fn>;
+    };
+    mockGetRecs.mockReset();
+    mockGetRecs.mockResolvedValue([]);
+  });
+
+  it('shows guest guidance card with login CTA and General Catalog label (IMP-01)', () => {
+    renderHomePage();
+    const spotlight = document.getElementById('recommendations-spotlight');
+    expect(spotlight).toHaveAttribute('data-rec-mode', 'guest');
+    expect(spotlight?.querySelector('a[href="/login"]')).toBeInTheDocument();
+    expect(document.querySelector('.catalog-section-badge')).toBeInTheDocument();
+    expect(screen.getByTestId('home-recommendations-shortcut')).toBeInTheDocument();
+  });
+
+  it('marks cold-start fallback honestly without personalized badge (IMP-01)', async () => {
+    mockUser = { email: 'cold@example.com' };
+    const { getRecommendations: mockGetRecs } = await import('../services/recommendationService') as {
+      getRecommendations: ReturnType<typeof vi.fn>;
+    };
+    mockGetRecs.mockResolvedValue([
+      {
+        id: 'cold-1',
+        title: 'Recent Film',
+        title_vi: 'Phim Mới Phát Hành',
+        poster_url: '/p.jpg',
+        release_year: 2026,
+        score: 0,
+        reason: 'Recently released movie — rate or favorite some movies for personalized picks!',
+        explanation: { explanation_type: 'cold_start_recent', is_cold_start: true },
+      },
+    ]);
+
+    renderHomePage();
+    await waitFor(() => {
+      const el = document.getElementById('recommendations-spotlight');
+      expect(el).toHaveAttribute('data-rec-mode', 'cold-start');
+    });
+    expect(document.querySelector('.recommendations-badge--cold-start')).toBeInTheDocument();
+    expect(document.querySelector('.recommendations-badge--personalized')).not.toBeInTheDocument();
+  });
+
+  it('highlights personalized recommendations distinctly when non-cold-start items exist (IMP-01)', async () => {
+    mockUser = { email: 'pers@example.com' };
+    const { getRecommendations: mockGetRecs } = await import('../services/recommendationService') as {
+      getRecommendations: ReturnType<typeof vi.fn>;
+    };
+    mockGetRecs.mockResolvedValue([
+      {
+        id: 'pers-1',
+        title: 'Matched Film',
+        title_vi: 'Phim Phù Hợp',
+        poster_url: '/p.jpg',
+        release_year: 2025,
+        score: 0.42,
+        reason: 'Based on your ratings · Good match',
+        explanation: {
+          explanation_type: 'grounded_metadata_overlap',
+          is_cold_start: false,
+          matched_genres: ['Drama'],
+        },
+      },
+    ]);
+
+    renderHomePage();
+    await waitFor(() => {
+      const el = document.getElementById('recommendations-spotlight');
+      expect(el).toHaveAttribute('data-rec-mode', 'personalized');
+    });
+    expect(document.querySelector('.recommendations-badge--personalized')).toBeInTheDocument();
+  });
+
+  it('provides sticky favorites shortcut and shows saved toast with link after toggling favorite (IMP-02)', async () => {
+    mockFavoriteIds = [];
+    renderHomePage();
+    const shortcut = screen.getByTestId('home-favorites-shortcut');
+    expect(shortcut).toHaveAttribute('href', '/favorites');
+
+    const favButtons = screen.getAllByRole('button', { name: /thêm.*yêu thích|add.*favorites/i });
+    await userEvent.click(favButtons[0]);
+
+    expect(mockToggleFavorite).toHaveBeenCalledWith('hero-1');
+    const toast = await screen.findByRole('status');
+    expect(toast.querySelector('a[href="/favorites"]')).toBeInTheDocument();
   });
 });
 

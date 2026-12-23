@@ -22,5 +22,16 @@
     "similarTo": "Từ phim {{movie}}"
   },
   "new_for_you": "Mới dành cho bạn",
-  "match": "Phù hợp {{percent}}%"
+  "match": "Phù hợp {{percent}}%",
+  "badgePersonalized": "Đề xuất cá nhân hóa",
+  "subtitlePersonalized": "Đề xuất riêng dựa trên phim bạn đã xem, chấm sao và lưu yêu thích — tách biệt với danh mục phim chung bên dưới.",
+  "badgeColdStart": "Chưa cá nhân hóa · Phim mới phát hành",
+  "coldStartTitle": "Gợi ý khởi đầu (Phim mới phát hành)",
+  "subtitleColdStart": "Tài khoản chưa có dữ liệu tương tác nên đang hiển thị phim mới phát hành. Hãy chấm sao (3–5★) hoặc lưu phim yêu thích để kích hoạt gợi ý cá nhân hóa.",
+  "badgeGuest": "Cần đăng nhập",
+  "subtitleGuest": "Đăng nhập rồi chấm sao hoặc lưu phim yêu thích để hệ thống tạo khu vực gợi ý cá nhân hóa riêng biệt với danh mục phim chung.",
+  "guestLoginCta": "Đăng nhập để mở gợi ý cá nhân",
+  "jumpToPersonalized": "Gợi ý dành cho bạn",
+  "jumpToColdStart": "Gợi ý khởi đầu",
+  "jumpToGuest": "Mục gợi ý cá nhân"
 }

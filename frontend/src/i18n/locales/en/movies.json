@@ -59,7 +59,19 @@
     "noFavoritesGuestDesc": "Browse movies and tap the heart icon to save your favorites. ",
     "noFavoritesDesc": "Browse movies and save your favorites here.",
     "add": "Add {{title}} to favorites",
-    "remove": "Remove {{title}} from favorites"
+    "remove": "Remove {{title}} from favorites",
+    "sectionTitle": "Favorites",
+    "addButtonLabel": "Add to Favorites",
+    "savedButtonLabel": "Saved in Favorites",
+    "openSaved": "Open saved list",
+    "openSavedWithCount": "Open saved list ({{count}})",
+    "shortcut": "Saved Movies",
+    "shortcutWithCount": "Saved Movies ({{count}})",
+    "addedToast": "Saved to your favorites list.",
+    "addedToastWithTitle": "Saved \"{{title}}\" to your favorites list.",
+    "removedToast": "Removed from your favorites list.",
+    "viewListNow": "View saved list →",
+    "dismissNotice": "Dismiss notification"
   },
   "metadata": {
     "moreByDirector": "More movies by {{director}}",
@@ -75,6 +87,8 @@
   },
   "home": {
     "moviesByGenre": "Movies by Genre",
+    "catalogBadge": "General Catalog",
+    "catalogSubtitle": "All movies on the platform grouped by genre — not ranked by personal profile.",
     "noMoviesFound": "No movies found",
     "noMoviesDesc": "Try adjusting your filters or search query to discover more movies.",
     "resetFilters": "Reset Filters",
